@@ -47,6 +47,20 @@ struct DocumentFileSystemData
 
     void pack(QDataStream &ds, const QString &path);
 
+    // An entry whose path ends with "/" covers every file under that folder.
+    bool hasEntryFor(const QString &filePath) const
+    {
+        if (entries.contains(filePath))
+            return true;
+
+        for (const QString &entry : entries) {
+            if (entry.endsWith(QLatin1Char('/')) && filePath.startsWith(entry))
+                return true;
+        }
+
+        return false;
+    }
+
     QStringList filePaths() const
     {
         QStringList ret;
@@ -622,7 +636,7 @@ void DocumentFileSystem::cleanup()
     for (const QString &filePath : filePaths) {
         // Files on which a DocumentFileSystemEntry has existed are retained, even when nobody
         // claims them now, because the extension that owns them may not be enabled.
-        if (d->entries.contains(filePath))
+        if (d->hasEntryFor(filePath))
             continue;
 
         int claims = 0;
@@ -727,10 +741,13 @@ void DocumentFileSystem::loadEntries()
     const QJsonArray entries =
             QJsonDocument::fromJson(this->read(DocumentFileSystemData::entriesFile)).array();
     for (const QJsonValue &entry : entries) {
-        const QString path = QDir::cleanPath(entry.toString());
+        QString path = QDir::cleanPath(entry.toString());
         if (path != QStringLiteral(".") && path != QStringLiteral("..")
-            && !path.startsWith(QStringLiteral("../")))
+            && !path.startsWith(QStringLiteral("../"))) {
+            if (entry.toString().endsWith(QLatin1Char('/')))
+                path += QLatin1Char('/');
             this->registerEntry(path);
+        }
     }
 }
 

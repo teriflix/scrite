@@ -41,10 +41,13 @@ DocumentFileSystemEntry::~DocumentFileSystemEntry() { }
 
 void DocumentFileSystemEntry::setPath(const QString &val)
 {
-    QString val2 = QDir::cleanPath(QDir::fromNativeSeparators(val.trimmed()));
+    const QString val1 = QDir::fromNativeSeparators(val.trimmed());
+    QString val2 = QDir::cleanPath(val1);
     if (val2 == QStringLiteral(".") || QDir::isAbsolutePath(val2) || val2 == QStringLiteral("..")
         || val2.startsWith(QStringLiteral("../")))
         val2.clear();
+    else if (val1.endsWith(QLatin1Char('/')))
+        val2 += QLatin1Char('/');
 
     if (m_path == val2)
         return;
@@ -68,7 +71,11 @@ bool DocumentFileSystemEntry::exists() const
     if (m_path.isEmpty())
         return false;
 
-    return ScriteDocument::instance()->fileSystem()->exists(this->dfsPath());
+    DocumentFileSystem *fileSystem = ScriteDocument::instance()->fileSystem();
+    if (this->isFolder())
+        return QDir(fileSystem->absolutePath(this->dfsPath())).exists();
+
+    return fileSystem->exists(this->dfsPath());
 }
 
 bool DocumentFileSystemEntry::remove()
@@ -76,7 +83,13 @@ bool DocumentFileSystemEntry::remove()
     if (m_path.isEmpty())
         return false;
 
-    return ScriteDocument::instance()->fileSystem()->remove(this->dfsPath());
+    DocumentFileSystem *fileSystem = ScriteDocument::instance()->fileSystem();
+    if (this->isFolder()) {
+        fileSystem->remove(this->dfsPath());
+        return QDir(fileSystem->absolutePath(this->dfsPath())).removeRecursively();
+    }
+
+    return fileSystem->remove(this->dfsPath());
 }
 
 void DocumentFileSystemEntry::markModified()

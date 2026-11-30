@@ -28,6 +28,10 @@
  * was ever registered on its path, in which case the document remembers the path (entries.json)
  * and keeps the file, so that the work of an extension that is not enabled is not lost.
  * Call remove() to delete such a file.
+ *
+ * A path that ends with "/" claims a folder, and every file under it, in the same way. The folder
+ * is created when absoluteFilePath is read, and absoluteFilePath ends with "/". exists() tells
+ * whether the folder exists, and remove() deletes the folder with everything in it.
  */
 class DocumentFileSystemEntry : public QObject
 {
@@ -73,6 +77,12 @@ signals:
 
 private:
     QString dfsPath() const;
+    // Whether the path was declared as a folder, by ending with "/". QFileInfo::isDir() can't tell,
+    // because it only knows what is on disk now. The folder doesn't exist when the path is
+    // registered, which happens before anything is written to it, and it doesn't exist again after
+    // the document is reopened with the folder empty, since only files are saved. The entry would
+    // then change from a folder to a file, and the cleanup before a save would delete its files.
+    bool isFolder() const { return m_path.endsWith(QLatin1Char('/')); }
     void registerPath();
     void onDfsAuction(const QString &filePath, int *claims);
 
