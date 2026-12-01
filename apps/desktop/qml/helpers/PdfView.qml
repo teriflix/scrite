@@ -360,7 +360,7 @@ Item {
             }
 
             RowLayout {
-                visible: !_savePdfButton.visible
+                visible: !_savePdfButton.visible && root.allowFileSave
 
                 SctLabel {
                     text: "Save PDF is disabled."
