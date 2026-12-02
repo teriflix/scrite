@@ -52,7 +52,7 @@ Item {
     property bool checked: false
     property bool checkable: false
     property bool autoRepeat: false
-    property bool toolTipVisible: toolTipText !== "" && (_mouseArea.containsMouse && !down)
+    property bool toolTipVisible: toolTipText !== "" && enabled && (_mouseArea.containsMouse && !down)
 
     readonly property alias containsMouse: _mouseArea.containsMouse
 
