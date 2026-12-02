@@ -1335,11 +1335,14 @@ Item {
 
                     SctLabel {
                         Layout.fillWidth: true
+                        Layout.leftMargin: 40
+                        Layout.rightMargin: 40
 
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         color: Runtime.colors.primary.c700.background
                         text: _importDropArea.active ? "Drop to import this file." : "(Allowed file types: " + _importFileDialog.nameFilters.join(", ") + ")"
+                        wrapMode: Text.WordWrap
 
                         font.pointSize: Runtime.idealFontMetrics.font.pointSize-1
                     }
