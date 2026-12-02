@@ -243,7 +243,7 @@ Item {
 
             // Pages per row:
             SctComboBox {
-                Layout.preferredWidth: Runtime.idealFontMetrics.boundingRect("View 3 Page(s)").width + 40
+                Layout.preferredWidth: Runtime.idealFontMetrics.boundingRect("View 3 Page(s)").width + 60
 
                 model: {
                     const nrPages = Math.min(3, _pdfDoc.pageCount)
