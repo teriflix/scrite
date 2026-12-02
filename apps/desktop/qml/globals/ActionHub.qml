@@ -362,6 +362,51 @@ Item {
         }
     }
 
+    // Options shown under "New File" in the home screen. Extensions add their own options by
+    // declaring an Action with ActionManager.target: ActionHub.newFileOptions
+    readonly property ActionManager newFileOptions: ActionManager {
+        title: "New File Options"
+        objectName: "newFileOptions"
+
+        Action {
+            readonly property bool visible: true
+            readonly property var keywords: ["new", "clipboard", "fountain", "paste", "import"]
+            readonly property string tooltip: "Create a new screenplay by interpreting text on the clipboard as fountain file."
+
+            objectName: "newFromClipboard"
+            enabled: Scrite.document.canImportFromClipboard && Runtime.allowAppUsage
+            text: "New from Clipboard"
+
+            icon.source: "qrc:/icons/filetype/document.png"
+
+            onTriggered: {
+                SaveFileTask.save( () => {
+                                      Scrite.document.importFromClipboard()
+                                      Runtime.shoutout(Runtime.announcementIds.closeHomeScreenRequest, undefined)
+                                  } )
+            }
+        }
+
+        Action {
+            readonly property bool visible: true
+            readonly property var keywords: ["new", "blank", "empty", "document", "screenplay"]
+            readonly property string tooltip: "A crisp and clean new document to write your next blockbuster!"
+
+            objectName: "newBlankDocument"
+            enabled: Runtime.allowAppUsage
+            text: "Blank Document"
+
+            icon.source: "qrc:/icons/filetype/document.png"
+
+            onTriggered: {
+                SaveFileTask.save( () => {
+                                      Scrite.document.reset()
+                                      Runtime.shoutout(Runtime.announcementIds.closeHomeScreenRequest, undefined)
+                                  } )
+            }
+        }
+    }
+
     readonly property ActionManager templateOperations: ActionManager {
         title: "Templates"
         objectName: "templateOperations"

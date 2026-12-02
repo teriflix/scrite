@@ -522,12 +522,14 @@ Item {
         property bool   singleClick: true
         property bool   showPoster: false
         property bool   containsMouse: _buttonMouseArea.containsMouse
+        property bool   collapsed: false
 
         signal clicked()
         signal doubleClicked()
 
         width: 100
-        height: _buttonLayout.height + 6
+        height: _button.collapsed ? 0 : _buttonLayout.height + 6
+        visible: !_button.collapsed
         color: _buttonMouseArea.containsMouse ? Runtime.colors.primary.highlight.background : Qt.rgba(0,0,0,0)
 
         implicitWidth: _buttonIcon.implicitWidth + _buttonLabel.implicitWidth + _buttonLayout.spacing
@@ -579,7 +581,7 @@ Item {
 
             anchors.fill: parent
 
-            hoverEnabled: _button.singleClick || _button.tooltip !== ""
+            hoverEnabled: enabled && (_button.singleClick || _button.tooltip !== "")
             cursorShape: _button.singleClick ? Qt.PointingHandCursor : Qt.ArrowCursor
 
             onClicked: _button.clicked()
@@ -604,6 +606,20 @@ Item {
                 }
             }
         }
+    }
+
+    // A LinkButton that represents an Action from ActionHub.newFileOptions
+    component NewFileOptionButton : LinkButton {
+        id: _newFileOptionButton
+
+        required property var qmlAction
+
+        text: _newFileOptionButton.qmlAction.text
+        enabled: _newFileOptionButton.qmlAction.enabled
+        tooltip: _newFileOptionButton.qmlAction.tooltip ?? ""
+        iconSource: _newFileOptionButton.qmlAction.icon.source
+
+        onClicked: _newFileOptionButton.qmlAction.trigger()
     }
 
     component NewFileOptions : Item {
@@ -634,38 +650,11 @@ Item {
 
                     visible: !Runtime.appFeatures.templates.enabled
 
-                    LinkButton {
-                        Layout.fillWidth: true
+                    Repeater {
+                        model: ActionHub.newFileOptions
 
-                        text: "New from Clipboard"
-                        enabled: Scrite.document.canImportFromClipboard
-                        tooltip: "Create a new screenplay by interpreting text on the clipboard as fountain file."
-                        iconSource: Runtime.themedIcon("qrc:/icons/filetype/document.png")
-
-                        onClicked: {
-                            if(Scrite.document.canImportFromClipboard)
-                                SaveFileTask.save( () => {
-                                                        Scrite.document.importFromClipboard()
-                                                        root.closeRequest()
-                                                    } )
-                            else
-                                MessageBox.information("Clipboard Empty", "No text is available in the system clipboard to import.")
-                        }
-                    }
-
-                    LinkButton {
-                        Layout.fillWidth: true
-
-                        text: "Blank Document"
-                        tooltip: "A crisp and clean new document to write your next blockbuster!"
-                        iconSource: Runtime.themedIcon("qrc:/icons/filetype/document.png")
-
-                        onClicked: {
-                            SaveFileTask.save( () => {
-                                                    root.enabled = false
-                                                    Scrite.document.reset()
-                                                    root.closeRequest()
-                                                } )
+                        delegate: NewFileOptionButton {
+                            Layout.fillWidth: true
                         }
                     }
 
@@ -696,23 +685,15 @@ Item {
                     model: Runtime.appFeatures.templates.enabled ? Runtime.libraryService.templates : []
                     visible: Runtime.appFeatures.templates.enabled
 
-                    header: LinkButton {
+                    header: Column {
                         width: _templatesView.width
 
-                        text: "New from Clipboard"
-                        enabled: Scrite.document.canImportFromClipboard
-                        tooltip: "Create a new screenplay by interpreting text on the clipboard as fountain file."
-                        showPoster: false
-                        iconSource: Runtime.themedIcon("qrc:/icons/filetype/document.png")
+                        Repeater {
+                            model: ActionHub.newFileOptions
 
-                        onClicked: {
-                            if(Scrite.document.canImportFromClipboard)
-                                SaveFileTask.save( () => {
-                                                        Scrite.document.importFromClipboard()
-                                                        root.closeRequest()
-                                                    } )
-                            else
-                                MessageBox.information("Clipboard Empty", "No text is available in the system clipboard to import.")
+                            delegate: NewFileOptionButton {
+                                width: _templatesView.width
+                            }
                         }
                     }
 
@@ -722,6 +703,8 @@ Item {
                         required property int index
                         required property var record
 
+                        // The first template is "Blank Document", which is offered by ActionHub.newFileOptions
+                        collapsed: _templateDelegate.index === 0
                         width: _templatesView.width
 
                         iconSource: _templateDelegate.index === 0 ? _templateDelegate.record.poster : Runtime.libraryService.templates.baseUrl + "/" + _templateDelegate.record.poster
