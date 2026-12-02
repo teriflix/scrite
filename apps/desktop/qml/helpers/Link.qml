@@ -32,7 +32,8 @@ SctLabel {
 
     signal clicked()
 
-    color: _mouseArea.containsMouse ? hoverColor : defaultColor
+    color: enabled ? (_mouseArea.containsMouse ? hoverColor : defaultColor) : Runtime.colors.primary.c100.text
+    opacity: enabled ? 1.0 : 0.5
 
     font.pointSize: Runtime.idealFontMetrics.font.pointSize
     font.underline: true
