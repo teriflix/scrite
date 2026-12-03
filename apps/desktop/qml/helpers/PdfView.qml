@@ -40,6 +40,7 @@ Item {
 
     property alias pagesPerRow: _pdfDoc.pagesPerRow
     property alias source: _pdfDoc.source
+    property alias bottomBarVisible: _bottomBar.visible
 
     property string saveFileName: File.completeBaseName( Url.toPath(source) ) + ".pdf"
     property string saveFilePath
@@ -218,10 +219,14 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
 
+            visible: _bottomBar.visible
+
             color: Runtime.colors.primary.separatorColor
         }
 
         RowLayout {
+            id: _bottomBar
+
             Layout.fillWidth: true
             Layout.leftMargin: 20
             Layout.rightMargin: 20
