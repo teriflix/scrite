@@ -1170,6 +1170,54 @@ Scene *ScriteDocument::createNewSceneAfter(int screenplayElementIndex)
     return scene;
 }
 
+ScreenplayElement *ScriteDocument::createNewScreenplayElement(bool fuzzyScreenplayInsert)
+{
+    int index = -1;
+    auto connection = connect(this, &ScriteDocument::newSceneCreated, this,
+                              [&index](Scene *, int elementIndex) { index = elementIndex; });
+
+    Scene *scene = this->createNewScene(fuzzyScreenplayInsert);
+    disconnect(connection);
+
+    if (scene == nullptr)
+        return nullptr;
+
+    ScreenplayElement *element = m_screenplay->elementAt(index);
+    if (element && element->scene() == scene)
+        return element;
+
+    index = m_screenplay->firstIndexOfScene(scene);
+    element = m_screenplay->elementAt(index);
+    if (element && element->scene() == scene)
+        return element;
+
+    return nullptr;
+}
+
+ScreenplayElement *ScriteDocument::createNewScreenplayElementAfter(int screenplayElementIndex)
+{
+    int index = -1;
+    auto connection = connect(this, &ScriteDocument::newSceneCreated, this,
+                              [&index](Scene *, int elementIndex) { index = elementIndex; });
+
+    Scene *scene = this->createNewSceneAfter(screenplayElementIndex);
+    disconnect(connection);
+
+    if (scene == nullptr)
+        return nullptr;
+
+    ScreenplayElement *element = m_screenplay->elementAt(index);
+    if (element && element->scene() == scene)
+        return element;
+
+    index = m_screenplay->firstIndexOfScene(scene);
+    element = m_screenplay->elementAt(index);
+    if (element && element->scene() == scene)
+        return element;
+
+    return nullptr;
+}
+
 void ScriteDocument::setUserData(const QJsonObject &val)
 {
     if (m_userData == val)

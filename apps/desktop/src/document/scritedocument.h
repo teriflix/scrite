@@ -706,6 +706,9 @@ public:
     // the screenplay. The current-element state is not consulted.
     Q_INVOKABLE Scene *createNewSceneAfter(int screenplayElementIndex);
 
+    Q_INVOKABLE ScreenplayElement *createNewScreenplayElement(bool fuzzyScreenplayInsert = true);
+    Q_INVOKABLE ScreenplayElement *createNewScreenplayElementAfter(int screenplayElementIndex);
+
     Q_SIGNAL void newSceneCreated(Scene *scene, int screenplayIndex);
 
     // clang-format off
