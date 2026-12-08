@@ -20,6 +20,7 @@ import Scrite.App
 Settings {
     property real contentX: 20
     property real contentY: 20
+    property int rows: 1 // 1 = single row, 2 = two rows, 0 = single column
 
     category: "Markup Tools"
     location: Platform.settingsLocation

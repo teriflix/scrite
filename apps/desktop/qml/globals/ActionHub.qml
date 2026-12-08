@@ -3256,13 +3256,21 @@ Item {
 
             parent: source
 
-            x: 0
+            // Opens to the right of the source, unless there isn't enough room, then it opens to the left.
+            x: source.mapToItem(null, 0, 0).x + width > source.Window.width ? source.width - width : 0
             y: source.height
             closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
             contentItem: Item {
                 implicitWidth: 500
                 implicitHeight: 250
+
+                Shortcut {
+                    sequence: "Escape"
+                    enabled: _textColorsPopup.opened
+                    context: Qt.ApplicationShortcut
+                    onActivated: _textColorsPopup.close()
+                }
 
                 ColumnLayout {
                     anchors.centerIn: parent
@@ -3273,7 +3281,8 @@ Item {
                         Layout.fillWidth: true
 
                         text: "text"
-                        font: Runtime.sceneEditorFontMetrics.font
+                        font.family: Runtime.sceneEditorFontMetrics.font.family
+                        font.pointSize: Runtime.idealFontMetrics.font.pointSize
                         color: _textColorsPopup.textFormat.textColor === Runtime.colors.transparent ? "black" : _textColorsPopup.textFormat.textColor
                         padding: Runtime.sceneEditorFontMetrics.averageCharacterWidth
                         horizontalAlignment: Text.AlignHCenter

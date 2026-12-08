@@ -16,6 +16,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Shapes
 
 import Scrite.App
 
@@ -28,11 +29,16 @@ Item {
 
     // Public properties
     property real titleBarHeight: _titleBar.height
+    property bool resizable: false
+    property bool freeResize: true // When false, resizes are only reported via resizeRequest(), the dock decides its own size
+    property real minimumWidth: 100
+    property real minimumHeight: 60
     property string title: "Floating Dock"
     property Component content: Item { }
 
     // Public signals
     signal closeRequest()
+    signal resizeRequest(real newWidth, real newHeight)
 
     // Public methods
     function open() { visible = true }
@@ -146,6 +152,67 @@ Item {
         active: root.visible
         clip: true
         sourceComponent: root.content
+    }
+
+    // Resize grip
+    Shape {
+        id: _resizeGrip
+
+        visible: root.resizable
+
+        x: root.width - width
+        y: root.height - height
+        z: 1
+
+        width: Runtime.idealFontMetrics.height
+        height: width
+
+        opacity: _resizeArea.containsMouse || _resizeArea.pressed ? 1 : 0.5
+
+        ShapePath {
+            fillColor: Runtime.colors.primary.c100.text
+            strokeColor: "transparent"
+            strokeWidth: 0
+
+            startX: _resizeGrip.width; startY: 0
+            PathLine { x: _resizeGrip.width; y: _resizeGrip.height }
+            PathLine { x: 0; y: _resizeGrip.height }
+            PathLine { x: _resizeGrip.width; y: 0 }
+        }
+
+        MouseArea {
+            id: _resizeArea
+
+            property point startPoint
+            property size startSize
+
+            anchors.fill: parent
+
+            enabled: root.resizable
+            hoverEnabled: true
+            cursorShape: Qt.SizeFDiagCursor
+
+            onPressed: (mouse) => {
+                _private.raise()
+                startPoint = mapToItem(null, mouse.x, mouse.y)
+                startSize = Qt.size(root.width, root.height)
+            }
+
+            onPositionChanged: (mouse) => {
+                if(!pressed)
+                    return
+                const pt = mapToItem(null, mouse.x, mouse.y)
+                const maxWidth = (root.parent ? root.parent.width : Scrite.window.width) - root.x - _private.margin
+                const maxHeight = (root.parent ? root.parent.height : Scrite.window.height) - root.y - _private.margin
+                const newWidth = Runtime.bounded(root.minimumWidth, startSize.width + pt.x - startPoint.x, Math.max(root.minimumWidth, maxWidth))
+                const newHeight = Runtime.bounded(root.minimumHeight, startSize.height + pt.y - startPoint.y, Math.max(root.minimumHeight, maxHeight))
+                if(root.freeResize) {
+                    root.width = newWidth
+                    root.height = newHeight
+                }
+                root.resizeRequest(newWidth, newHeight)
+            }
+        }
     }
 
     // Private section

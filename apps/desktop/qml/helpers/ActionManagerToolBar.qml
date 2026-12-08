@@ -29,6 +29,7 @@ ToolBar {
 
     required property ActionManager actionManager
 
+    property int columns: -1 // -1 lays out all tool buttons in a single row
     property int display: ToolButton.IconOnly
     property bool flat: true
 
@@ -39,10 +40,12 @@ ToolBar {
 
     focusPolicy: Qt.NoFocus
 
-    RowLayout {
+    GridLayout {
         id: _layout
 
-        spacing: 0
+        columns: root.columns
+        rowSpacing: 0
+        columnSpacing: 0
 
         Repeater {
             model: root.actionManager.visibleActions
