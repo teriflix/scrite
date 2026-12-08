@@ -417,9 +417,10 @@ SceneElement::SceneElement(QObject *parent)
     connect(this, &SceneElement::textChanged, this, &SceneElement::elementChanged);
     connect(this, &SceneElement::elementChanged, [=]() { this->markAsModified(); });
 
-    if (m_scene != nullptr)
+    if (m_scene != nullptr) {
         connect(this, &SceneElement::wordCountChanged, m_scene, &Scene::evaluateWordCountLater,
                 Qt::UniqueConnection);
+    }
 }
 
 SceneElement::~SceneElement()
@@ -433,7 +434,7 @@ SpellCheckService *SceneElement::spellCheck() const
         m_spellCheck = new SpellCheckService(const_cast<SceneElement *>(this));
         m_spellCheck->setMethod(SpellCheckService::OnDemand);
         m_spellCheck->setAsynchronous(true);
-        m_spellCheck->setText(m_text);
+        m_spellCheck->setText(this->text());
     }
 
     return m_spellCheck;
@@ -484,14 +485,15 @@ QString SceneElement::typeAsString() const
 
 void SceneElement::setText(const QString &val)
 {
-    if (m_text == val)
+    if (this->text() == val)
         return;
 
     PushSceneUndoCommand cmd(new SceneElementTextUndoCommand(this));
 
-    m_text = val.trimmed();
+    const QString trimmedText = val.trimmed();
+    m_variations[m_activeVariation].setText(trimmedText);
     if (m_spellCheck != nullptr)
-        m_spellCheck->setText(m_text);
+        m_spellCheck->setText(trimmedText);
 
     emit textChanged(val);
 
@@ -521,8 +523,10 @@ Qt::Alignment SceneElement::alignment() const
 
 QString SceneElement::formattedText() const
 {
+    const QString currentText = this->text();
+
     if (m_type == SceneElement::Parenthetical) {
-        QString text = m_text;
+        QString text = currentText;
         if (!text.startsWith("("))
             text.prepend("(");
         if (!text.endsWith(")"))
@@ -533,15 +537,15 @@ QString SceneElement::formattedText() const
     switch (m_type) {
     case SceneElement::Heading:
     case SceneElement::Character:
-        return m_text.toUpper();
+        return currentText.toUpper();
     case SceneElement::Shot:
     case SceneElement::Transition:
-        return m_text.toUpper() + (m_text.endsWith(':') ? "" : ":");
+        return currentText.toUpper() + (currentText.endsWith(':') ? "" : ":");
     default:
         break;
     }
 
-    return m_text;
+    return currentText;
 }
 
 bool SceneElement::polishText(Scene *previousScene)
@@ -562,7 +566,7 @@ bool SceneElement::polishText(Scene *previousScene)
      * Another instance, transition paragraphs must end with :. If they don't then we can append
      * one.
      */
-    QString polishedText = m_text;
+    QString polishedText = this->text();
 
     if (m_type == SceneElement::Shot || m_type == SceneElement::Transition) {
         const QString colon = QLatin1String(":");
@@ -663,9 +667,9 @@ bool SceneElement::polishText(Scene *previousScene)
     }
 
     QScopedValueRollback<bool> undoStackRollback(SceneElementTextUndoCommand::enabled, false);
-    const QString oldText = m_text;
+    const QString oldText = this->text();
     this->setText(polishedText);
-    return oldText != m_text;
+    return oldText != this->text();
 }
 
 bool SceneElement::capitalizeSentences()
@@ -674,10 +678,12 @@ bool SceneElement::capitalizeSentences()
     if (autoCapPositions.isEmpty())
         return false;
 
+    QString capitalizedText = this->text();
     for (int autoCapPosition : autoCapPositions) {
-        const QChar ch = m_text.at(autoCapPosition);
-        m_text[autoCapPosition] = ch.toUpper();
+        const QChar ch = capitalizedText.at(autoCapPosition);
+        capitalizedText[autoCapPosition] = ch.toUpper();
     }
+    m_variations[m_activeVariation].setText(capitalizedText);
 
     return true;
 }
@@ -695,7 +701,7 @@ QList<int> SceneElement::autoCapitalizePositions() const
                  .contains(m_type))
         return QList<int>();
 
-    return SceneElement::autoCapitalizePositions(m_text,
+    return SceneElement::autoCapitalizePositions(this->text(),
                                                  SceneElement::autoCapitalizeExceptionsList());
 }
 
@@ -705,7 +711,7 @@ QList<int> SceneElement::autoCapitalizePositions(const QStringList &exceptions) 
                  .contains(m_type))
         return QList<int>();
 
-    return SceneElement::autoCapitalizePositions(m_text, exceptions);
+    return SceneElement::autoCapitalizePositions(this->text(), exceptions);
 }
 
 QList<int> SceneElement::autoCapitalizePositions(const QString &text, const QStringList &exceptions)
@@ -811,23 +817,81 @@ QList<int> SceneElement::autoCapitalizePositions(const QString &text, const QStr
 
 QJsonArray SceneElement::find(const QString &text, int flags) const
 {
-    return SearchEngine::indexesOf(text, m_text, flags);
+    return SearchEngine::indexesOf(text, this->text(), flags);
 }
 
 void SceneElement::serializeToJson(QJsonObject &json) const
 {
-    const QJsonArray jtextFormats = textFormatsToJson(m_textFormats);
+    const QJsonArray jtextFormats = textFormatsToJson(this->textFormats());
     if (!jtextFormats.isEmpty())
         json.insert(QLatin1String("#textFormats"), jtextFormats);
+
+    // The text and formats of the active variation are already saved as 'text' and
+    // '#textFormats', so older versions of Scrite continue to open files with variations.
+    if (m_variations.size() > 1) {
+        json.insert(QLatin1String("#variations"), variationsToJson(m_variations));
+        json.insert(QLatin1String("#activeVariation"), this->variationName());
+    }
+}
+
+QJsonArray SceneElement::variationsToJson(const QList<SceneElementTextVariation> &variations)
+{
+    QJsonArray jvariations;
+    for (const SceneElementTextVariation &variation : variations) {
+        QJsonObject jvariation;
+        jvariation.insert(QLatin1String("name"), variation.name());
+        jvariation.insert(QLatin1String("text"), variation.text());
+
+        const QJsonArray jformats = textFormatsToJson(variation.textFormats());
+        if (!jformats.isEmpty())
+            jvariation.insert(QLatin1String("formats"), jformats);
+
+        jvariations.append(jvariation);
+    }
+    return jvariations;
+}
+
+QList<SceneElementTextVariation> SceneElement::variationsFromJson(const QJsonArray &jvariations)
+{
+    QStringList names;
+    QList<SceneElementTextVariation> variations;
+    for (const QJsonValue &jvalue : jvariations) {
+        const QJsonObject jvariation = jvalue.toObject();
+
+        // Names must be unique, even if the file was edited by hand.
+        QString stem = jvariation.value(QLatin1String("name")).toString().trimmed();
+        if (stem.isEmpty())
+            stem = QStringLiteral("Alt");
+
+        QString name = stem;
+        for (int suffix = 2; names.contains(name, Qt::CaseInsensitive); suffix++)
+            name = QStringLiteral("%1-%2").arg(stem).arg(suffix);
+        names.append(name);
+
+        variations.append(SceneElementTextVariation(
+                name, jvariation.value(QLatin1String("text")).toString(),
+                textFormatsFromJson(jvariation.value(QLatin1String("formats")).toArray())));
+    }
+    return variations;
+}
+
+void SceneElement::replaceVariations(const QList<SceneElementTextVariation> &variations,
+                                     int activeIndex)
+{
+    PushSceneUndoCommand cmd(new SceneElementVariationsUndoCommand(this));
+
+    this->setVariations(variations, activeIndex);
 }
 
 void SceneElement::deserializeFromJson(const QJsonObject &json)
 {
     if (m_type == SceneElement::Character) {
-        const int bo = m_text.indexOf(QStringLiteral("("));
-        if (bo > 0 && !m_text.at(bo - 1).isSpace()) {
-            m_text.insert(bo, QChar(' '));
-            emit textChanged(m_text);
+        QString fixedText = this->text();
+        const int bo = fixedText.indexOf(QStringLiteral("("));
+        if (bo > 0 && !fixedText.at(bo - 1).isSpace()) {
+            fixedText.insert(bo, QChar(' '));
+            m_variations[m_activeVariation].setText(fixedText);
+            emit textChanged(fixedText);
 
             this->reportSceneElementChanged(Scene::ElementTextChange);
         }
@@ -836,12 +900,26 @@ void SceneElement::deserializeFromJson(const QJsonObject &json)
     const QJsonArray jtextFormats = json.value(QLatin1String("#textFormats")).toArray();
     this->setTextFormats(textFormatsFromJson(jtextFormats));
 
+    const QJsonArray jvariations = json.value(QLatin1String("#variations")).toArray();
+    if (jvariations.size() > 1) {
+        const QList<SceneElementTextVariation> variations = variationsFromJson(jvariations);
+
+        int activeIndex = 0;
+        const QString activeName = json.value(QLatin1String("#activeVariation")).toString();
+        for (int i = 0; i < variations.size(); i++) {
+            if (variations.at(i).name() == activeName)
+                activeIndex = i;
+        }
+
+        this->setVariations(variations, activeIndex);
+    }
+
     this->evaluateWordCountLater();
 }
 
 void SceneElement::setTextFormats(const QVector<QTextLayout::FormatRange> &formats)
 {
-    if (m_textFormats == formats)
+    if (this->textFormats() == formats)
         return;
 
     bool hasSomeFormatting = false;
@@ -852,15 +930,227 @@ void SceneElement::setTextFormats(const QVector<QTextLayout::FormatRange> &forma
         }
     }
 
-    if (!hasSomeFormatting && m_textFormats.isEmpty())
+    if (!hasSomeFormatting && this->textFormats().isEmpty())
         return;
 
     PushSceneUndoCommand cmd(new SceneElementTextFormatsUndoCommand(this));
 
-    m_textFormats = formats;
+    m_variations[m_activeVariation].setTextFormats(formats);
     emit elementChanged();
 
     this->reportSceneElementChanged(Scene::ElementTextChange);
+}
+
+void SceneElement::setVariationName(const QString &val)
+{
+    const int index = this->indexOfVariation(val);
+    if (index < 0 || index == m_activeVariation)
+        return;
+
+    PushSceneUndoCommand cmd(new SceneElementVariationsUndoCommand(this));
+
+    this->setActiveVariation(index);
+}
+
+QStringList SceneElement::variationNames() const
+{
+    QStringList ret;
+    ret.reserve(m_variations.size());
+    for (const SceneElementTextVariation &variation : m_variations)
+        ret.append(variation.name());
+    return ret;
+}
+
+QList<int> SceneElement::scripts() const
+{
+    QList<int> ret;
+    for (const SceneElementTextVariation &variation : m_variations) {
+        const QList<ScriptBoundary> boundaries =
+                LanguageEngine::determineBoundaries(variation.text());
+        for (const ScriptBoundary &boundary : boundaries) {
+            if (boundary.script == QChar::Script_Common || boundary.script == QChar::Script_Unknown
+                || boundary.script == QChar::Script_Inherited)
+                continue;
+
+            if (!ret.contains(int(boundary.script)))
+                ret.append(int(boundary.script));
+        }
+    }
+
+    return ret;
+}
+
+bool SceneElement::hasVariation(const QString &name) const
+{
+    return this->indexOfVariation(name) >= 0;
+}
+
+bool SceneElement::isVariationNameAvailable(const QString &name) const
+{
+    return !name.trimmed().isEmpty() && !this->hasVariation(name);
+}
+
+QString SceneElement::addVariation(const QString &name)
+{
+    return this->createVariation(name, false);
+}
+
+QString SceneElement::duplicateVariation(const QString &name)
+{
+    return this->createVariation(name, true);
+}
+
+void SceneElement::removeVariation(const QString &name)
+{
+    // The first variation is the default one, which can never be removed.
+    const int index = this->indexOfVariation(name);
+    if (index <= 0)
+        return;
+
+    PushSceneUndoCommand cmd(new SceneElementVariationsUndoCommand(this));
+
+    const bool wasActive = index == m_activeVariation;
+
+    m_variations.removeAt(index);
+    if (wasActive)
+        m_activeVariation = qMax(0, index - 1);
+    else if (index < m_activeVariation)
+        --m_activeVariation;
+
+    emit variationsChanged();
+
+    if (wasActive)
+        this->reportActiveVariationChange();
+    else {
+        emit elementChanged();
+
+        if (m_scene != nullptr)
+            emit m_scene->sceneElementVariationChanged(this);
+    }
+}
+
+void SceneElement::renameVariation(const QString &from, const QString &to)
+{
+    // The first variation is the default one, which can never be renamed.
+    const int index = this->indexOfVariation(from);
+    const QString newName = to.trimmed();
+    if (index <= 0 || newName.isEmpty() || m_variations.at(index).name() == newName)
+        return;
+
+    const int existingIndex = this->indexOfVariation(newName);
+    if (existingIndex >= 0 && existingIndex != index)
+        return;
+
+    PushSceneUndoCommand cmd(new SceneElementVariationsUndoCommand(this));
+
+    m_variations[index].setName(newName);
+
+    emit variationsChanged();
+    if (index == m_activeVariation)
+        emit variationNameChanged();
+    emit elementChanged();
+
+    if (m_scene != nullptr)
+        emit m_scene->sceneElementVariationChanged(this);
+}
+
+void SceneElement::nextVariation()
+{
+    const int index = (m_activeVariation + 1) % m_variations.size();
+    this->setVariationName(m_variations.at(index).name());
+}
+
+void SceneElement::previousVariation()
+{
+    const int index = (m_activeVariation + m_variations.size() - 1) % m_variations.size();
+    this->setVariationName(m_variations.at(index).name());
+}
+
+void SceneElement::setVariations(const QList<SceneElementTextVariation> &variations,
+                                 int activeIndex)
+{
+    if (variations.isEmpty())
+        return;
+
+    m_variations = variations;
+    m_activeVariation = qBound(0, activeIndex, int(m_variations.size()) - 1);
+
+    emit variationsChanged();
+
+    this->reportActiveVariationChange();
+}
+
+int SceneElement::indexOfVariation(const QString &name) const
+{
+    const QString trimmedName = name.trimmed();
+    for (int i = 0; i < m_variations.size(); i++) {
+        if (m_variations.at(i).name().compare(trimmedName, Qt::CaseInsensitive) == 0)
+            return i;
+    }
+
+    return -1;
+}
+
+QString SceneElement::nextVariationName() const
+{
+    // Var-A, Var-B, ... Var-Z, Var-AA, Var-AB, ... (like spreadsheet columns)
+    for (int number = 1;; number++) {
+        QString letters;
+        for (int n = number; n > 0; n = (n - 1) / 26)
+            letters.prepend(QChar('A' + (n - 1) % 26));
+
+        const QString name = QStringLiteral("Var-") + letters;
+        if (this->indexOfVariation(name) < 0)
+            return name;
+    }
+
+    return QString();
+}
+
+QString SceneElement::createVariation(const QString &name, bool copyActive)
+{
+    const QString newName = name.trimmed().isEmpty() ? this->nextVariationName() : name.trimmed();
+    if (!this->isVariationNameAvailable(newName))
+        return QString();
+
+    PushSceneUndoCommand cmd(new SceneElementVariationsUndoCommand(this));
+
+    if (copyActive)
+        m_variations.append(SceneElementTextVariation(newName, this->text(), this->textFormats()));
+    else
+        m_variations.append(SceneElementTextVariation(newName));
+
+    emit variationsChanged();
+    emit elementChanged();
+
+    this->setActiveVariation(m_variations.size() - 1);
+
+    return newName;
+}
+
+void SceneElement::setActiveVariation(int index)
+{
+    if (index < 0 || index >= m_variations.size() || index == m_activeVariation)
+        return;
+
+    m_activeVariation = index;
+    this->reportActiveVariationChange();
+}
+
+void SceneElement::reportActiveVariationChange()
+{
+    const QString currentText = this->text();
+    if (m_spellCheck != nullptr)
+        m_spellCheck->setText(currentText);
+
+    emit variationNameChanged();
+    emit textChanged(currentText);
+
+    this->reportSceneElementChanged(Scene::ElementTextChange);
+    this->evaluateWordCountLater();
+
+    if (m_scene != nullptr)
+        emit m_scene->sceneElementVariationChanged(this);
 }
 
 void SceneElement::reportAllChanges()
@@ -1050,23 +1340,33 @@ void SceneElement::renameCharacter(const QString &from, const QString &to)
      * its assumed that the calling function has already performed all sanity
      * checks. Checking for sanity in each element costs performance.
      */
-    int nrReplacements = 0;
-    const QString text = Utils::SMath::replaceCharacterName(from, to, m_text, &nrReplacements);
+    bool renamed = false;
 
-    if (nrReplacements > 0) {
+    // The character name has to be replaced in all variations of this element.
+    for (SceneElementTextVariation &variation : m_variations) {
+        int nrReplacements = 0;
+        const QString text =
+                Utils::SMath::replaceCharacterName(from, to, variation.text(), &nrReplacements);
+        if (nrReplacements == 0)
+            continue;
+
         switch (m_type) {
         case SceneElement::Shot:
         case SceneElement::Heading:
         case SceneElement::Character:
         case SceneElement::Transition:
-            m_text = text.toUpper();
+            variation.setText(text.toUpper());
             break;
         default:
-            m_text = text;
+            variation.setText(text);
             break;
         }
 
-        emit textChanged(m_text);
+        renamed = true;
+    }
+
+    if (renamed) {
+        emit textChanged(this->text());
         this->reportSceneElementChanged(Scene::ElementTextChange);
     }
 }
@@ -1090,7 +1390,7 @@ void SceneElement::setWordCount(int val)
 
 void SceneElement::evaluateWordCount()
 {
-    this->setWordCount(LanguageEngine::wordCount(m_text));
+    this->setWordCount(LanguageEngine::wordCount(this->text()));
 }
 
 void SceneElement::evaluateWordCountLater()
@@ -1202,6 +1502,137 @@ void DistinctElementValuesMap::include(const DistinctElementValuesMap &other)
 
 ///////////////////////////////////////////////////////////////////////////////
 
+bool SceneElementVariationNamesMap::include(SceneElement *element)
+{
+    if (element == nullptr)
+        return false;
+
+    // Only elements that have more than one variation are tracked. Their first variation is
+    // the default one, so the default name is listed whenever any element is tracked.
+    if (element->variationCount() <= 1)
+        return this->remove(element);
+
+    const QStringList names = element->variationNames();
+    if (m_forwardMap.contains(element) && m_forwardMap.value(element) == names)
+        return false;
+
+    this->remove(element);
+
+    m_forwardMap[element] = names;
+    for (const QString &name : names) {
+        const QString key = name.toLower();
+        m_reverseMap[key].append(element);
+        if (!m_displayNames.contains(key))
+            m_displayNames[key] = name;
+    }
+
+    return true;
+}
+
+bool SceneElementVariationNamesMap::remove(SceneElement *element)
+{
+    if (!m_forwardMap.contains(element))
+        return false;
+
+    const QStringList names = m_forwardMap.take(element);
+    for (const QString &name : names) {
+        const QString key = name.toLower();
+        QList<SceneElement *> &list = m_reverseMap[key];
+        list.removeOne(element);
+        if (list.isEmpty()) {
+            m_reverseMap.remove(key);
+            m_displayNames.remove(key);
+        }
+    }
+
+    return true;
+}
+
+QStringList SceneElementVariationNamesMap::distinctValues() const
+{
+    QStringList keys = m_reverseMap.keys();
+
+    // Most used first, using selection sort. Names used equally often stay in alphabetical order.
+    for (int i = 0; i < keys.size(); i++) {
+        int best = i;
+        for (int j = i + 1; j < keys.size(); j++) {
+            if (m_reverseMap.value(keys.at(j)).size() > m_reverseMap.value(keys.at(best)).size())
+                best = j;
+        }
+
+        if (best != i)
+            keys.swapItemsAt(i, best);
+    }
+
+    QStringList ret;
+    ret.reserve(keys.size());
+    for (const QString &key : keys)
+        ret.append(m_displayNames.value(key));
+    return ret;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
+bool SceneElementScriptsMap::include(SceneElement *element)
+{
+    if (element == nullptr)
+        return false;
+
+    // Only elements that use more than one script are tracked.
+    const QList<int> scripts = element->scripts();
+    if (scripts.size() <= 1)
+        return this->remove(element);
+
+    if (m_forwardMap.contains(element) && m_forwardMap.value(element) == scripts)
+        return false;
+
+    this->remove(element);
+
+    m_forwardMap[element] = scripts;
+    for (int script : scripts)
+        m_reverseMap[script].append(element);
+
+    return true;
+}
+
+bool SceneElementScriptsMap::remove(SceneElement *element)
+{
+    if (!m_forwardMap.contains(element))
+        return false;
+
+    const QList<int> scripts = m_forwardMap.take(element);
+    for (int script : scripts) {
+        QList<SceneElement *> &list = m_reverseMap[script];
+        list.removeOne(element);
+        if (list.isEmpty())
+            m_reverseMap.remove(script);
+    }
+
+    return true;
+}
+
+QList<int> SceneElementScriptsMap::distinctValues() const
+{
+    QList<int> ret = m_reverseMap.keys();
+
+    // Most used first, using selection sort. Scripts used equally often stay in the order of their
+    // value.
+    for (int i = 0; i < ret.size(); i++) {
+        int best = i;
+        for (int j = i + 1; j < ret.size(); j++) {
+            if (m_reverseMap.value(ret.at(j)).size() > m_reverseMap.value(ret.at(best)).size())
+                best = j;
+        }
+
+        if (best != i)
+            ret.swapItemsAt(i, best);
+    }
+
+    return ret;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
 Scene::Scene(QObject *parent) : QAbstractListModel(parent)
 {
     m_heading = new SceneHeading(this);
@@ -1272,6 +1703,8 @@ Scene *Scene::clone(QObject *parent) const
         SceneElement *newElement = new SceneElement(newScene);
         newElement->setType(element->type());
         newElement->setText(element->text());
+        if (element->variationCount() > 1)
+            newElement->setVariations(element->variations(), element->activeVariationIndex());
         newScene->addElement(newElement);
     }
 
@@ -1932,6 +2365,12 @@ void Scene::insertElementAt(SceneElement *ptr, int index)
     // while an import is being done.
     if (ptr->type() == SceneElement::Character)
         emit sceneElementChanged(ptr, ElementTypeChange);
+
+    // An element that enters the scene with its own variations, or with its only
+    // variation renamed, must be noticed by whoever collects variation names.
+    if (ptr->variationCount() > 1
+        || ptr->variationName() != QLatin1String(SceneElementTextVariation::defaultName))
+        emit sceneElementVariationChanged(ptr);
 }
 
 void Scene::removeElement(SceneElement *ptr)
@@ -2399,6 +2838,8 @@ Scene *Scene::splitScene(SceneElement *element, int textPosition, QObject *paren
         SceneElement *newElement = new SceneElement(newScene);
         newElement->setType(oldElement->type());
         newElement->setText(oldElement->text());
+        if (oldElement->variationCount() > 1)
+            newElement->setVariations(oldElement->variations(), oldElement->activeVariationIndex());
         newScene->insertElementAt(newElement, 0);
 
         this->removeElement(oldElement);
@@ -2430,6 +2871,8 @@ bool Scene::mergeInto(Scene *otherScene)
         newElement = new SceneElement(otherScene);
         newElement->setType(element->type());
         newElement->setText(element->text());
+        if (element->variationCount() > 1)
+            newElement->setVariations(element->variations(), element->activeVariationIndex());
         otherScene->addElement(newElement);
 
         thisScene->removeElement(element);
@@ -2482,6 +2925,15 @@ QByteArray Scene::toByteArray() const
         ds << element->text();
         ds << element->textFormats();
         ds << element->startsDualDialogue();
+
+        const QList<SceneElementTextVariation> variations = element->variations();
+        ds << int(variations.size());
+        for (const SceneElementTextVariation &variation : variations) {
+            ds << variation.name();
+            ds << variation.text();
+            ds << variation.textFormats();
+        }
+        ds << element->activeVariationIndex();
     }
 
     return bytes;
@@ -2533,9 +2985,11 @@ bool Scene::resetFromByteArray(const QByteArray &bytes)
         QString id;
         int type = SceneElement::Action;
         int alignment = 0;
+        int activeVariation = 0;
+        bool startsDualDialogue = false;
         QString text;
         QVector<QTextLayout::FormatRange> formats;
-        bool startsDualDialogue = false;
+        QList<SceneElementTextVariation> variations;
     };
     QVector<_Paragraph> paragraphs;
     QStringList paragraphIds;
@@ -2549,6 +3003,20 @@ bool Scene::resetFromByteArray(const QByteArray &bytes)
         ds >> e.text;
         ds >> e.formats;
         ds >> e.startsDualDialogue;
+
+        int nrVariations = 0;
+        ds >> nrVariations;
+        for (int j = 0; j < nrVariations; j++) {
+            QString variationName, variationText;
+            QVector<QTextLayout::FormatRange> variationFormats;
+            ds >> variationName;
+            ds >> variationText;
+            ds >> variationFormats;
+            e.variations.append(
+                    SceneElementTextVariation(variationName, variationText, variationFormats));
+        }
+        ds >> e.activeVariation;
+
         paragraphIds.append(e.id);
         paragraphs.append(e);
     }
@@ -2576,6 +3044,11 @@ bool Scene::resetFromByteArray(const QByteArray &bytes)
         element->setAlignment(Qt::Alignment(para.alignment));
         element->setText(para.text);
         element->setTextFormats(para.formats);
+
+        if (!para.variations.isEmpty()
+            && (para.variations.size() > 1 || element->variationCount() > 1
+                || element->variationName() != para.variations.first().name()))
+            element->setVariations(para.variations, para.activeVariation);
 
         if (elementNeedsInsert)
             this->insertElementAt(element, i);

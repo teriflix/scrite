@@ -279,6 +279,8 @@ void AbstractSceneElementLifetimeUndoCommand::ElementData::capture(const SceneEl
         text = element->text();
         alignment = element->alignment();
         textFormats = element->textFormats();
+        variations = element->variations();
+        activeVariation = element->activeVariationIndex();
     }
 }
 
@@ -290,6 +292,8 @@ SceneElement *AbstractSceneElementLifetimeUndoCommand::reconstructElement(const 
     element->setText(data.text);
     element->setAlignment(data.alignment);
     element->setTextFormats(data.textFormats);
+    if (data.variations.size() > 1)
+        element->setVariations(data.variations, data.activeVariation);
     return element;
 }
 
@@ -480,6 +484,61 @@ bool SceneElementTextFormatsUndoCommand::mergeWith(const QUndoCommand *other)
     }
 
     return false;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// SceneElementVariationsUndoCommand
+///////////////////////////////////////////////////////////////////////////////
+
+SceneElementVariationsUndoCommand::SceneElementVariationsUndoCommand(SceneElement *sceneElement)
+    : AbstractSceneElementUndoCommand(sceneElement)
+{
+    if (sceneElement == nullptr || sceneElement->scene() == nullptr
+        || !sceneElement->scene()->isUndoRedoEnabled() || sceneElement->scene()->inUndoCapture()) {
+        this->setObsolete(true);
+        return;
+    }
+
+    m_sceneElementId = sceneElement->id();
+    m_before = sceneElement->variations();
+    m_beforeActive = sceneElement->activeVariationIndex();
+    this->setText(QStringLiteral("Element Text Variations"));
+}
+
+void SceneElementVariationsUndoCommand::undo()
+{
+    SceneElement *element = this->lookupSceneElement();
+    if (element == nullptr)
+        return;
+
+    if (!m_inited) {
+        this->setObsolete(true);
+        return;
+    }
+
+    QScopedValueRollback<AbstractSceneUndoCommand *> __crb(AbstractSceneUndoCommand::current, this);
+    element->setVariations(m_before, m_beforeActive);
+    emit element->scene()->sceneReset(-1, element);
+    this->makeSceneActive();
+}
+
+void SceneElementVariationsUndoCommand::redo()
+{
+    SceneElement *element = this->lookupSceneElement();
+    if (element == nullptr)
+        return;
+
+    if (m_inited) {
+        QScopedValueRollback<AbstractSceneUndoCommand *> __crb(AbstractSceneUndoCommand::current,
+                                                               this);
+        element->setVariations(m_after, m_afterActive);
+        emit element->scene()->sceneReset(-1, element);
+        this->makeSceneActive();
+    } else {
+        m_after = element->variations();
+        m_afterActive = element->activeVariationIndex();
+        m_inited = true;
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////////

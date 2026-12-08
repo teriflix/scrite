@@ -19,6 +19,7 @@
 #include "notes.h"
 #include "scene.h"
 #include "attachments.h"
+#include "languageengine.h"
 #include "execlatertimer.h"
 #include "modelaggregator.h"
 #include "qobjectproperty.h"
@@ -1439,6 +1440,33 @@ public:
     QStringList sceneTags() const { return m_sceneTags; }
     Q_SIGNAL void sceneTagsChanged();
 
+    // clang-format off
+    Q_PROPERTY(QStringList sceneElementVariationNames
+               READ sceneElementVariationNames
+               NOTIFY sceneElementVariationNamesChanged)
+    // clang-format on
+    QStringList sceneElementVariationNames() const { return m_sceneElementVariationNames; }
+    Q_SIGNAL void sceneElementVariationNamesChanged();
+
+    Q_INVOKABLE int switchSceneElementVariation(const QString &name);
+
+    // Scripts (QChar::Script) in which text across all scene elements is written, most used first.
+    // clang-format off
+    Q_PROPERTY(QList<int> sceneElementScripts
+               READ sceneElementScripts
+               NOTIFY sceneElementScriptsChanged)
+    // clang-format on
+    QList<int> sceneElementScripts() const { return m_sceneElementScripts; }
+    Q_SIGNAL void sceneElementScriptsChanged();
+
+    // Languages from the supported languages list, which offer the scripts in sceneElementScripts
+    // clang-format off
+    Q_PROPERTY(QList<Language> sceneElementLanguages
+               READ sceneElementLanguages
+               NOTIFY sceneElementScriptsChanged)
+    // clang-format on
+    QList<Language> sceneElementLanguages() const;
+
     QStringList filteredCharacterNames(const QStringList &tags) const;
 
     // clang-format off
@@ -1698,16 +1726,27 @@ private:
     void onStructureElementSceneChanged(StructureElement *element = nullptr);
     void onSceneElementChanged(SceneElement *element, Scene::SceneElementChangeType type);
     void onAboutToRemoveSceneElement(SceneElement *element);
+    void onSceneElementVariationChanged(SceneElement *element);
     void updateCharacterNamesShotsTransitionsAndTags();
     void updateCharacterNamesShotsTransitionsAndTagsLater();
+    void updateSceneElementVariationNames();
+    void updateSceneElementVariationNamesLater();
+    void updateSceneElementScripts();
+    void updateSceneElementScriptsLater();
     void updateSceneTags();
     void updateSceneTagsLater();
 
     ExecLaterTimer m_updateCharacterNamesShotsTransitionsAndTagsTimer;
+    ExecLaterTimer m_updateSceneElementVariationNamesTimer;
+    ExecLaterTimer m_updateSceneElementScriptsTimer;
     ExecLaterTimer m_updateSceneTagsTimer;
     CharacterElementMap m_characterElementMap;
     TransitionElementMap m_transitionElementMap;
     ShotElementMap m_shotElementMap;
+    SceneElementVariationNamesMap m_sceneElementVariationNamesMap;
+    SceneElementScriptsMap m_sceneElementScriptsMap;
+    QList<int> m_sceneElementScripts;
+    QStringList m_sceneElementVariationNames;
     QStringList m_shots;
     QStringList m_sceneTags;
     QStringList m_transitions;

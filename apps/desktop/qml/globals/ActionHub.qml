@@ -1214,6 +1214,57 @@ Item {
         Action {
             readonly property bool visible: false
             readonly property bool nativeVisible: true
+            readonly property string tooltip: "Add a new text variation to the dialogue under the cursor."
+
+            enabled: ActionHandler.canHandle
+            objectName: "addVariation"
+            text: "Add Variation"
+        }
+
+        Action {
+            readonly property bool visible: false
+            readonly property bool nativeVisible: true
+            readonly property string tooltip: "Add a new text variation to the dialogue under the cursor, starting with a copy of the current text."
+
+            enabled: ActionHandler.canHandle
+            objectName: "cloneVariation"
+            text: "Clone Variation"
+        }
+
+        Action {
+            readonly property bool visible: false
+            readonly property bool nativeVisible: true
+            readonly property string tooltip: "Rename the current text variation of the dialogue under the cursor."
+
+            enabled: ActionHandler.canHandle
+            objectName: "renameVariation"
+            text: "Rename Variation"
+        }
+
+        Action {
+            readonly property bool visible: false
+            readonly property bool nativeVisible: true
+            readonly property string tooltip: "Remove the current text variation of the dialogue under the cursor. The last variation cannot be removed."
+
+            enabled: ActionHandler.canHandle
+            objectName: "removeVariation"
+            text: "Remove Variation"
+        }
+
+        Action {
+            readonly property bool visible: false
+            readonly property bool nativeVisible: true
+            readonly property string tooltip: "Pick a variation name to switch every dialogue that has it to that variation."
+
+            enabled: ActionHandler.canHandle
+            icon.source: "qrc:/icons/editor/variations.png"
+            objectName: "switchVariations"
+            text: "Switch Variations"
+        }
+
+        Action {
+            readonly property bool visible: false
+            readonly property bool nativeVisible: true
             readonly property string defaultShortcut: Gui.shortcut(Qt.ControlModifier+Qt.AltModifier+Qt.Key_Up)
 
             enabled: ActionHandler.canHandle

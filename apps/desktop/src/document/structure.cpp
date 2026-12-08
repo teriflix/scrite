@@ -3942,6 +3942,42 @@ void Structure::setZoomLevel(qreal val)
     emit zoomLevelChanged();
 }
 
+int Structure::switchSceneElementVariation(const QString &name)
+{
+    const QString name2 = name.trimmed();
+    if (name.isEmpty() || !m_sceneElementVariationNames.contains(name2, Qt::CaseInsensitive))
+        return 0;
+
+    int switchCount = 0;
+    auto elements = m_elements.constList();
+    for (StructureElement *element : std::as_const(elements)) {
+        Scene *scene = element->scene();
+        if (scene) {
+            const int paraCount = scene->elementCount();
+            for (int i = 0; i < paraCount; i++) {
+                SceneElement *para = scene->elementAt(i);
+                if (switchCount == 0) {
+                    if (para->hasVariation(name2)
+                        && name2.compare(para->variationName(), Qt::CaseInsensitive) != 0) {
+                        UndoHub::instance()->beginMacro("Switching to variation: " + name2);
+                    } else
+                        continue;
+                }
+                const int oldVarIdx = para->activeVariationIndex();
+                para->setVariationName(name2);
+
+                if (oldVarIdx != para->activeVariationIndex())
+                    ++switchCount;
+            }
+        }
+    }
+
+    if (switchCount > 0)
+        UndoHub::instance()->endMacro();
+
+    return switchCount;
+}
+
 QStringList Structure::filteredCharacterNames(const QStringList &tags) const
 {
     if (tags.isEmpty())
@@ -4510,8 +4546,8 @@ void Structure::setGroupsData(const QString &val)
 
     for (const Category &category : categories) {
         m_groupCategories.append(category.name);
-        m_groupCategoryInfo[category.name] = QJsonObject({ { "name", category.label },
-                                                           { "description", category.desc } });
+        m_groupCategoryInfo[category.name] =
+                QJsonObject({ { "name", category.label }, { "description", category.desc } });
 
         const QList<Group> &groupList = categoryGroupsMap.value(category);
         QStringList acts;
@@ -5317,6 +5353,18 @@ void Structure::timerEvent(QTimerEvent *event)
         return;
     }
 
+    if (m_updateSceneElementVariationNamesTimer.timerId() == event->timerId()) {
+        m_updateSceneElementVariationNamesTimer.stop();
+        this->updateSceneElementVariationNames();
+        return;
+    }
+
+    if (m_updateSceneElementScriptsTimer.timerId() == event->timerId()) {
+        m_updateSceneElementScriptsTimer.stop();
+        this->updateSceneElementScripts();
+        return;
+    }
+
     if (m_updateSceneTagsTimer.timerId() == event->timerId()) {
         m_updateSceneTagsTimer.stop();
         this->updateSceneTags();
@@ -5453,6 +5501,8 @@ void Structure::onStructureElementSceneChanged(StructureElement *element)
     connect(element->scene(), &Scene::sceneElementChanged, this, &Structure::onSceneElementChanged);
     connect(element->scene(), &Scene::aboutToRemoveSceneElement, this,
             &Structure::onAboutToRemoveSceneElement);
+    connect(element->scene(), &Scene::sceneElementVariationChanged, this,
+            &Structure::onSceneElementVariationChanged, Qt::UniqueConnection);
 
     Scene *scene = element->scene();
     for (int i = 0; i < scene->elementCount(); i++) {
@@ -5460,10 +5510,15 @@ void Structure::onStructureElementSceneChanged(StructureElement *element)
         if (!m_characterElementMap.include(element))
             if (!m_transitionElementMap.include(element))
                 m_shotElementMap.include(element);
+
+        m_sceneElementVariationNamesMap.include(element);
+        m_sceneElementScriptsMap.include(element);
     }
 
     this->updateLocationHeadingMapLater();
     this->updateCharacterNamesShotsTransitionsAndTagsLater();
+    this->updateSceneElementVariationNamesLater();
+    this->updateSceneElementScriptsLater();
 }
 
 void Structure::onSceneElementChanged(SceneElement *element, Scene::SceneElementChangeType)
@@ -5471,6 +5526,9 @@ void Structure::onSceneElementChanged(SceneElement *element, Scene::SceneElement
     if (m_characterElementMap.include(element) || m_transitionElementMap.include(element)
         || m_shotElementMap.include(element))
         updateCharacterNamesShotsTransitionsAndTagsLater();
+
+    if (m_sceneElementScriptsMap.include(element))
+        this->updateSceneElementScriptsLater();
 }
 
 void Structure::onAboutToRemoveSceneElement(SceneElement *element)
@@ -5478,6 +5536,63 @@ void Structure::onAboutToRemoveSceneElement(SceneElement *element)
     if (m_characterElementMap.remove(element) || m_transitionElementMap.remove(element)
         || m_shotElementMap.remove(element))
         updateCharacterNamesShotsTransitionsAndTagsLater();
+
+    if (m_sceneElementVariationNamesMap.remove(element))
+        this->updateSceneElementVariationNamesLater();
+
+    if (m_sceneElementScriptsMap.remove(element))
+        this->updateSceneElementScriptsLater();
+}
+
+void Structure::onSceneElementVariationChanged(SceneElement *element)
+{
+    if (m_sceneElementVariationNamesMap.include(element))
+        this->updateSceneElementVariationNamesLater();
+
+    if (m_sceneElementScriptsMap.include(element))
+        this->updateSceneElementScriptsLater();
+}
+
+void Structure::updateSceneElementScripts()
+{
+    const QList<int> scripts = m_sceneElementScriptsMap.distinctValues();
+    if (scripts != m_sceneElementScripts) {
+        m_sceneElementScripts = scripts;
+        emit sceneElementScriptsChanged();
+    }
+}
+
+void Structure::updateSceneElementScriptsLater()
+{
+    m_updateSceneElementScriptsTimer.start(0, this);
+}
+
+QList<Language> Structure::sceneElementLanguages() const
+{
+    QList<Language> ret;
+
+    const SupportedLanguages *supportedLanguages = LanguageEngine::instance()->supportedLanguages();
+    for (int i = 0; i < supportedLanguages->count(); i++) {
+        const Language language = supportedLanguages->languageAt(i);
+        if (m_sceneElementScripts.contains(language.charScript()))
+            ret.append(language);
+    }
+
+    return ret;
+}
+
+void Structure::updateSceneElementVariationNames()
+{
+    const QStringList names = m_sceneElementVariationNamesMap.distinctValues();
+    if (names != m_sceneElementVariationNames) {
+        m_sceneElementVariationNames = names;
+        emit sceneElementVariationNamesChanged();
+    }
+}
+
+void Structure::updateSceneElementVariationNamesLater()
+{
+    m_updateSceneElementVariationNamesTimer.start(0, this);
 }
 
 void Structure::updateCharacterNamesShotsTransitionsAndTags()

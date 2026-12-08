@@ -275,6 +275,44 @@ Rectangle {
         spacing: 6
 
         IconButton {
+            readonly property Action switchVariationsAction: ActionHub.editOptions.find("switchVariations") as Action
+
+            enabled: switchVariationsAction.enabled
+            visible: Scrite.document.structure.sceneElementVariationNames.length > 1 && Runtime.mainWindowTab === Runtime.MainWindowTab.ScreenplayTab
+            tooltipText: switchVariationsAction.tooltip
+            source: Runtime.themedIcon(switchVariationsAction.icon.source)
+
+            onClicked: _variationsMenu.show()
+
+            MenuLoader {
+                id: _variationsMenu
+
+                anchors.left: parent.left
+                anchors.bottom: parent.top
+
+                menu: SctMenu {
+                    width: 250
+
+                    // The menu must not take focus away from the text editor.
+                    focus: false
+
+                    Repeater {
+                        model: Scrite.document.structure.sceneElementVariationNames
+
+                        delegate: SctMenuItem {
+                            required property string modelData
+
+                            text: modelData
+                            focusPolicy: Qt.NoFocus
+
+                            onTriggered: Scrite.document.structure.switchSceneElementVariation(modelData)
+                        }
+                    }
+                }
+            }
+        }
+
+        IconButton {
             source: Runtime.themedIcon("qrc:/icons/action/layout_grouping.png")
             visible: Runtime.screenplayEditorSettings.allowTaggingOfScenes && Runtime.mainWindowTab === Runtime.MainWindowTab.ScreenplayTab
             tooltipText: "Grouping Options"

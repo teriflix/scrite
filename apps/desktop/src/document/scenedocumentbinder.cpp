@@ -774,6 +774,8 @@ void SceneDocumentBinder::setScene(Scene *val)
     if (m_scene != nullptr) {
         disconnect(m_scene, &Scene::sceneElementChanged, this,
                    &SceneDocumentBinder::onSceneElementChanged);
+        disconnect(m_scene, &Scene::sceneElementVariationChanged, this,
+                   &SceneDocumentBinder::onSceneElementVariationChanged);
         disconnect(m_scene, &Scene::sceneAboutToReset, this,
                    &SceneDocumentBinder::onSceneAboutToReset);
         disconnect(m_scene, &Scene::sceneReset, this, &SceneDocumentBinder::onSceneReset);
@@ -789,6 +791,8 @@ void SceneDocumentBinder::setScene(Scene *val)
     if (m_scene != nullptr) {
         connect(m_scene, &Scene::sceneElementChanged, this,
                 &SceneDocumentBinder::onSceneElementChanged);
+        connect(m_scene, &Scene::sceneElementVariationChanged, this,
+                &SceneDocumentBinder::onSceneElementVariationChanged);
         connect(m_scene, &Scene::sceneAboutToReset, this,
                 &SceneDocumentBinder::onSceneAboutToReset);
         connect(m_scene, &Scene::sceneReset, this, &SceneDocumentBinder::onSceneReset);
@@ -1967,6 +1971,23 @@ void SceneDocumentBinder::copy(int fromPosition, int toPosition)
 
         addParaToContent(element->type(), element->alignment(), cursor.selectedText(),
                          formatsToCopy);
+
+        // Other variations are copied only along with the whole paragraph, because a part of
+        // a paragraph cannot carry them. The text and formats added above are those of the
+        // active variation, which is what everything else that reads the clipboard uses.
+        if (element->variationCount() > 1 && fromPosition <= bstart && toPosition >= bend) {
+            // The active variation comes from the document, which can be ahead of the element.
+            QList<SceneElementTextVariation> variations = element->variations();
+            const int activeIndex = element->activeVariationIndex();
+            variations[activeIndex].setText(cursor.selectedText());
+            variations[activeIndex].setTextFormats(formatsToCopy);
+
+            QJsonObject para = content.last().toObject();
+            para.insert(QStringLiteral("#variations"), SceneElement::variationsToJson(variations));
+            para.insert(QStringLiteral("#activeVariation"), element->variationName());
+            content[content.size() - 1] = para;
+        }
+
         elementToContentIndex[element] = content.size() - 1;
         copiedElements.insert(element);
 
@@ -2079,6 +2100,8 @@ int SceneDocumentBinder::paste(int fromPosition)
         SceneElement::Type type = SceneElement::Action;
         Qt::Alignment alignment;
         QVector<QTextLayout::FormatRange> formats;
+        QList<SceneElementTextVariation> variations;
+        int activeVariation = 0;
         bool hasDualDialogueHint = false;
     };
 
@@ -2216,6 +2239,19 @@ int SceneDocumentBinder::paste(int fromPosition)
                     itemObject.value(QStringLiteral("formats")).toArray());
             paragraph.hasDualDialogueHint =
                     itemObject.value(QStringLiteral("dualDialogue")).toBool();
+
+            const QJsonArray jvariations =
+                    itemObject.value(QStringLiteral("#variations")).toArray();
+            if (jvariations.size() > 1) {
+                paragraph.variations = SceneElement::variationsFromJson(jvariations);
+
+                const QString activeName =
+                        itemObject.value(QStringLiteral("#activeVariation")).toString();
+                for (int v = 0; v < paragraph.variations.size(); v++) {
+                    if (paragraph.variations.at(v).name() == activeName)
+                        paragraph.activeVariation = v;
+                }
+            }
             paragraphs.append(paragraph);
 
             applySceneHeading = false;
@@ -2273,6 +2309,18 @@ int SceneDocumentBinder::paste(int fromPosition)
 
                 this->rehighlightBlock(lastPastedBlock);
             }
+        }
+
+        // Variations are applied only to paragraphs that became a block of their own. The first and
+        // last pasted paragraphs share a block with text that was already there, so they only get
+        // the active text.
+        if (paragraph.variations.size() > 1 && userData && userData->sceneElement()
+            && lastPastedBlock.text() == paragraph.text) {
+            QList<SceneElementTextVariation> variations = paragraph.variations;
+            variations[paragraph.activeVariation].setText(lastPastedBlock.text());
+            variations[paragraph.activeVariation].setTextFormats(
+                    userData->sceneElement()->textFormats());
+            userData->sceneElement()->replaceVariations(variations, paragraph.activeVariation);
         }
 
         if (paragraph.hasDualDialogueHint && userData && userData->sceneElement())
@@ -2994,6 +3042,18 @@ void SceneDocumentBinder::onSceneElementChanged(SceneElement *element,
         if (updateBlock(blockIter))
             return;
     }
+}
+
+void SceneDocumentBinder::onSceneElementVariationChanged(SceneElement *element)
+{
+    if (m_initializingDocument || m_textDocument == nullptr || this->document() == nullptr
+        || m_scene == nullptr || element->scene() != m_scene)
+        return;
+
+    // onSceneElementChanged() does not apply text changes from the scene element into the
+    // document while the editor has focus. A variation switch changes the text and formats of
+    // the element, so the document has to be rebuilt.
+    this->initializeDocumentLater();
 }
 
 void SceneDocumentBinder::onSpellCheckUpdated()

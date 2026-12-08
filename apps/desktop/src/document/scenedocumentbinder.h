@@ -715,6 +715,7 @@ private:
     void evalCurrentDualDialogue();
     void activateCurrentElementDefaultLanguage();
     void onSceneElementChanged(SceneElement *element, Scene::SceneElementChangeType type);
+    void onSceneElementVariationChanged(SceneElement *element);
     Q_SLOT void onSpellCheckUpdated();
     void onContentsChange(int from, int charsRemoved, int charsAdded);
     void syncSceneFromDocument(int nrBlocks = -1);

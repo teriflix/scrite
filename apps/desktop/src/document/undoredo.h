@@ -118,7 +118,8 @@ public:
         SceneInsertElementCommandID,
         SceneRemoveElementCommandID,
         CreateDualDialogueCommandID,
-        DissolveDualDialogueCommandID
+        DissolveDualDialogueCommandID,
+        SceneElementVariationsCommandID
     };
     static QString commandName(int id);
 

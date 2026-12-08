@@ -51,8 +51,11 @@ DialogLauncher {
 
         signal itemSelected(string item)
 
+        // Short lists get a shorter dialog. 240 is the space needed by everything other than the list.
+        readonly property real listRowHeight: Runtime.idealFontMetrics.height + 8
+
         width: 640
-        height: 480
+        height: Math.min(480, 240 + list.length * listRowHeight)
 
         content: Item {
             Component.onCompleted: {
@@ -136,6 +139,10 @@ DialogLauncher {
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: _listView.currentIndex = _delegate.index
+                                onDoubleClicked: {
+                                    _listView.currentIndex = _delegate.index
+                                    _dialog.acceptAction.trigger()
+                                }
                             }
                         }
                     }

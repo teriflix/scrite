@@ -273,6 +273,17 @@ Rectangle {
         onZoomLevelIsAboutToChange: _elementListView.beforeZoomLevelChange()
     }
 
+    ActionHandler {
+        action: ActionHub.editOptions.find("switchVariations")
+        enabled: !Scrite.document.readOnly && Scrite.document.structure.sceneElementVariationNames.length > 1
+
+        onTriggered: () => {
+                         SelectionListDialog.launch("Switch all paragraphs to variation",
+                                                    Scrite.document.structure.sceneElementVariationNames,
+                                                    (name) => { Scrite.document.structure.switchSceneElementVariation(name) })
+                     }
+    }
+
     Item {
         id: _splitterHandle
 

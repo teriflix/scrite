@@ -215,6 +215,8 @@ set(SCRITE_DESKTOP_QML_FILES
   "qml/screenplayeditor/delegates/scenedelegate/HighResolutionSceneContent.qml"
   "qml/screenplayeditor/delegates/scenedelegate/LowResolutionSceneContent.qml"
   "qml/screenplayeditor/delegates/sceneparteditors/AbstractScenePartEditor.qml"
+  "qml/screenplayeditor/delegates/sceneparteditors/helpers/SceneElementTextVariationChip.qml"
+  "qml/screenplayeditor/delegates/sceneparteditors/helpers/SceneElementTextVariationTag.qml"
   "qml/screenplayeditor/delegates/sceneparteditors/helpers/SceneMenu.qml"
   "qml/screenplayeditor/delegates/sceneparteditors/helpers/SceneTextEditorBackground.qml"
   "qml/screenplayeditor/delegates/sceneparteditors/helpers/SceneTextEditorCompletionPopup.qml"

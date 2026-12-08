@@ -248,13 +248,77 @@ AbstractScenePartEditor {
                                           _private.cursorPositionBeforeFocusLoss = -1
                                   } else {
                                       _private.cursorPositionBeforeFocusLoss = cursorPosition
+                                      _private.cursorElementBeforeFocusLoss = _sceneDocumentBinder.sceneElementAt(cursorPosition)
+                                      _private.cursorOffsetBeforeFocusLoss = _sceneDocumentBinder.relativeCursorPosition(_private.cursorElementBeforeFocusLoss, cursorPosition)
                                   }
                                   Qt.callLater(_private.handleSceneTextEditorFocusChange)
                               }
 
+        // Dialogues move only when the text gets taller or shorter, or its layout changes (zoom).
+        onContentHeightChanged: () => { Qt.callLater(_private.refreshVariationTags) }
+
         onCursorRectangleChanged: () => {
                                       Qt.callLater(_private.ensureSceneTextEditorCursorIsVisible)
+                                      Qt.callLater(_private.updateVariationElementRect)
                                   }
+    }
+
+    // Variations are offered for dialogues only, for now.
+    SceneElementTextVariationChip {
+        id: _variationChip
+
+        // Placed in the indent to the left of the paragraph, with its right edge just short of
+        // where the paragraph begins. That space is never used by the paragraph, and is inside the
+        // rectangle drawn around dual dialogues.
+        x: Math.max(0, _private.variationElementRect.x - _private.variationChipGap - width)
+        y: Math.max(0, _private.variationElementRect.y - _private.variationChipRise)
+        z: 1
+
+        maximumWidth: Math.max(1, _private.variationElementRect.x - _private.variationChipGap)
+        sceneElement: _private.variationElement
+        readOnly: _private.readOnly
+        visible: sceneElement !== null
+
+        onFocusEditorRequest: () => { root.assumeFocus() }
+        onVariationsAboutToChange: () => { _private.variationElementToFocus = sceneElement }
+        onBusyChanged: () => {
+                           if(!busy && !_private.currentDialogue)
+                               _private.variationElement = null
+                       }
+    }
+
+    // Dialogues that have more than one variation, other than the one that has the chip above,
+    // show a light weight tag in the same place. Clicking on it moves the cursor to the dialogue.
+    Repeater {
+        model: root.scene
+
+        delegate: SceneElementTextVariationTag {
+            id: _variationTag
+
+            readonly property bool wanted: _variationTag.sceneElement.type === SceneElement.Dialogue &&
+                                           _variationTag.sceneElement.variationCount > 1 &&
+                                           _variationTag.sceneElement !== _private.variationElement
+
+            // Worked out only for tags that are shown, and again only when the layout of the text may
+            // have changed (see variationLayoutVersion), not whenever the cursor moves.
+            readonly property rect elementRect: {
+                _private.variationLayoutVersion
+                if(!_variationTag.wanted)
+                    return Qt.rect(0,0,0,0)
+
+                return _sceneTextEditor.positionToRectangle(_sceneDocumentBinder.resolvedCursorPosition(_variationTag.sceneElement, 0))
+            }
+
+            x: Math.max(0, elementRect.x - _private.variationChipGap - width)
+            y: Math.max(0, elementRect.y - _private.variationChipRise)
+
+            maximumWidth: Math.max(1, elementRect.x - _private.variationChipGap)
+            visible: wanted
+
+            onClicked: () => {
+                           root.assumeFocusAt(_sceneDocumentBinder.resolvedCursorPosition(_variationTag.sceneElement, 0))
+                       }
+        }
     }
 
     SceneTextEditorSpellingSuggestionsMenu {
@@ -359,6 +423,12 @@ AbstractScenePartEditor {
                 _sceneTextEditor.cursorPosition = 0
             }
             _private.firstInitializationDone = true
+
+            // The binder cannot tell where a paragraph is until it has finished initializing the document,
+            // which is after this signal is handled.
+            Qt.callLater(_private.placeCursorAfterVariationChange)
+            Qt.callLater(_private.updateVariationElementRect)
+            Qt.callLater(_private.refreshVariationTags)
         }
 
         onRequestCursorPosition: (position) => {
@@ -671,6 +741,32 @@ AbstractScenePartEditor {
         }
     }
 
+    Connections {
+        // The document is initialized again after variations change, which moves the cursor away.
+        // We bring it back to the same place within the same paragraph. The text editor may not have
+        // focus by then (menus take it away), so this works from where the cursor was when it lost focus.
+        target: root.scene
+        // This must not depend on _private.readOnly, because a dialog that changes variations
+        // (which makes the editor read only) is still open when it does so.
+        enabled: root.isCurrent
+
+        function onSceneElementVariationChanged(element) {
+            if(_private.cursorElementToRestore !== null)
+                return
+
+            // Without focus, the binder may have rebuilt the document by now, so the paragraph
+            // and offset noted when focus was lost are used.
+            if(_sceneTextEditor.activeFocus) {
+                const position = _sceneTextEditor.cursorPosition
+                _private.cursorElementToRestore = _sceneDocumentBinder.sceneElementAt(position)
+                _private.cursorOffsetToRestore = _sceneDocumentBinder.relativeCursorPosition(_private.cursorElementToRestore, position)
+            } else if(_private.cursorPositionBeforeFocusLoss >= 0) {
+                _private.cursorElementToRestore = _private.cursorElementBeforeFocusLoss
+                _private.cursorOffsetToRestore = _private.cursorOffsetBeforeFocusLoss
+            }
+        }
+    }
+
     // Signal handlers
     onIsCurrentChanged: () => {
                             if(!isCurrent)
@@ -717,10 +813,19 @@ AbstractScenePartEditor {
 
         property int numberOfWordsAddedToDict: 0
         property int cursorPositionBeforeFocusLoss: -1
+        property SceneElement cursorElementBeforeFocusLoss: null
+        property int cursorOffsetBeforeFocusLoss: 0
         property int cursorPositionBeforeSceneReset: -1
 
         property bool scrollingBetweenScenes: false
         property bool firstInitializationDone: false
+
+        // Where the cursor goes after the document is initialized again because variations changed.
+        // The first is the start of a paragraph, asked for by the variation chip. The second is
+        // the same place within the same paragraph, which is what happens otherwise.
+        property SceneElement variationElementToFocus: null
+        property SceneElement cursorElementToRestore: null
+        property int cursorOffsetToRestore: 0
 
         onFirstInitializationDoneChanged: {
             if(firstInitializationDone) {
@@ -743,6 +848,51 @@ AbstractScenePartEditor {
 
         property int currentParagraphType: _sceneTextEditor.activeFocus ? (currentElement ? currentElement.type : SceneElement.Action) : -1
         property SceneElement currentElement: _sceneTextEditor.activeFocus ? _sceneDocumentBinder.currentElement : null
+
+        // The paragraph for which the variation chip is shown. It follows the dialogue that has the cursor,
+        // but stays put while the chip itself is in use, because the text editor loses focus then.
+        readonly property real variationChipGap: 8
+        readonly property real variationChipRise: 3
+        // Changes whenever the text may have been laid out again, so that where the tags of other
+        // dialogues are placed can be worked out again.
+        property int variationLayoutVersion: 0
+        property rect variationElementRect: Qt.rect(0,0,0,0)
+        property SceneElement variationElement: null
+        property SceneElement currentDialogue: currentParagraphType === SceneElement.Dialogue ? currentElement : null
+
+        onCurrentDialogueChanged: {
+            if(currentDialogue || !_variationChip.busy)
+                variationElement = currentDialogue
+        }
+
+        onVariationElementChanged: updateVariationElementRect()
+
+        function placeCursorAfterVariationChange() {
+            const elementToFocus = variationElementToFocus
+            const elementToRestore = cursorElementToRestore
+            variationElementToFocus = null
+            cursorElementToRestore = null
+
+            if(elementToFocus)
+                root.assumeFocusAt(_sceneDocumentBinder.resolvedCursorPosition(elementToFocus, 0))
+            else if(elementToRestore)
+                root.assumeFocusAt(_sceneDocumentBinder.resolvedCursorPosition(elementToRestore, cursorOffsetToRestore))
+        }
+
+        function refreshVariationTags() {
+            ++variationLayoutVersion
+        }
+
+        function updateVariationElementRect() {
+            if(variationElement === null) {
+                variationElementRect = Qt.rect(0,0,0,0)
+                return
+            }
+
+            // Where the first character of the paragraph really is, in the text editor's coordinates.
+            const position = _sceneDocumentBinder.resolvedCursorPosition(variationElement, 0)
+            variationElementRect = _sceneTextEditor.positionToRectangle(position)
+        }
 
         function handleSceneTextEditorTabPressed(event) {
             event.accepted = true
@@ -996,6 +1146,7 @@ AbstractScenePartEditor {
                 cursorPositionBeforeZoom = -1
             }
             _sceneTextEditor.background.afterZoomLevelChange()
+            refreshVariationTags()
         }
     }
 }

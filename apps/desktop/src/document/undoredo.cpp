@@ -213,6 +213,8 @@ QString UndoStack::commandName(int id)
         return QStringLiteral("Insert Scene Element");
     case SceneRemoveElementCommandID:
         return QStringLiteral("Remove Scene Element");
+    case SceneElementVariationsCommandID:
+        return QStringLiteral("Scene Element Text Variations");
     default:
         if (id > 1000) {
             const ObjectPropertyInfoList &list = *::GlobalObjectPropertyInfoList();

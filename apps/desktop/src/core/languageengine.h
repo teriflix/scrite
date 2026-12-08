@@ -223,6 +223,7 @@ public:
                                            QChar::Script defaultScript = QChar::Script_Latin);
 };
 Q_DECLARE_METATYPE(Language)
+Q_DECLARE_METATYPE(QList<Language>)
 
 class AbstractLanguagesModel : public QAbstractListModel
 {

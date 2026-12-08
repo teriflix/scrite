@@ -160,6 +160,34 @@ private:
     QBasicTimer m_wordCountTimer;
 };
 
+class SceneElementTextVariation
+{
+public:
+    SceneElementTextVariation() { }
+    explicit SceneElementTextVariation(const QString &name, const QString &text = QString(),
+                                       const QVector<QTextLayout::FormatRange> &textFormats =
+                                               QVector<QTextLayout::FormatRange>())
+        : m_name(name), m_text(text), m_textFormats(textFormats)
+    {
+    }
+
+    void setName(const QString &val) { m_name = val; }
+    QString name() const { return m_name; }
+
+    void setText(const QString &val) { m_text = val; }
+    QString text() const { return m_text; }
+
+    void setTextFormats(const QVector<QTextLayout::FormatRange> &val) { m_textFormats = val; }
+    QVector<QTextLayout::FormatRange> textFormats() const { return m_textFormats; }
+
+    static constexpr const char *defaultName = "Default";
+
+private:
+    QString m_name = defaultName;
+    QString m_text;
+    QVector<QTextLayout::FormatRange> m_textFormats;
+};
+
 class SceneElement : public QObject, public Modifiable, public QObjectSerializer::Interface
 {
     Q_OBJECT
@@ -250,8 +278,59 @@ public:
                NOTIFY textChanged)
     // clang-format on
     void setText(const QString &val);
-    QString text() const { return m_text; }
+    QString text() const { return this->activeVariation().text(); }
     Q_SIGNAL void textChanged(const QString &val);
+
+    // clang-format off
+    Q_PROPERTY(QString variationName
+               READ variationName
+               WRITE setVariationName
+               NOTIFY variationNameChanged
+               STORED false)
+    // clang-format on
+    void setVariationName(const QString &val);
+    QString variationName() const { return this->activeVariation().name(); }
+    Q_SIGNAL void variationNameChanged();
+
+    // clang-format off
+    Q_PROPERTY(QStringList variationNames
+               READ variationNames
+               NOTIFY variationsChanged)
+    // clang-format on
+    QStringList variationNames() const;
+    Q_SIGNAL void variationsChanged();
+
+    // Scripts (QChar::Script) in which the text of any variation of this element is written.
+    QList<int> scripts() const;
+
+    // clang-format off
+    Q_PROPERTY(int variationCount
+               READ variationCount
+               NOTIFY variationsChanged)
+    // clang-format on
+    int variationCount() const { return m_variations.size(); }
+
+    Q_INVOKABLE bool hasVariation(const QString &name) const;
+    Q_INVOKABLE bool isVariationNameAvailable(const QString &name) const;
+    Q_INVOKABLE QString addVariation(const QString &name = QString());
+    Q_INVOKABLE QString duplicateVariation(const QString &name = QString());
+    Q_INVOKABLE void removeVariation(const QString &name);
+    Q_INVOKABLE void renameVariation(const QString &from, const QString &to);
+    Q_INVOKABLE void nextVariation();
+    Q_INVOKABLE void previousVariation();
+
+    // For use by undo commands, serialization and code that copies elements. These don't push
+    // undo commands.
+    QList<SceneElementTextVariation> variations() const { return m_variations; }
+    int activeVariationIndex() const { return m_activeVariation; }
+    void setVariations(const QList<SceneElementTextVariation> &variations, int activeIndex);
+
+    // Same as setVariations(), but pushes an undo command. For use when pasting.
+    void replaceVariations(const QList<SceneElementTextVariation> &variations, int activeIndex);
+
+    // The JSON form of variations, as used in scene files and on the clipboard.
+    static QJsonArray variationsToJson(const QList<SceneElementTextVariation> &variations);
+    static QList<SceneElementTextVariation> variationsFromJson(const QJsonArray &jvariations);
 
     // clang-format off
     Q_PROPERTY(Qt::Alignment alignment
@@ -270,7 +349,7 @@ public:
     QList<int> autoCapitalizePositions() const;
     QList<int> autoCapitalizePositions(const QStringList &exceptions) const;
     static QList<int> autoCapitalizePositions(const QString &text,
-                                              const QStringList &exceptions = {});
+                                              const QStringList &exceptions = { });
     static QStringList &autoCapitalizeExceptionsList();
 
     // clang-format off
@@ -290,7 +369,10 @@ public:
 
     // For use with SceneDocumentBinder, ScreenplayTextDocument
     void setTextFormats(const QVector<QTextLayout::FormatRange> &formats);
-    QVector<QTextLayout::FormatRange> textFormats() const { return m_textFormats; }
+    QVector<QTextLayout::FormatRange> textFormats() const
+    {
+        return this->activeVariation().textFormats();
+    }
     void reportAllChanges();
     void dropAllChanges();
 
@@ -307,6 +389,17 @@ private:
     friend class Scene;
     void renameCharacter(const QString &from, const QString &to);
     void reportSceneElementChanged(int type);
+
+    const SceneElementTextVariation &activeVariation() const
+    {
+        return m_variations.at(m_activeVariation);
+    }
+    int indexOfVariation(const QString &name) const;
+    QString nextVariationName() const;
+    QString createVariation(const QString &name, bool copyActive);
+    void setActiveVariation(int index);
+    void reportActiveVariationChange();
+
     void setWordCount(int val);
     void evaluateWordCount();
     void evaluateWordCountLater();
@@ -314,11 +407,11 @@ private:
 private:
     mutable QString m_id;
     Type m_type = Action;
-    QString m_text;
     Qt::Alignment m_alignment;
-    QVector<QTextLayout::FormatRange> m_textFormats;
     Scene *m_scene = nullptr;
     int m_wordCount = 0;
+    int m_activeVariation = 0;
+    QList<SceneElementTextVariation> m_variations { SceneElementTextVariation() };
     mutable SpellCheckService *m_spellCheck = nullptr;
     QBasicTimer m_changeTimer;
     QBasicTimer m_wordCountTimer;
@@ -480,6 +573,45 @@ public:
     bool containsShot(const QString &name) const { return this->containsValue(name); }
     QList<SceneElement *> shotElements() const { return this->elements(); }
     QList<SceneElement *> shotElements(const QString &name) const { return this->elements(name); }
+};
+
+class SceneElementVariationNamesMap
+{
+public:
+    SceneElementVariationNamesMap() { }
+    ~SceneElementVariationNamesMap() { }
+
+    // These functions return true if distinctValues() would return
+    // a different list after this function returns
+    bool include(SceneElement *element);
+    bool remove(SceneElement *element);
+
+    // Names are compared case-insensitively. The most used names come first.
+    QStringList distinctValues() const;
+
+private:
+    QMap<SceneElement *, QStringList> m_forwardMap;
+    QMap<QString, QList<SceneElement *>> m_reverseMap; // by lower-case name
+    QMap<QString, QString> m_displayNames; // lower-case name to first spelling seen
+};
+
+class SceneElementScriptsMap
+{
+public:
+    SceneElementScriptsMap() { }
+    ~SceneElementScriptsMap() { }
+
+    // These functions return true if distinctValues() would return
+    // a different list after this function returns
+    bool include(SceneElement *element);
+    bool remove(SceneElement *element);
+
+    // The most used scripts come first.
+    QList<int> distinctValues() const;
+
+private:
+    QMap<SceneElement *, QList<int>> m_forwardMap;
+    QMap<int, QList<SceneElement *>> m_reverseMap;
 };
 
 class Scene : public QAbstractListModel, public QObjectSerializer::Interface, public Modifiable
@@ -853,13 +985,17 @@ public:
     QList<SceneElement *> findCharacterDialogueRun(SceneElement *element) const;
 
     enum SceneElementChangeType { ElementTypeChange, ElementTextChange };
-    Q_SIGNAL void sceneElementChanged(SceneElement *element, Scene::SceneElementChangeType type);
-    Q_SIGNAL void aboutToRemoveSceneElement(SceneElement *element);
-    Q_SIGNAL void sceneChanged();
-    Q_SIGNAL void sceneRefreshed();
-    Q_SIGNAL void sceneAboutToReset();
-    Q_SIGNAL void sceneReset(int cursorPosition, SceneElement *inElement = nullptr);
 
+signals:
+    void sceneElementChanged(SceneElement *element, Scene::SceneElementChangeType type);
+    void aboutToRemoveSceneElement(SceneElement *element);
+    void sceneChanged();
+    void sceneRefreshed();
+    void sceneAboutToReset();
+    void sceneReset(int cursorPosition, SceneElement *inElement = nullptr);
+    void sceneElementVariationChanged(SceneElement *element);
+
+public:
     // clang-format off
     Q_PROPERTY(Notes *notes
                READ notes

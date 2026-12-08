@@ -188,8 +188,10 @@ protected:
         QString id;
         SceneElement::Type type = SceneElement::Action;
         QString text;
+        int activeVariation = 0;
         Qt::Alignment alignment = Qt::Alignment(0);
         QVector<QTextLayout::FormatRange> textFormats;
+        QList<SceneElementTextVariation> variations;
 
         void capture(const SceneElement *element);
     };
@@ -258,6 +260,28 @@ public:
 private:
     QVector<QTextLayout::FormatRange> m_before;
     QVector<QTextLayout::FormatRange> m_after;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+// SceneElementVariationsUndoCommand
+///////////////////////////////////////////////////////////////////////////////
+
+class SceneElementVariationsUndoCommand : public AbstractSceneElementUndoCommand
+{
+public:
+    explicit SceneElementVariationsUndoCommand(SceneElement *sceneElement);
+    ~SceneElementVariationsUndoCommand() override { }
+
+    int id() const override { return UndoStack::SceneElementVariationsCommandID; }
+    void undo() override;
+    void redo() override;
+    bool mergeWith(const QUndoCommand *) override { return false; }
+
+private:
+    int m_beforeActive = 0;
+    int m_afterActive = 0;
+    QList<SceneElementTextVariation> m_before;
+    QList<SceneElementTextVariation> m_after;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
