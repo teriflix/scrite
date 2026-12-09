@@ -278,7 +278,9 @@ Rectangle {
             readonly property Action switchVariationsAction: ActionHub.editOptions.find("switchVariations") as Action
 
             enabled: switchVariationsAction.enabled
-            visible: Scrite.document.structure.sceneElementVariationNames.length > 1 && Runtime.mainWindowTab === Runtime.MainWindowTab.ScreenplayTab
+            visible: Runtime.screenplayEditorSettings.allowDialogueVariations &&
+                     Scrite.document.structure.sceneElementVariationNames.length > 1 &&
+                     Runtime.mainWindowTab === Runtime.MainWindowTab.ScreenplayTab
             tooltipText: switchVariationsAction.tooltip
             source: Runtime.themedIcon(switchVariationsAction.icon.source)
 

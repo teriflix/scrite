@@ -277,7 +277,8 @@ AbstractScenePartEditor {
         maximumWidth: Math.max(1, _private.variationElementRect.x - _private.variationChipGap)
         sceneElement: _private.variationElement
         readOnly: _private.readOnly
-        visible: sceneElement !== null
+        visible: sceneElement !== null && Runtime.screenplayEditorSettings.allowDialogueVariations
+        enabled: Runtime.screenplayEditorSettings.allowDialogueVariations
 
         onFocusEditorRequest: () => { root.assumeFocus() }
         onVariationsAboutToChange: () => { _private.variationElementToFocus = sceneElement }
@@ -290,7 +291,7 @@ AbstractScenePartEditor {
     // Dialogues that have more than one variation, other than the one that has the chip above,
     // show a light weight tag in the same place. Clicking on it moves the cursor to the dialogue.
     Repeater {
-        model: root.scene
+        model: Runtime.screenplayEditorSettings.allowDialogueVariations ? root.scene : 0
 
         delegate: SceneElementTextVariationTag {
             id: _variationTag

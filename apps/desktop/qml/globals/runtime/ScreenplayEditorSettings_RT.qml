@@ -33,6 +33,7 @@ Settings {
     property int slpSynopsisLineCount: 2
     property int jumpToSceneFilterMode: 0
 
+    property bool allowDialogueVariations: false
     property bool allowSelectedTextTranslation: false
     property bool allowTaggingOfScenes: false
     property bool autoAdjustEditorWidthInScreenplayEditor: true

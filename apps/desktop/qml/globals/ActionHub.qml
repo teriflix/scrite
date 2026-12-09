@@ -1216,7 +1216,7 @@ Item {
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Add a new text variation to the dialogue under the cursor."
 
-            enabled: ActionHandler.canHandle
+            enabled: ActionHandler.canHandle && Runtime.screenplayEditorSettings.allowDialogueVariations
             objectName: "addVariation"
             text: "Add Variation"
         }
@@ -1226,7 +1226,7 @@ Item {
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Add a new text variation to the dialogue under the cursor, starting with a copy of the current text."
 
-            enabled: ActionHandler.canHandle
+            enabled: ActionHandler.canHandle && Runtime.screenplayEditorSettings.allowDialogueVariations
             objectName: "cloneVariation"
             text: "Clone Variation"
         }
@@ -1236,7 +1236,7 @@ Item {
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Rename the current text variation of the dialogue under the cursor."
 
-            enabled: ActionHandler.canHandle
+            enabled: ActionHandler.canHandle && Runtime.screenplayEditorSettings.allowDialogueVariations
             objectName: "renameVariation"
             text: "Rename Variation"
         }
@@ -1246,7 +1246,7 @@ Item {
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Remove the current text variation of the dialogue under the cursor. The last variation cannot be removed."
 
-            enabled: ActionHandler.canHandle
+            enabled: ActionHandler.canHandle && Runtime.screenplayEditorSettings.allowDialogueVariations
             objectName: "removeVariation"
             text: "Remove Variation"
         }
@@ -1256,7 +1256,7 @@ Item {
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Pick a variation name to switch every dialogue that has it to that variation."
 
-            enabled: ActionHandler.canHandle
+            enabled: ActionHandler.canHandle && Runtime.screenplayEditorSettings.allowDialogueVariations
             icon.source: "qrc:/icons/editor/variations.png"
             objectName: "switchVariations"
             text: "Switch Variations"
@@ -1897,6 +1897,20 @@ Item {
 
             onTriggered: {
                 Runtime.screenplayEditorSettings.focusCursorOnSceneHeadingInNewScenes = !Runtime.screenplayEditorSettings.focusCursorOnSceneHeadingInNewScenes
+            }
+        }
+
+        Action {
+            readonly property bool allowShortcut: true
+            readonly property string tooltip: "Allow the use of multiple variations for each dialogue."
+
+            checkable: true
+            checked: Runtime.screenplayEditorSettings.allowDialogueVariations
+            objectName: "allowDialogueVariations"
+            text: "Allow Dialogue Variations"
+
+            onTriggered: {
+                Runtime.screenplayEditorSettings.allowDialogueVariations = !Runtime.screenplayEditorSettings.allowDialogueVariations
             }
         }
 
