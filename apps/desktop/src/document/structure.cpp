@@ -2668,7 +2668,8 @@ Structure::Structure(QObject *parent)
             &Structure::structureChanged);
 
     QClipboard *clipboard = qApp->clipboard();
-    connect(clipboard, &QClipboard::dataChanged, this, &Structure::onClipboardDataChanged);
+    connect(clipboard, &QClipboard::dataChanged, this, &Structure::onClipboardDataChanged,
+            Qt::QueuedConnection);
 
     // Load clipboard data after the constructor returns
     QTimer::singleShot(0, this, &Structure::onClipboardDataChanged);
@@ -4810,7 +4811,7 @@ static inline QJsonObject fetchPasteDataFromClipboard(QString *className = nullp
         const QString text = mimeData->hasText() ? mimeData->text() : QString();
         const QUrl url = mimeData->hasUrls() ? [mimeData]() {
             const QList<QUrl> urls = mimeData->urls();
-            return urls.first();
+            return urls.isEmpty() ? QUrl() : urls.first();
         }()
                                              : QUrl(text, QUrl::StrictMode);
 
