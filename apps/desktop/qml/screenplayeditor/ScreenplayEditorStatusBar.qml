@@ -277,9 +277,7 @@ Rectangle {
         IconButton {
             readonly property Action switchVariationsAction: ActionHub.editOptions.find("switchVariations") as Action
 
-            enabled: switchVariationsAction.enabled
             visible: Runtime.screenplayEditorSettings.allowDialogueVariations &&
-                     Scrite.document.structure.sceneElementVariationNames.length > 1 &&
                      Runtime.mainWindowTab === Runtime.MainWindowTab.ScreenplayTab
             tooltipText: switchVariationsAction.tooltip
             source: Runtime.themedIcon(switchVariationsAction.icon.source)
@@ -308,6 +306,35 @@ Rectangle {
                             focusPolicy: Qt.NoFocus
 
                             onTriggered: Scrite.document.structure.switchSceneElementVariation(modelData)
+                        }
+                    }
+
+                    MenuSeparator { }
+
+                    SctMenuItem {
+                        text: "Create Dialogue Variations"
+                        focusPolicy: Qt.NoFocus
+                        enabled: ActionHub.editOptions.find("createDialogueVariations").enabled
+
+                        onTriggered: CreateDialogueVariationsDialog.launch()
+                    }
+
+                    SctMenuItem {
+                        text: "Remove Dialogue Variations"
+                        focusPolicy: Qt.NoFocus
+                        enabled: ActionHub.editOptions.find("removeDialogueVariations").enabled
+
+                        onTriggered: {
+                            const names = Scrite.document.structure.sceneElementVariationNames.filter(
+                                (name) => name.toLowerCase() !== "default")
+
+                            SelectionListDialog.launch("Remove dialogue variation", names, (name) => {
+                                Scrite.dialogueVariations.removeDialogueVariations(name)
+
+                                const errorReport = Scrite.dialogueVariations.errorReport
+                                if(errorReport.hasError)
+                                    MessageBox.information("Remove Dialogue Variations", errorReport.errorMessage)
+                            })
                         }
                     }
                 }

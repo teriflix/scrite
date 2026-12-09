@@ -67,7 +67,7 @@ private:
 };
 
 #define AbstractScreenplayTextDocumentInjectionInterface_iid                                       \
-    "io.scrite.AbstractScreenplayTextDocumentInjectionInterface"
+    "Scrite.App.AbstractScreenplayTextDocumentInjectionInterface"
 Q_DECLARE_INTERFACE(AbstractScreenplayTextDocumentInjectionInterface,
                     AbstractScreenplayTextDocumentInjectionInterface_iid)
 

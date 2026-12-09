@@ -313,6 +313,8 @@ public:
     Q_INVOKABLE bool hasVariation(const QString &name) const;
     Q_INVOKABLE bool isVariationNameAvailable(const QString &name) const;
     Q_INVOKABLE QString addVariation(const QString &name = QString());
+    Q_INVOKABLE bool addVariation(const QString &name, const QString &text,
+                                  const QVector<QTextLayout::FormatRange> &textFormats);
     Q_INVOKABLE QString duplicateVariation(const QString &name = QString());
     Q_INVOKABLE void removeVariation(const QString &name);
     Q_INVOKABLE void renameVariation(const QString &from, const QString &to);
@@ -349,7 +351,7 @@ public:
     QList<int> autoCapitalizePositions() const;
     QList<int> autoCapitalizePositions(const QStringList &exceptions) const;
     static QList<int> autoCapitalizePositions(const QString &text,
-                                              const QStringList &exceptions = { });
+                                              const QStringList &exceptions = {});
     static QStringList &autoCapitalizeExceptionsList();
 
     // clang-format off
@@ -586,13 +588,15 @@ public:
     bool include(SceneElement *element);
     bool remove(SceneElement *element);
 
-    // Names are compared case-insensitively. The most used names come first.
+    // Names are compared case-insensitively. Names are listed in the order in which they were
+    // added.
     QStringList distinctValues() const;
 
 private:
     QMap<SceneElement *, QStringList> m_forwardMap;
     QMap<QString, QList<SceneElement *>> m_reverseMap; // by lower-case name
     QMap<QString, QString> m_displayNames; // lower-case name to first spelling seen
+    QList<QString> m_nameOrder; // lower-case names in the order in which they were added
 };
 
 class SceneElementScriptsMap

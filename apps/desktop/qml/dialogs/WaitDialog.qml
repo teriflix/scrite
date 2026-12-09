@@ -39,7 +39,7 @@ Item {
       item in the window in which the dialog box is to be shown, for example the contentItem
       of another window that Scrite shows.
       */
-    function launch(message, progressReport, parentItem) {
+    function launch(message, progressReport, parentItem, abortHandler) {
         var initialProps = {
             "message": "Please wait ..."
         }
@@ -47,6 +47,8 @@ Item {
             initialProps.message = message
         if(progressReport && Object.isOfType(progressReport, "ProgressReport"))
             initialProps.progressReport = progressReport
+        if(abortHandler && typeof abortHandler === "function")
+            initialProps.abortHandler = abortHandler
 
         var dlg = _dialogComponent.createObject(parentItem ?? root, initialProps)
         if(dlg) {
@@ -67,12 +69,13 @@ Item {
 
             property string message
             property ProgressReport progressReport
+            property var abortHandler
 
             // The window that the dialog is shown in, which is not always the main window.
             readonly property var hostWindow: (parent ? parent.Window.window : null) ?? Scrite.window
 
             width: Math.min(500, _dialog.hostWindow.width*0.5)
-            height: 200 // placeholder; actual height is set in onOpened
+            height: 200 // placeholder; updateHeight() keeps it sized to the content
 
             clip: true
             title: "Please wait ..."
@@ -81,8 +84,31 @@ Item {
             appOverrideCursor: Qt.WaitCursor
             appCloseButtonVisible: false
 
+            // Height is refreshed imperatively rather than declared as a binding, because
+            // Popup.open() writes to height internally, which would break any QML binding set
+            // before open() is called. The same write can happen later, when the progress text
+            // grows to a second line or the host window is resized, so it is updated here.
+            function updateHeight() {
+                height = Math.min(Math.max(200, contentItem.implicitHeight + header.height + footer.height),
+                                  hostWindow.height * 0.5)
+            }
+
+            onOpened: updateHeight()
+
+            Connections {
+                target: _dialog.hostWindow
+
+                function onHeightChanged() {
+                    _dialog.updateHeight()
+                }
+            }
+
             contentItem: ColumnLayout {
+                id: _progressContent
+
                 spacing: 20
+
+                onImplicitHeightChanged: Qt.callLater(_dialog.updateHeight)
 
                 SctLabel {
                     Layout.fillWidth: true
@@ -114,11 +140,21 @@ Item {
                     visible: Platform.isMacOSDesktop
                 }
 
+                SctButton {
+                    Layout.alignment: Qt.AlignHCenter
+
+                    visible: _dialog.abortHandler !== undefined && typeof _dialog.abortHandler === "function"
+                    text: "Abort"
+
+                    onClicked: _dialog.abortHandler()
+                }
+
                 SctLabel {
                     Layout.fillWidth: true
 
                     text: _dialog.progressReport ? (_dialog.progressReport.progressText + " (" + Math.round(_dialog.progressReport.progress*100,0) + "%)") : " - "
-                    elide: Text.ElideMiddle
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                    maximumLineCount: 2
                     padding: 8
                     visible: _dialog.progressReport !== null
                     bottomPadding: 16
@@ -126,10 +162,14 @@ Item {
                 }
             }
 
-            // Height is set here rather than as a declarative binding because Popup.open() writes to height
-            // internally, which would break any QML binding set before open() is called. By the time
-            // onOpened fires, the layout has settled and contentItem.implicitHeight is stable.
-            onOpened: height = Math.min(Math.max(200, _dialog.contentItem.implicitHeight + _dialog.header.height + _dialog.footer.height), _dialog.hostWindow.height * 0.3)
+            Connections {
+                target: _dialog.progressReport
+
+                function onProgressFinished() {
+                    if(_dialog.abortHandler !== undefined && _dialog.abortHandler !== null)
+                        _dialog.close()
+                }
+            }
         }
     }
 }

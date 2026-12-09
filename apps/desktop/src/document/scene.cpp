@@ -995,6 +995,51 @@ QString SceneElement::addVariation(const QString &name)
     return this->createVariation(name, false);
 }
 
+bool SceneElement::addVariation(const QString &name, const QString &text,
+                                const QVector<QTextLayout::FormatRange> &textFormats)
+{
+    const QString newName = name.trimmed();
+    if (newName.isEmpty())
+        return false;
+
+    const int index = this->indexOfVariation(newName);
+    if (index < 0) {
+        PushSceneUndoCommand cmd(new SceneElementVariationsUndoCommand(this));
+
+        m_variations.append(SceneElementTextVariation(newName, text.trimmed(), textFormats));
+
+        emit variationsChanged();
+        emit elementChanged();
+
+        if (m_scene != nullptr)
+            emit m_scene->sceneElementVariationChanged(this);
+
+        return true;
+    }
+
+    const QString trimmedText = text.trimmed();
+    if (m_variations.at(index).text() == trimmedText)
+        return false;
+
+    PushSceneUndoCommand cmd(new SceneElementVariationsUndoCommand(this));
+
+    m_variations[index].setText(trimmedText);
+
+    if (index == m_activeVariation) {
+        if (m_spellCheck != nullptr)
+            m_spellCheck->setText(trimmedText);
+
+        emit textChanged(trimmedText);
+
+        this->reportSceneElementChanged(Scene::ElementTextChange);
+        this->evaluateWordCountLater();
+    } else {
+        emit elementChanged();
+    }
+
+    return true;
+}
+
 QString SceneElement::duplicateVariation(const QString &name)
 {
     return this->createVariation(name, true);
@@ -1522,8 +1567,10 @@ bool SceneElementVariationNamesMap::include(SceneElement *element)
     for (const QString &name : names) {
         const QString key = name.toLower();
         m_reverseMap[key].append(element);
-        if (!m_displayNames.contains(key))
+        if (!m_displayNames.contains(key)) {
             m_displayNames[key] = name;
+            m_nameOrder.append(key);
+        }
     }
 
     return true;
@@ -1542,6 +1589,7 @@ bool SceneElementVariationNamesMap::remove(SceneElement *element)
         if (list.isEmpty()) {
             m_reverseMap.remove(key);
             m_displayNames.remove(key);
+            m_nameOrder.removeOne(key);
         }
     }
 
@@ -1550,23 +1598,10 @@ bool SceneElementVariationNamesMap::remove(SceneElement *element)
 
 QStringList SceneElementVariationNamesMap::distinctValues() const
 {
-    QStringList keys = m_reverseMap.keys();
-
-    // Most used first, using selection sort. Names used equally often stay in alphabetical order.
-    for (int i = 0; i < keys.size(); i++) {
-        int best = i;
-        for (int j = i + 1; j < keys.size(); j++) {
-            if (m_reverseMap.value(keys.at(j)).size() > m_reverseMap.value(keys.at(best)).size())
-                best = j;
-        }
-
-        if (best != i)
-            keys.swapItemsAt(i, best);
-    }
-
+    // Names are listed in the order in which they were added.
     QStringList ret;
-    ret.reserve(keys.size());
-    for (const QString &key : keys)
+    ret.reserve(m_nameOrder.size());
+    for (const QString &key : std::as_const(m_nameOrder))
         ret.append(m_displayNames.value(key));
     return ret;
 }

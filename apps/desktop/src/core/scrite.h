@@ -142,6 +142,8 @@ public:
 };
 Q_DECLARE_METATYPE(Locale)
 
+class DialogueVariations;
+
 class Scrite : public QObject
 {
     Q_OBJECT
@@ -241,6 +243,14 @@ public:
                CONSTANT )
     // clang-format on
     static NotificationManager *notifications();
+
+    // clang-format off
+    Q_MOC_INCLUDE("dialoguevariations.h")
+    Q_PROPERTY(DialogueVariations *dialogueVariations
+               READ dialogueVariations
+               CONSTANT)
+    // clang-format on
+    static DialogueVariations *dialogueVariations();
 
     // clang-format off
     Q_PROPERTY(QString fileNameToOpen

@@ -61,6 +61,7 @@ set(SCRITE_DESKTOP_GENERIC_SOURCES
   "src/interfaces/abstractscreenplaysubsetreport.h"
   "src/interfaces/abstracttextdocumentexporter.cpp"
   "src/interfaces/abstracttextdocumentexporter.h"
+  "src/interfaces/idialoguevariation.h"
   "src/network/networkaccessmanager.cpp"
   "src/network/networkaccessmanager.h"
   "src/quick/items/abstractshapeitem.cpp"

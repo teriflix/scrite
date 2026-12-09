@@ -23,6 +23,7 @@
 #include "quazipfile.h"
 #include "restapicall.h"
 #include "application.h"
+#include "dialoguevariations.h"
 #include "scritedocument.h"
 #include "notificationmanager.h"
 #include "scritedocumentvault.h"
@@ -76,6 +77,11 @@ ScriteDocumentVault *Scrite::vault()
 NotificationManager *Scrite::notifications()
 {
     return NotificationManager::instance();
+}
+
+DialogueVariations *Scrite::dialogueVariations()
+{
+    return DialogueVariations::instance();
 }
 
 QString Scrite::m_fileNameToOpen;

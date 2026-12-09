@@ -28,8 +28,8 @@ import "../../../../globals"
 import "../../../../controls"
 
 /**
-  A small control for switching, adding, renaming, duplicating and removing the text variations
-  of a SceneElement. It works for any kind of SceneElement. Whoever uses it decides for which
+  A small control for switching, adding, duplicating and removing the text variations of a
+  SceneElement. It works for any kind of SceneElement. Whoever uses it decides for which
   elements it is shown, and where.
 
   It never takes keyboard focus, except when a variation name is being typed. When that is done,
@@ -89,7 +89,7 @@ Item {
             iconSource: Runtime.themedIcon("qrc:/icons/navigation/arrow_left.png")
             toolTipText: "Previous Variation"
 
-            onClicked: root.sceneElement.previousVariation()
+            onClicked: (modifiers) => { _private.stepVariation(-1, modifiers & Qt.ControlModifier) }
         }
 
         Item {
@@ -162,7 +162,7 @@ Item {
 
                 onVisibleChanged: () => {
                                       if(visible) {
-                                          text = _private.editMode === "rename" ? root.sceneElement.variationName : ""
+                                          text = ""
                                           forceActiveFocus()
                                       }
                                   }
@@ -181,7 +181,7 @@ Item {
             iconSource: Runtime.themedIcon("qrc:/icons/navigation/arrow_right.png")
             toolTipText: "Next Variation"
 
-            onClicked: root.sceneElement.nextVariation()
+            onClicked: (modifiers) => { _private.stepVariation(1, modifiers & Qt.ControlModifier) }
         }
     }
 
@@ -285,7 +285,7 @@ Item {
             focusPolicy: Qt.NoFocus
             text: "Rename Variation ..."
 
-            onClicked: _private.beginEdit("rename")
+            onClicked: RenameDialogueVariationDialog.launch(root.sceneElement)
         }
 
         SctMenuItem {
@@ -329,9 +329,7 @@ Item {
         action: ActionHub.editOptions.find("renameVariation")
         enabled: _private.canRenameOrRemove
 
-        onTriggered: () => {
-                         _private.beginEdit("rename")
-                     }
+        onTriggered: RenameDialogueVariationDialog.launch(root.sceneElement)
     }
 
     ActionHandler {
@@ -346,8 +344,7 @@ Item {
     QtObject {
         id: _private
 
-        // "" when no name is being typed, "add" for the name of a new variation and "rename" for
-        // the new name of the current variation.
+        // "" when no name is being typed, and "add" for the name of a new variation.
         property string editMode: ""
 
         // The language that was active before a name started being typed.
@@ -411,10 +408,6 @@ Item {
             if(typedName === "" || root.sceneElement === null)
                 return false
 
-            // Renaming a variation to the same name in different case is allowed.
-            if(editMode === "rename" && typedName.toLowerCase() === root.sceneElement.variationName.toLowerCase())
-                return false
-
             return !root.sceneElement.isVariationNameAvailable(typedName)
         }
 
@@ -467,6 +460,22 @@ Item {
             } )
         }
 
+        // Steps to the next (direction > 0) or previous (direction < 0) variation of this element,
+        // cycling like the arrows always do. With Ctrl held, every element of the screenplay that
+        // has that variation switches to it.
+        function stepVariation(direction, ctrlHeld) {
+            const names = root.sceneElement.variationNames
+            const nextIndex = (names.indexOf(root.sceneElement.variationName) + direction + names.length)
+                              % names.length
+
+            if(ctrlHeld)
+                Scrite.document.structure.switchSceneElementVariation(names[nextIndex])
+            else if(direction < 0)
+                root.sceneElement.previousVariation()
+            else
+                root.sceneElement.nextVariation()
+        }
+
         function openMenu() {
             if(root.sceneElement !== null)
                 _menu.popup(root, 0, root.height)
@@ -493,17 +502,10 @@ Item {
                 return
             }
 
-            if(editMode === "rename") {
-                if(name !== root.sceneElement.variationName) {
-                    if(editedNameIsUnusable)
-                        return
-                    root.sceneElement.renameVariation(root.sceneElement.variationName, name)
-                }
-            } else {
-                if(editedNameIsUnusable)
-                    return
-                root.sceneElement.addVariation(name)
-            }
+            if(editedNameIsUnusable)
+                return
+
+            root.sceneElement.addVariation(name)
 
             endEdit()
         }

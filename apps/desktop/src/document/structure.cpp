@@ -3957,24 +3957,16 @@ int Structure::switchSceneElementVariation(const QString &name)
             const int paraCount = scene->elementCount();
             for (int i = 0; i < paraCount; i++) {
                 SceneElement *para = scene->elementAt(i);
-                if (switchCount == 0) {
-                    if (para->hasVariation(name2)
-                        && name2.compare(para->variationName(), Qt::CaseInsensitive) != 0) {
-                        UndoHub::instance()->beginMacro("Switching to variation: " + name2);
-                    } else
-                        continue;
-                }
-                const int oldVarIdx = para->activeVariationIndex();
-                para->setVariationName(name2);
+                if (para->hasVariation(name2)) {
+                    const int oldVarIdx = para->activeVariationIndex();
+                    para->setVariationName(name2);
 
-                if (oldVarIdx != para->activeVariationIndex())
-                    ++switchCount;
+                    if (oldVarIdx != para->activeVariationIndex())
+                        ++switchCount;
+                }
             }
         }
     }
-
-    if (switchCount > 0)
-        UndoHub::instance()->endMacro();
 
     return switchCount;
 }

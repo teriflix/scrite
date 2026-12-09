@@ -56,8 +56,8 @@ Item {
 
     readonly property alias containsMouse: _mouseArea.containsMouse
 
-    signal toggled()
-    signal clicked()
+    signal toggled(int modifiers)
+    signal clicked(int modifiers)
 
     width: suggestedWidth
     height: suggestedHeight
@@ -125,7 +125,9 @@ Item {
 
         hoverEnabled: true
 
-        onClicked: root.click()
+        onClicked: (event) => {
+                       root.click(event.modifiers)
+                   }
     }
 
     ToolTipPopup {
@@ -134,14 +136,14 @@ Item {
         visible: text !== "" && root.toolTipVisible
     }
 
-    function click() {
+    function click(modifiers) {
         if(!enabled)
             return
         if(checkable) {
             checked = !checked
-            toggled()
+            toggled(modifiers)
         } else {
-            clicked()
+            clicked(modifiers)
         }
     }
 }

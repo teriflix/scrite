@@ -1265,6 +1265,26 @@ Item {
         Action {
             readonly property bool visible: false
             readonly property bool nativeVisible: true
+            readonly property string tooltip: "Create or update a named dialogue variation on every dialogue that has another variation."
+
+            enabled: ActionHandler.canHandle && Runtime.screenplayEditorSettings.allowDialogueVariations
+            objectName: "createDialogueVariations"
+            text: "Create Dialogue Variations"
+        }
+
+        Action {
+            readonly property bool visible: false
+            readonly property bool nativeVisible: true
+            readonly property string tooltip: "Remove a named dialogue variation from every element that has it."
+
+            enabled: ActionHandler.canHandle && Runtime.screenplayEditorSettings.allowDialogueVariations
+            objectName: "removeDialogueVariations"
+            text: "Remove Dialogue Variations"
+        }
+
+        Action {
+            readonly property bool visible: false
+            readonly property bool nativeVisible: true
             readonly property string defaultShortcut: Gui.shortcut(Qt.ControlModifier+Qt.AltModifier+Qt.Key_Up)
 
             enabled: ActionHandler.canHandle
