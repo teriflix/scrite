@@ -66,6 +66,16 @@ public:
     // clang-format on
 
     // clang-format off
+    Q_PROPERTY(int wheelScrollLines
+               READ wheelScrollLines
+               WRITE setWheelScrollLines
+               NOTIFY wheelScrollLinesChanged)
+    // clang-format on
+    void setWheelScrollLines(int val);
+    int wheelScrollLines() const;
+    Q_SIGNAL void wheelScrollLinesChanged();
+
+    // clang-format off
     Q_PROPERTY(int appState
                READ appState
                NOTIFY appStateChanged)

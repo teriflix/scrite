@@ -40,14 +40,9 @@ void FlickScrollSpeedControl::setFlickable(QQuickItem *val)
     if (m_flickable == val)
         return;
 
-    if (!m_flickable.isNull())
-        m_flickable->removeEventFilter(this);
-
     m_flickable = val;
 
     if (!m_flickable.isNull()) {
-        m_flickable->installEventFilter(this);
-
         if (m_flickable->inherits("QQuickFlickable")) {
             m_flickable->setProperty("boundsBehavior", 0);
             m_flickable->setProperty("boundsMovement", 0);
@@ -62,8 +57,6 @@ void FlickScrollSpeedControl::setFlickable(QQuickItem *val)
     }
 
     emit flickableChanged();
-
-    this->computeValues();
 }
 
 void FlickScrollSpeedControl::setDefaultFlickDeceleration(qreal val)
@@ -121,26 +114,6 @@ void FlickScrollSpeedControl::setFactor(qreal val)
     this->computeValues();
 }
 
-bool FlickScrollSpeedControl::eventFilter(QObject *watched, QEvent *event)
-{
-    Q_UNUSED(watched)
-
-#ifndef Q_OS_MAC
-    if (m_flickable.isNull())
-        return false;
-
-    const bool wheeling = (event->type() == QEvent::Wheel);
-    if (wheeling != m_wheeling) {
-        m_wheeling = wheeling;
-        this->computeValues();
-    }
-#else
-    Q_UNUSED(event)
-#endif
-
-    return false;
-}
-
 void FlickScrollSpeedControl::computeValues()
 {
 #ifndef Q_OS_MAC
@@ -150,16 +123,12 @@ void FlickScrollSpeedControl::computeValues()
     QQmlProperty flickDecelerationProp(m_flickable, "flickDeceleration");
     QQmlProperty maximumFlickVelocityProp(m_flickable, "maximumFlickVelocity");
 
-    if (m_wheeling) {
-        flickDecelerationProp.write(10000);
-    } else {
-        const qreal mv = m_defaultMaximumVelocity
-                * (m_maximumVelocityFactor < 0 ? m_factor : m_maximumVelocityFactor);
-        const qreal fd = m_defaultFlickDeceleration
-                * (m_flickDecelerationFactor < 0 ? m_factor : m_flickDecelerationFactor);
+    const qreal mv = m_defaultMaximumVelocity
+            * (m_maximumVelocityFactor < 0 ? m_factor : m_maximumVelocityFactor);
+    const qreal fd = m_defaultFlickDeceleration
+            * (m_flickDecelerationFactor < 0 ? m_factor : m_flickDecelerationFactor);
 
-        flickDecelerationProp.write(fd);
-        maximumFlickVelocityProp.write(mv);
-    }
+    flickDecelerationProp.write(fd);
+    maximumFlickVelocityProp.write(mv);
 #endif
 }

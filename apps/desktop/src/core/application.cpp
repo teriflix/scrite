@@ -54,6 +54,7 @@
 #include <QPointer>
 #include <QProcess>
 #include <QSettings>
+#include <QStyleHints>
 #include <QFileInfo>
 #include <QKeyEvent>
 #include <QDateTime>
@@ -267,6 +268,9 @@ Application::Application(int &argc, char **argv, const QVersionNumber &version)
 
     connect(this, SIGNAL(applicationStateChanged(Qt::ApplicationState)), this,
             SIGNAL(appStateChanged()));
+
+    connect(QGuiApplication::styleHints(), &QStyleHints::wheelScrollLinesChanged, this,
+            &Application::wheelScrollLinesChanged);
 }
 
 static void copyFilesRecursively(const QDir &from, const QDir &to)
@@ -383,6 +387,11 @@ QVersionNumber Application::prepare()
     Application::setOrganizationDomain(QStringLiteral("scrite.io"));
 #endif
 
+    // Switch Qt into its deterministic wheel-scrolling mode, so that each wheel notch scrolls a
+    // fixed distance (QStyleHints::wheelScrollLines() x 24 pixels), which Scrite allows the user
+    // to configure. Qt reads this variable at the time the first flickable is created.
+    qputenv("QT_QUICK_FLICKABLE_WHEEL_DECELERATION", QByteArrayLiteral("20000"));
+
 #ifdef Q_OS_UNIX
     Application::setApplicationVersion(applicationVersionString + " (GNU Linux)");
 #endif
@@ -446,6 +455,17 @@ QString Application::deviceId() const
     }
 
     return ret;
+}
+
+void Application::setWheelScrollLines(int val)
+{
+    QGuiApplication::styleHints()->setWheelScrollLines(val);
+    emit wheelScrollLinesChanged();
+}
+
+int Application::wheelScrollLines() const
+{
+    return QGuiApplication::styleHints()->wheelScrollLines();
 }
 
 QString Application::installationId() const

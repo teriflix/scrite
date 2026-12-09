@@ -146,6 +146,7 @@ set(SCRITE_DESKTOP_ICON_FILES
   "icons/hardware/keyboard.png"
   "icons/hardware/keyboard_hide.png"
   "icons/hardware/mouse.png"
+  "icons/hardware/trackpad.png"
   "icons/mediaplayer/fast_forward.png"
   "icons/mediaplayer/fast_rewind.png"
   "icons/mediaplayer/forward_10.png"

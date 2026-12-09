@@ -209,6 +209,8 @@ Item {
         parent = _parent
         visible = false
         anchors.fill = parent
+
+        Scrite.app.wheelScrollLines = workspaceSettings.wheelScrollLines
     }
 
     function initExtensions() {
@@ -536,6 +538,14 @@ Item {
                 if(!helpTipsApi.call())
                     helpTipsApi.destroy()
             }
+        }
+    }
+
+    Connections {
+        target: workspaceSettings
+
+        function onWheelScrollLinesChanged() {
+            Scrite.app.wheelScrollLines = workspaceSettings.wheelScrollLines
         }
     }
 

@@ -35,6 +35,8 @@ Settings {
     property bool syncCurrentSceneOnNotebook: true
     property bool useNativeFileDialog: true
 
+    property int wheelScrollLines: 3
+
     property real flickScrollSpeedFactor: 1.0
     property real screenplayEditorWidth: -1
     property real workspaceHeight

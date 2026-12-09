@@ -369,47 +369,109 @@ Item {
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
             Layout.fillHeight: true
 
-            label: SctLabel { text: Platform.isMacOSDesktop ? "Scroll/Flick Speed (Windows/Linux Only)" : "Scroll/Flick Speed" }
-            enabled: !Platform.isMacOSDesktop
-            opacity: enabled ? 1 : 0.5
+            label: SctLabel { text: "Scroll/Flick Speed" }
+            clip: true
 
-            RowLayout {
+            ColumnLayout {
                 width: parent.width
 
-                Slider {
-                    id: _flickSpeedSlider
+                RowLayout {
+                    width: parent.width
 
-                    Layout.fillWidth: true
+                    enabled: !Platform.isMacOSDesktop
+                    opacity: enabled ? 1 : 0.5
 
-                    TabSequenceItem.sequence: 15
-                    TabSequenceItem.manager: _tabSequence
+                    Image {
+                        Layout.preferredWidth: Runtime.iconImageSize
+                        Layout.preferredHeight: Runtime.iconImageSize
 
-                    from: 0.1
-                    to: 3
-                    value: Runtime.workspaceSettings.flickScrollSpeedFactor
-                    stepSize: 0.1
-                    snapMode: Slider.SnapAlways
-                    onMoved: Runtime.workspaceSettings.flickScrollSpeedFactor = value
+                        mipmap: true
+                        source: Runtime.themedIcon("qrc:/icons/hardware/trackpad.png")
+                    }
 
-                    ToolTipPopup {
-                        container: _flickSpeedSlider
-                        text: "Configure the scroll sensitivity of your mouse and trackpad."
-                        visible: _flickSpeedSlider.hovered
+                    Slider {
+                        id: _flickSpeedSlider
+
+                        Layout.fillWidth: true
+
+                        TabSequenceItem.sequence: 15
+                        TabSequenceItem.manager: _tabSequence
+
+                        from: 0.1
+                        to: 3
+                        value: Runtime.workspaceSettings.flickScrollSpeedFactor
+                        stepSize: 0.1
+                        snapMode: Slider.SnapAlways
+                        onMoved: Runtime.workspaceSettings.flickScrollSpeedFactor = value
+
+                        ToolTipPopup {
+                            container: _flickSpeedSlider
+                            text: "Configure the scroll sensitivity of your mouse and trackpad."
+                            visible: _flickSpeedSlider.hovered
+                        }
+                    }
+
+                    SctLabel {
+                        text: Math.round( _flickSpeedSlider.value*100 ) + "%"
+                    }
+
+                    FlatToolButton {
+                        TabSequenceItem.sequence: 16
+                        TabSequenceItem.manager: _tabSequence
+
+                        iconSource: Runtime.themedIcon("qrc:/icons/action/reset.png")
+                        toolTipText: "Reset flick/scroll speed to 100%"
+
+                        onClicked: Runtime.workspaceSettings.flickScrollSpeedFactor = 1
                     }
                 }
 
-                SctLabel {
-                    text: Math.round( _flickSpeedSlider.value*100 ) + "%"
-                }
+                RowLayout {
+                    width: parent.width
 
-                FlatToolButton {
-                    TabSequenceItem.sequence: 16
-                    TabSequenceItem.manager: _tabSequence
+                    Image {
+                        Layout.preferredWidth: Runtime.iconImageSize
+                        Layout.preferredHeight: Runtime.iconImageSize
 
-                    iconSource: Runtime.themedIcon("qrc:/icons/action/reset.png")
-                    toolTipText: "Reset flick/scroll speed to 100%"
+                        mipmap: true
+                        source: Runtime.themedIcon("qrc:/icons/hardware/mouse.png")
+                    }
 
-                    onClicked: Runtime.workspaceSettings.flickScrollSpeedFactor = 1
+                    Slider {
+                        id: _wheelScrollLinesSlider
+
+                        Layout.fillWidth: true
+
+                        TabSequenceItem.sequence: 17
+                        TabSequenceItem.manager: _tabSequence
+
+                        from: 1
+                        to: 25
+                        value: Runtime.workspaceSettings.wheelScrollLines
+                        stepSize: 1
+                        snapMode: Slider.SnapAlways
+                        onMoved: Runtime.workspaceSettings.wheelScrollLines = value
+
+                        ToolTipPopup {
+                            container: _wheelScrollLinesSlider
+                            text: "Configure the distance your mouse wheel scrolls with each notch."
+                            visible: _wheelScrollLinesSlider.hovered
+                        }
+                    }
+
+                    SctLabel {
+                        text: _wheelScrollLinesSlider.value + " lines"
+                    }
+
+                    FlatToolButton {
+                        TabSequenceItem.sequence: 18
+                        TabSequenceItem.manager: _tabSequence
+
+                        iconSource: Runtime.themedIcon("qrc:/icons/action/reset.png")
+                        toolTipText: "Reset wheel scroll speed to 3 lines"
+
+                        onClicked: Runtime.workspaceSettings.wheelScrollLines = 3
+                    }
                 }
             }
         }
