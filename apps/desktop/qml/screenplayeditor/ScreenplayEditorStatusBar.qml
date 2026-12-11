@@ -324,18 +324,7 @@ Rectangle {
                         focusPolicy: Qt.NoFocus
                         enabled: ActionHub.editOptions.find("removeDialogueVariations").enabled
 
-                        onTriggered: {
-                            const names = Scrite.document.structure.sceneElementVariationNames.filter(
-                                (name) => name.toLowerCase() !== "default")
-
-                            SelectionListDialog.launch("Remove dialogue variation", names, (name) => {
-                                Scrite.dialogueVariations.removeDialogueVariations(name)
-
-                                const errorReport = Scrite.dialogueVariations.errorReport
-                                if(errorReport.hasError)
-                                    MessageBox.information("Remove Dialogue Variations", errorReport.errorMessage)
-                            })
-                        }
+                        onTriggered: RemoveDialogueVariationsDialog.launch()
                     }
                 }
             }

@@ -129,6 +129,32 @@ MenuLoader {
             }
         }
 
+        SctMenu {
+            id: _variationsMenu
+
+            readonly property var createAction: ActionHub.editOptions.find("createDialogueVariations")
+            readonly property var removeAction: ActionHub.editOptions.find("removeDialogueVariations")
+
+            title: "Dialogue Variations"
+            enabled: !root.screenplayElement.omitted
+
+            SctMenuItem {
+                text: "Create\t" + _variationsMenu.createAction.shortcut
+                enabled: _variationsMenu.createAction.enabled
+
+                onClicked: CreateDialogueVariationsDialog.launch(
+                               [Scrite.document.screenplay.indexOfElement(root.screenplayElement)])
+            }
+
+            SctMenuItem {
+                text: "Remove\t" + _variationsMenu.removeAction.shortcut
+                enabled: _variationsMenu.removeAction.enabled
+
+                onClicked: RemoveDialogueVariationsDialog.launch(
+                               [Scrite.document.screenplay.indexOfElement(root.screenplayElement)])
+            }
+        }
+
         MenuSeparator { }
 
         SctMenuItem {

@@ -1213,6 +1213,7 @@ Item {
 
         Action {
             readonly property bool visible: false
+            readonly property bool allowShortcut: true
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Add a new text variation to the dialogue under the cursor."
 
@@ -1223,6 +1224,7 @@ Item {
 
         Action {
             readonly property bool visible: false
+            readonly property bool allowShortcut: true
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Add a new text variation to the dialogue under the cursor, starting with a copy of the current text."
 
@@ -1233,6 +1235,7 @@ Item {
 
         Action {
             readonly property bool visible: false
+            readonly property bool allowShortcut: true
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Rename the current text variation of the dialogue under the cursor."
 
@@ -1243,6 +1246,7 @@ Item {
 
         Action {
             readonly property bool visible: false
+            readonly property bool allowShortcut: true
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Remove the current text variation of the dialogue under the cursor. The last variation cannot be removed."
 
@@ -1253,6 +1257,7 @@ Item {
 
         Action {
             readonly property bool visible: false
+            readonly property bool allowShortcut: true
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Pick a variation name to switch every dialogue that has it to that variation."
 
@@ -1264,6 +1269,7 @@ Item {
 
         Action {
             readonly property bool visible: false
+            readonly property bool allowShortcut: true
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Create or update a named dialogue variation on every dialogue that has another variation."
 
@@ -1274,6 +1280,7 @@ Item {
 
         Action {
             readonly property bool visible: false
+            readonly property bool allowShortcut: true
             readonly property bool nativeVisible: true
             readonly property string tooltip: "Remove a named dialogue variation from every element that has it."
 

@@ -157,6 +157,9 @@ Item {
                 completionStrings: Scrite.document.structure.sceneElementVariationNames
                 includeEmojiSymbols: false
                 maximumLength: 16
+                validator: RegularExpressionValidator {
+                    regularExpression: /^[\p{L}\p{M}\p{N}_\- ]*$/u
+                }
                 font.pointSize: _private.fontPointSize
                 horizontalAlignment: Text.AlignHCenter
 
@@ -433,7 +436,7 @@ Item {
         // If the name of the active variation is that of a language in the language menu, that language
         // is made the active one, so that its text can be typed right away. Default is in English.
         function activateLanguageNamed(name) {
-            if(name === "Default") {
+            if(name === Scrite.dialogueVariations.defaultVariation) {
                 Runtime.language.setActiveCode(QtLocale.English)
                 return
             }

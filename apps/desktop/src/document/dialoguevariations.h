@@ -23,6 +23,7 @@
 #include "idialoguevariation.h"
 #include "qobjectlistmodel.h"
 
+class Scene;
 class SceneElement;
 class ProgressReport;
 class ErrorReport;
@@ -217,6 +218,13 @@ public:
     ~DialogueVariations() override;
 
     // clang-format off
+    Q_PROPERTY(QString defaultVariation
+               READ defaultVariation
+               CONSTANT)
+    // clang-format on
+    QString defaultVariation() const;
+
+    // clang-format off
     Q_PROPERTY(ObjectListModel *variationInterfaces
                READ variationInterfaces
                CONSTANT)
@@ -241,10 +249,20 @@ public:
     Q_INVOKABLE bool prepare(QObject *variationInterface);
     Q_INVOKABLE int createDialogueVariations(const QString &variationName,
                                              const QString &sourceVariationName,
+                                             const QList<int> &sceneIndexes,
+                                             const QStringList &characterNames,
                                              QObject *variationInterface);
-    Q_INVOKABLE int removeDialogueVariations(const QString &variationName);
+    Q_INVOKABLE int removeDialogueVariations(const QString &variationName,
+                                             const QList<int> &sceneIndexes = QList<int>(),
+                                             const QStringList &characterNames = QStringList());
     Q_INVOKABLE int renameDialogueVariations(const QString &fromName, const QString &toName);
     Q_INVOKABLE void abort();
+
+Q_SIGNALS:
+    void dialogueVariationsCreated(const QString &variationName, int created, int failed,
+                                   int cancelled, int firstSceneIndex);
+    void dialogueVariationsRemoved(const QString &variationName, int removed,
+                                   int firstSceneIndex);
 
 private Q_SLOTS:
     void onVariationResult(int requestId, const QString &variation, const QString &inText,
@@ -261,11 +279,18 @@ private:
         QPointer<SceneElement> element;
     };
 
+    QList<Scene *> scenesOf(const QList<int> &sceneIndexes) const;
+    bool isSpokenBy(Scene *scene, SceneElement *para, const QStringList &characterNames) const;
     void beginOperation(QObject *variationInterface);
     void finishOperation();
+    void trackChangedScene(SceneElement *para);
 
 private:
     int m_requestsPending = 0;
+    int m_firstChangedSceneIndex = -1;
+    int m_createdCount = 0;
+    int m_failedCount = 0;
+    int m_cancelledCount = 0;
     bool m_aborted = false;
 
     QList<PendingRequest> m_pendingRequests;

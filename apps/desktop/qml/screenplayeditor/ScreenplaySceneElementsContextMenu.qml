@@ -142,6 +142,36 @@ SctMenu {
     }
 
     SctMenu {
+        id: _variationsMenu
+
+        readonly property var createAction: ActionHub.editOptions.find("createDialogueVariations")
+        readonly property var removeAction: ActionHub.editOptions.find("removeDialogueVariations")
+
+        function sceneIndexes() {
+            const screenplay = Scrite.document.screenplay
+            const indexes = screenplay.hasSelectedElements ? screenplay.selectedElementIndexes()
+                                                           : [screenplay.indexOfElement(root.element)]
+            return indexes.filter((index) => !screenplay.elementAt(index).omitted)
+        }
+
+        title: "Dialogue Variations"
+
+        SctMenuItem {
+            text: "Create\t" + _variationsMenu.createAction.shortcut
+            enabled: _variationsMenu.createAction.enabled
+
+            onClicked: CreateDialogueVariationsDialog.launch(_variationsMenu.sceneIndexes())
+        }
+
+        SctMenuItem {
+            text: "Remove\t" + _variationsMenu.removeAction.shortcut
+            enabled: _variationsMenu.removeAction.enabled
+
+            onClicked: RemoveDialogueVariationsDialog.launch(_variationsMenu.sceneIndexes())
+        }
+    }
+
+    SctMenu {
         title: "Reports"
 
         width: 250

@@ -151,6 +151,11 @@ DialogueVariations::DialogueVariations(QObject *parent) : QObject(parent)
 
 DialogueVariations::~DialogueVariations() { }
 
+QString DialogueVariations::defaultVariation() const
+{
+    return QString::fromLatin1(SceneElementTextVariation::defaultName);
+}
+
 bool DialogueVariations::add(QObject *variationInterface)
 {
     if (qobject_cast<IDialogueVariation *>(variationInterface) == nullptr
@@ -203,6 +208,8 @@ bool DialogueVariations::prepare(QObject *variationInterface)
 
 int DialogueVariations::createDialogueVariations(const QString &variationName,
                                                  const QString &sourceVariationName,
+                                                 const QList<int> &sceneIndexes,
+                                                 const QStringList &characterNames,
                                                  QObject *variationInterface)
 {
     if (m_activeInterface != nullptr) {
@@ -246,18 +253,16 @@ int DialogueVariations::createDialogueVariations(const QString &variationName,
 
     Screenplay *screenplay = ScriteDocument::instance()->screenplay();
 
-    for (int i = 0; i < structure->elementCount(); i++) {
-        Scene *scene = structure->elementAt(i)->scene();
-        if (scene == nullptr)
-            continue;
-
+    const QList<Scene *> scenes = this->scenesOf(sceneIndexes);
+    for (Scene *scene : scenes) {
         const int sceneElementIndex = screenplay->firstIndexOfScene(scene);
         ScreenplayElement *screenplayElement =
                 sceneElementIndex >= 0 ? screenplay->elementAt(sceneElementIndex) : nullptr;
 
         for (int j = 0; j < scene->elementCount(); j++) {
             SceneElement *para = scene->elementAt(j);
-            if (para->type() != SceneElement::Dialogue)
+            if (para->type() != SceneElement::Dialogue
+                || !this->isSpokenBy(scene, para, characterNames))
                 continue;
 
             const QList<SceneElementTextVariation> variations = para->variations();
@@ -280,13 +285,16 @@ int DialogueVariations::createDialogueVariations(const QString &variationName,
     }
 
     if (requests.isEmpty()) {
+        const QString where = sceneIndexes.isEmpty() && characterNames.isEmpty()
+                ? QStringLiteral("in the document")
+                : QStringLiteral("in the chosen scenes and characters");
         if (source2.isEmpty())
             m_errorReport->setErrorMessage(
-                    QStringLiteral("No dialogue paragraph was found in the document."));
+                    QStringLiteral("No dialogue paragraph was found %1.").arg(where));
         else
-            m_errorReport->setErrorMessage(QStringLiteral("No dialogue paragraph has a variation "
-                                                          "called %1.")
-                                                   .arg(source2));
+            m_errorReport->setErrorMessage(QStringLiteral("No dialogue paragraph %1 has a "
+                                                          "variation called %2.")
+                                                   .arg(where, source2));
         return 0;
     }
 
@@ -301,6 +309,11 @@ int DialogueVariations::createDialogueVariations(const QString &variationName,
 
     this->beginOperation(variationInterface);
 
+    m_createdCount = 0;
+    m_failedCount = 0;
+    m_cancelledCount = 0;
+    m_firstChangedSceneIndex = -1;
+
     UndoHub::beginMacro(QStringLiteral("Creating dialogue variations: ") + name2);
 
     m_progressReport->start();
@@ -313,6 +326,7 @@ int DialogueVariations::createDialogueVariations(const QString &variationName,
             m_errorReport->addWarning(QStringLiteral("%1 refused a request to create a "
                                                      "dialogue variation.")
                                               .arg(vari->title()));
+            ++m_failedCount;
             continue;
         }
 
@@ -348,7 +362,52 @@ int DialogueVariations::createDialogueVariations(const QString &variationName,
     return m_requestsPending;
 }
 
-int DialogueVariations::removeDialogueVariations(const QString &variationName)
+QList<Scene *> DialogueVariations::scenesOf(const QList<int> &sceneIndexes) const
+{
+    QList<Scene *> scenes;
+
+    if (sceneIndexes.isEmpty()) {
+        Structure *structure = ScriteDocument::instance()->structure();
+        for (int i = 0; i < structure->elementCount(); i++) {
+            Scene *scene = structure->elementAt(i)->scene();
+            if (scene != nullptr)
+                scenes.append(scene);
+        }
+    } else {
+        Screenplay *screenplay = ScriteDocument::instance()->screenplay();
+        for (const int sceneIndex : sceneIndexes) {
+            ScreenplayElement *element = screenplay->elementAt(sceneIndex);
+            Scene *scene = element != nullptr ? element->scene() : nullptr;
+            if (scene != nullptr && !scenes.contains(scene))
+                scenes.append(scene);
+        }
+    }
+
+    return scenes;
+}
+
+bool DialogueVariations::isSpokenBy(Scene *scene, SceneElement *para,
+                                    const QStringList &characterNames) const
+{
+    if (characterNames.isEmpty())
+        return true;
+
+    const QList<SceneElement *> run = scene->findCharacterDialogueRun(para);
+    if (run.isEmpty())
+        return false;
+
+    const QString name = run.first()->text().section(QLatin1Char('('), 0, 0).trimmed();
+    for (const QString &characterName : characterNames) {
+        if (name.compare(characterName.trimmed(), Qt::CaseInsensitive) == 0)
+            return true;
+    }
+
+    return false;
+}
+
+int DialogueVariations::removeDialogueVariations(const QString &variationName,
+                                                 const QList<int> &sceneIndexes,
+                                                 const QStringList &characterNames)
 {
     if (m_activeInterface != nullptr) {
         m_errorReport->setErrorMessage(
@@ -362,21 +421,18 @@ int DialogueVariations::removeDialogueVariations(const QString &variationName)
     const QString name2 = variationName.trimmed();
     if (name2.isEmpty()
         || name2.compare(SceneElementTextVariation::defaultName, Qt::CaseInsensitive) == 0) {
-        m_errorReport->setErrorMessage(QStringLiteral("The Default variation cannot be removed."));
+        m_errorReport->setErrorMessage(QStringLiteral("The %1 variation cannot be removed.")
+                                               .arg(this->defaultVariation()));
         return 0;
     }
 
-    Structure *structure = ScriteDocument::instance()->structure();
     QList<SceneElement *> paragraphs;
 
-    for (int i = 0; i < structure->elementCount(); i++) {
-        Scene *scene = structure->elementAt(i)->scene();
-        if (scene == nullptr)
-            continue;
-
+    const QList<Scene *> scenes = this->scenesOf(sceneIndexes);
+    for (Scene *scene : scenes) {
         for (int j = 0; j < scene->elementCount(); j++) {
             SceneElement *para = scene->elementAt(j);
-            if (para->hasVariation(name2))
+            if (para->hasVariation(name2) && this->isSpokenBy(scene, para, characterNames))
                 paragraphs.append(para);
         }
     }
@@ -389,18 +445,24 @@ int DialogueVariations::removeDialogueVariations(const QString &variationName)
 
     UndoHub::beginMacro(QStringLiteral("Removing dialogue variations: ") + name2);
 
+    m_firstChangedSceneIndex = -1;
+
     m_progressReport->start();
     m_progressReport->setProgressStepFromCount(paragraphs.count());
     m_progressReport->setProgressText(QStringLiteral("Removing dialogue variation: ") + name2);
 
     for (SceneElement *para : std::as_const(paragraphs)) {
-        if (para->hasVariation(name2))
+        if (para->hasVariation(name2)) {
             para->removeVariation(name2);
+            this->trackChangedScene(para);
+        }
         m_progressReport->tick();
     }
 
     UndoHub::endMacro();
     this->finishOperation();
+
+    emit dialogueVariationsRemoved(name2, paragraphs.count(), m_firstChangedSceneIndex);
 
     return paragraphs.count();
 }
@@ -481,8 +543,14 @@ void DialogueVariations::abort()
     // The results of the cancelled requests arrive synchronously, and the last of them could
     // already have ended the macro and the operation.
     if (m_requestsPending > 0) {
+        const QString variationName = m_pendingRequests.first().variationName;
+        m_cancelledCount += m_requestsPending;
+
         UndoHub::endMacro();
         this->finishOperation();
+
+        emit dialogueVariationsCreated(variationName, m_createdCount, m_failedCount,
+                                       m_cancelledCount, m_firstChangedSceneIndex);
     }
 }
 
@@ -494,6 +562,17 @@ void DialogueVariations::beginOperation(QObject *variationInterface)
                      SIGNAL(variationResult(int, QString, QString, QString, const QObject *)), this,
                      SLOT(onVariationResult(int, QString, QString, QString, const QObject *)),
                      Qt::UniqueConnection);
+}
+
+void DialogueVariations::trackChangedScene(SceneElement *para)
+{
+    Scene *scene = para->scene();
+    if (scene == nullptr)
+        return;
+
+    const int index = ScriteDocument::instance()->screenplay()->firstIndexOfScene(scene);
+    if (index >= 0 && (m_firstChangedSceneIndex < 0 || index < m_firstChangedSceneIndex))
+        m_firstChangedSceneIndex = index;
 }
 
 void DialogueVariations::finishOperation()
@@ -549,16 +628,22 @@ void DialogueVariations::onVariationResult(int requestId, const QString &variati
     const PendingRequest pending = m_pendingRequests.takeAt(index);
     --m_requestsPending;
 
-    if (!m_aborted) {
+    if (m_aborted) {
+        ++m_cancelledCount;
+    } else {
         if (pending.element == nullptr) {
             m_errorReport->addWarning(QStringLiteral("A dialogue whose variation was requested "
                                                      "no longer exists."));
+            ++m_failedCount;
         } else if (variation.trimmed().isEmpty()) {
             m_errorReport->addWarning(QStringLiteral("A variation for a dialogue paragraph "
                                                      "could not be generated."));
+            ++m_failedCount;
         } else {
             pending.element->addVariation(pending.variationName, variation, pending.textFormats);
             pending.element->setVariationName(pending.variationName);
+            this->trackChangedScene(pending.element);
+            ++m_createdCount;
         }
     }
 
@@ -579,6 +664,9 @@ void DialogueVariations::onVariationResult(int requestId, const QString &variati
 
         UndoHub::endMacro();
         this->finishOperation();
+
+        emit dialogueVariationsCreated(variationName2, m_createdCount, m_failedCount,
+                                       m_cancelledCount, m_firstChangedSceneIndex);
 
         if (!aborted) {
             // The structure's variation-name list is refreshed on a 0-ms timer, so the switch

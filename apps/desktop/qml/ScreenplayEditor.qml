@@ -295,18 +295,7 @@ Rectangle {
         action: ActionHub.editOptions.find("removeDialogueVariations")
         enabled: !Scrite.document.readOnly && Scrite.document.structure.sceneElementVariationNames.length > 1
 
-        onTriggered: () => {
-                         const names = Scrite.document.structure.sceneElementVariationNames.filter(
-                             (name) => name.toLowerCase() !== "default")
-
-                         SelectionListDialog.launch("Remove dialogue variation", names, (name) => {
-                             Scrite.dialogueVariations.removeDialogueVariations(name)
-
-                             const errorReport = Scrite.dialogueVariations.errorReport
-                             if(errorReport.hasError)
-                                 MessageBox.information("Remove Dialogue Variations", errorReport.errorMessage)
-                         })
-                     }
+        onTriggered: () => RemoveDialogueVariationsDialog.launch()
     }
 
     Item {

@@ -34,8 +34,8 @@ DialogLauncher {
       variation, or updates the text of it if it exists already. The text of the new variation
       comes from the variation interface the user picks.
       */
-    function launch() {
-        return doLaunch(null)
+    function launch(sceneIndexes) {
+        return doLaunch({ "initialSceneIndexes": sceneIndexes ? sceneIndexes : [] })
     }
 
     name: "CreateDialogueVariationsDialog"
@@ -50,33 +50,47 @@ DialogLauncher {
         property string variationName: ""
         property string sourceVariationName: ""
         property var variationInterface: null
+        property bool updated: false
+
+        property var initialSceneIndexes: []
+
+        property var sceneIndexes: []
+
+        readonly property string scenesText: SceneSelectionDialog.describe(sceneIndexes)
 
         readonly property var variationNames: {
-            const ret = ["Default"]
+            const defaultVariation = Scrite.dialogueVariations.defaultVariation
+            const ret = [defaultVariation]
             const names = Scrite.document.structure.sceneElementVariationNames
             for(let i=0; i<names.length; i++)
-                if(names[i].toLowerCase() !== "default" && ret.indexOf(names[i]) < 0)
+                if(names[i].toLowerCase() !== defaultVariation.toLowerCase() && ret.indexOf(names[i]) < 0)
                     ret.push(names[i])
             return ret
         }
 
-        readonly property bool updatesExisting: variationName.toLowerCase() === "default"
+        readonly property bool updatesExisting: variationName.toLowerCase() === Scrite.dialogueVariations.defaultVariation.toLowerCase()
                                                 || Scrite.document.structure.sceneElementVariationNames.some(
                                                     (name) => name.toLowerCase() === variationName.toLowerCase())
 
         readonly property bool canApply: variationInterface !== null
+                                         && contentInstance !== null
+                                         && !contentInstance.acceptingNewText
                                          && (progressReport.status === ProgressReport.NotStarted
                                              || progressReport.status === ProgressReport.Finished)
 
         function apply() {
             const variations = Scrite.dialogueVariations
 
-            const applied = variations.createDialogueVariations(
-                    _dialog.variationName, _dialog.sourceVariationName, _dialog.variationInterface)
-            if(applied <= 0)
-                return // The dialog stays open, and shows the error that was reported.
+            _dialog.updated = _dialog.updatesExisting
 
-            _dialog.close()
+            const applied = variations.createDialogueVariations(
+                    _dialog.variationName, _dialog.sourceVariationName, _dialog.sceneIndexes,
+                    _dialog.contentInstance.chosenNames, _dialog.variationInterface)
+            if(applied <= 0) {
+                MessageBox.information("Create Dialogue Variations",
+                                       _dialog.errorReport.errorMessage)
+                return
+            }
 
             const progressReport = variations.progressReport
             if(progressReport.status !== ProgressReport.Finished) {
@@ -91,6 +105,10 @@ DialogLauncher {
 
         content: Flickable {
             id: _flickable
+
+            readonly property alias chosenNames: _charactersInput.chosenNames
+            readonly property alias charactersText: _charactersInput.description
+            readonly property alias acceptingNewText: _charactersInput.acceptingNewText
 
             clip: true
             contentWidth: width
@@ -133,6 +151,9 @@ DialogLauncher {
 
                         placeholderText: text === "" ? "Variation name" : ""
                         completionStrings: _dialog.variationNames
+                        validator: RegularExpressionValidator {
+                            regularExpression: /^[\p{L}\p{M}\p{N}_\- ]*$/u
+                        }
 
                         onTextChanged: _dialog.variationName = text.trim()
                     }
@@ -141,6 +162,7 @@ DialogLauncher {
                 RowLayout {
                     Layout.fillWidth: true
 
+                    visible: _dialog.variationNames.length > 1
                     spacing: 10
 
                     SctLabel {
@@ -163,9 +185,72 @@ DialogLauncher {
                         }
 
                         Component.onCompleted: {
-                            currentIndex = Math.max(0, find("Default"))
+                            currentIndex = Math.max(0, find(Scrite.dialogueVariations.defaultVariation))
                             _dialog.sourceVariationName = currentText
                         }
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    spacing: 10
+
+                    SctLabel {
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.preferredWidth: 90
+
+                        text: "Scenes:"
+                    }
+
+                    SctLabel {
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.fillWidth: true
+
+                        elide: Text.ElideRight
+                        text: _dialog.scenesText
+                    }
+
+                    FlatToolButton {
+                        Layout.alignment: Qt.AlignVCenter
+
+                        iconSource: Runtime.themedIcon("qrc:/icons/action/edit.png")
+                        toolTipText: "Change the scene selection."
+
+                        onClicked: SceneSelectionDialog.launch(
+                                       _dialog.sceneIndexes,
+                                       (indexes) => { _dialog.sceneIndexes = indexes })
+                    }
+
+                    FlatToolButton {
+                        Layout.alignment: Qt.AlignVCenter
+
+                        visible: _dialog.sceneIndexes.length > 0
+                        iconSource: Runtime.themedIcon("qrc:/icons/action/close.png")
+                        toolTipText: "Clear the scene selection, to include all scenes."
+
+                        onClicked: _dialog.sceneIndexes = []
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    spacing: 10
+
+                    SctLabel {
+                        Layout.alignment: Qt.AlignTop
+                        Layout.preferredWidth: 90
+
+                        topPadding: 5
+                        text: "Characters:"
+                    }
+
+                    DialogueCharactersInput {
+                        id: _charactersInput
+
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
                     }
                 }
 
@@ -310,15 +395,6 @@ DialogLauncher {
 
                 spacing: 10
 
-                SctLabel {
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.fillWidth: true
-
-                    wrapMode: Text.WordWrap
-                    visible: _dialog.errorReport.hasError
-                    text: _dialog.errorReport.hasError ? _dialog.errorReport.errorMessage : ""
-                }
-
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -340,7 +416,37 @@ DialogLauncher {
             }
         }
 
-        onAboutToShow: _dialog.errorReport.clear()
+        Connections {
+            target: Scrite.dialogueVariations
+
+            function onDialogueVariationsCreated(variationName, created, failed, cancelled, firstSceneIndex) {
+                const lines = [(_dialog.updated ? "Updated the text of the variation "
+                                                : "Created the variation ")
+                               + "<b>" + variationName + "</b> in " + created + " dialogue(s)."]
+                if(failed > 0)
+                    lines.push(failed + " could not be generated.")
+                if(cancelled > 0)
+                    lines.push(cancelled + " were cancelled.")
+                lines.push("", "Source: " + _dialog.sourceVariationName,
+                           "Scenes: " + _dialog.scenesText,
+                           "Characters: " + _dialog.contentInstance.charactersText)
+
+                MessageBox.information("Create Dialogue Variations", lines.join("<br>"),
+                                       () => {
+                                           if(firstSceneIndex >= 0) {
+                                               Runtime.screenplayAdapter.currentIndex = firstSceneIndex
+                                               ActionHub.triggerLater(ActionHub.editOptions.find("editSceneContent"))
+                                           }
+                                           _dialog.close()
+                                       })
+            }
+        }
+
+        onAboutToShow: {
+            _dialog.errorReport.clear()
+
+            _dialog.sceneIndexes = SceneSelectionDialog.resolve(_dialog.initialSceneIndexes)
+        }
 
         SctDialog {
             id: _configDialog

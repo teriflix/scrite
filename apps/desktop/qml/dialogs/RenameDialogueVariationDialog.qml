@@ -78,6 +78,9 @@ DialogLauncher {
                         placeholderText: text === "" ? "Variation name" : ""
                         maximumLength: 16
                         includeEmojiSymbols: false
+                        validator: RegularExpressionValidator {
+                            regularExpression: /^[\p{L}\p{M}\p{N}_\- ]*$/u
+                        }
                         completionStrings: {
                             const names = Scrite.document.structure.sceneElementVariationNames
                             return names.filter(
@@ -129,7 +132,7 @@ DialogLauncher {
                     const sceneElement = _dialog.sceneElement
                     const newName = _newName.text.trim()
                     if(sceneElement === null || newName === ""
-                       || newName.toLowerCase() === "default"
+                       || newName.toLowerCase() === Scrite.dialogueVariations.defaultVariation.toLowerCase()
                        || newName === sceneElement.variationName)
                         return false
                     if(newName.toLowerCase() === sceneElement.variationName.toLowerCase())

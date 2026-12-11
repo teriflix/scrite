@@ -180,7 +180,7 @@ public:
     void setTextFormats(const QVector<QTextLayout::FormatRange> &val) { m_textFormats = val; }
     QVector<QTextLayout::FormatRange> textFormats() const { return m_textFormats; }
 
-    static constexpr const char *defaultName = "Default";
+    static constexpr const char *defaultName = "Original";
 
 private:
     QString m_name = defaultName;
@@ -351,7 +351,7 @@ public:
     QList<int> autoCapitalizePositions() const;
     QList<int> autoCapitalizePositions(const QStringList &exceptions) const;
     static QList<int> autoCapitalizePositions(const QString &text,
-                                              const QStringList &exceptions = {});
+                                              const QStringList &exceptions = { });
     static QStringList &autoCapitalizeExceptionsList();
 
     // clang-format off
