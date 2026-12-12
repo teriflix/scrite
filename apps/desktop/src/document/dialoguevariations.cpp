@@ -627,6 +627,7 @@ void DialogueVariations::onVariationResult(int requestId, const QString &variati
 
     const PendingRequest pending = m_pendingRequests.takeAt(index);
     --m_requestsPending;
+    const bool lastRequest = m_requestsPending <= 0;
 
     if (m_aborted) {
         ++m_cancelledCount;
@@ -649,7 +650,7 @@ void DialogueVariations::onVariationResult(int requestId, const QString &variati
 
     m_progressReport->tick();
 
-    if (m_requestsPending > 0) {
+    if (!lastRequest) {
         IDialogueVariation *vari = qobject_cast<IDialogueVariation *>(m_activeInterface);
         const QString status = vari != nullptr ? vari->statusReport() : QString();
         if (!status.isEmpty())
@@ -658,7 +659,7 @@ void DialogueVariations::onVariationResult(int requestId, const QString &variati
                                               + status);
     }
 
-    if (m_requestsPending <= 0) {
+    if (lastRequest) {
         const bool aborted = m_aborted;
         const QString variationName2 = pending.variationName;
 
