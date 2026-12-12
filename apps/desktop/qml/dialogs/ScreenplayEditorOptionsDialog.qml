@@ -40,12 +40,16 @@ DialogLauncher {
 
     dialogComponent: SctDialog {
         width: Math.min(Scrite.window.width-80, 800)
-        height: Math.min(Scrite.window.height-80, 720)
+        height: Math.min(Scrite.window.height-80, Math.max(requiredHeight, 720))
 
         title: "Screenplay Editor Options"
 
         content: Item {
+            implicitHeight: _page.implicitHeight
+
             ScreenplayEditorOptionsPage {
+                id: _page
+
                 anchors.fill: parent
             }
         }

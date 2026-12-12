@@ -29,6 +29,8 @@ import "../../controls"
 Item {
     id: root
 
+    implicitHeight: _layout.height + 50
+
     Rectangle {
         anchors.fill: _flickable
         anchors.margins: -3
@@ -51,6 +53,7 @@ Item {
         FlickScrollSpeedControl.factor: Runtime.workspaceSettings.flickScrollSpeedFactor
 
         clip: contentHeight > height
+        interactive: clip
         contentWidth: _layout.width
         contentHeight: _layout.height
 

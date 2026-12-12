@@ -34,7 +34,7 @@ SctDialog {
 
     title: "Settings"
     width: Math.min(Scrite.window.width-80, 1049)
-    height: Math.min(Scrite.window.height-80, 750)
+    height: Math.min(Scrite.window.height-80, Math.max(750, Scrite.window.height*0.8))
 
     content: ColumnLayout {
         spacing: 0
