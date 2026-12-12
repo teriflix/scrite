@@ -1111,6 +1111,26 @@ void SceneElement::previousVariation()
     this->setVariationName(m_variations.at(index).name());
 }
 
+int SceneElement::originalVariationIndex() const
+{
+    if (!m_variations.isEmpty()
+        && m_variations.first().name() == SceneElementTextVariation::defaultName)
+        return 0;
+    return this->indexOfVariation(SceneElementTextVariation::defaultName);
+}
+
+SceneElementTextVariation SceneElement::originalVariation() const
+{
+    const int index = this->originalVariationIndex();
+    return index < 0 ? SceneElementTextVariation() : m_variations.at(index);
+}
+
+bool SceneElement::isOriginalVariationHidden() const
+{
+    const int index = this->originalVariationIndex();
+    return index >= 0 && index != m_activeVariation;
+}
+
 void SceneElement::setVariations(const QList<SceneElementTextVariation> &variations,
                                  int activeIndex)
 {
@@ -2404,7 +2424,7 @@ void Scene::insertElementAt(SceneElement *ptr, int index)
     // An element that enters the scene with its own variations, or with its only
     // variation renamed, must be noticed by whoever collects variation names.
     if (ptr->variationCount() > 1
-        || ptr->variationName() != QLatin1String(SceneElementTextVariation::defaultName))
+        || ptr->variationName() != SceneElementTextVariation::defaultName)
         emit sceneElementVariationChanged(ptr);
 }
 

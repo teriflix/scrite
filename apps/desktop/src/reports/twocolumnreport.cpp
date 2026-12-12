@@ -124,6 +124,15 @@ void TwoColumnReport::setUseSingleFont(bool val)
     emit useSingleFontChanged();
 }
 
+void TwoColumnReport::setAlwaysIncludeOriginalVariation(bool val)
+{
+    if (m_alwaysIncludeOriginalVariation == val)
+        return;
+
+    m_alwaysIncludeOriginalVariation = val;
+    emit alwaysIncludeOriginalVariationChanged();
+}
+
 void TwoColumnReport::setCharacterNames(const QStringList &val)
 {
     if (m_characterNames == val)
@@ -337,9 +346,14 @@ bool TwoColumnReport::doGenerate(QTextDocument *document)
         cellFormat.setRightPadding(5);
         cellFormat.setBottomPadding(5);
 
+        int tightTopRow = -1;
+
         auto placeCursor = [&](Column col, bool atEnd = false) -> QTextCursor {
             QTextTableCell cell = sceneTable->cellAt(currentRow, col == LeftColumn ? 0 : 1);
-            cell.setFormat(cellFormat);
+            QTextTableCellFormat rowCellFormat = cellFormat;
+            if (currentRow == tightTopRow)
+                rowCellFormat.setTopPadding(0);
+            cell.setFormat(rowCellFormat);
             return atEnd ? cell.lastCursorPosition() : cell.firstCursorPosition();
         };
 
@@ -453,6 +467,114 @@ bool TwoColumnReport::doGenerate(QTextDocument *document)
                 cursor = moveToNextRow();
         }
 
+        const bool includeOriginal =
+                m_alwaysIncludeOriginalVariation && this->format() == PdfFormat;
+        const QColor originalColor(128, 128, 128);
+        int runStart = -1;
+        int runEnd = -1;
+        int runPass = 0;
+        QString runVariationName;
+
+        auto needsOriginalVariation = [=](const SceneElement *sceneElement) {
+            return includeOriginal && sceneElement->type() == SceneElement::Dialogue
+                    && sceneElement->isOriginalVariationHidden();
+        };
+
+        auto beginRun = [&](int j) {
+            if (runStart >= 0 || !includeOriginal
+                || scene->elementAt(j)->type() != SceneElement::Character)
+                return;
+
+            int end = j + 1;
+            QString variationName;
+            while (end < scene->elementCount()) {
+                const SceneElement *runElement = scene->elementAt(end);
+                if (runElement->type() != SceneElement::Parenthetical
+                    && runElement->type() != SceneElement::Dialogue)
+                    break;
+
+                if (variationName.isEmpty() && needsOriginalVariation(runElement)
+                    && runElement->originalVariation().text() != runElement->text())
+                    variationName = runElement->variationName();
+                ++end;
+            }
+
+            if (!variationName.isEmpty()) {
+                runStart = j;
+                runEnd = end;
+                runPass = 0;
+                runVariationName = variationName;
+            }
+        };
+
+        auto endRun = [&](int &j) {
+            if (runStart >= 0 && j == runEnd - 1) {
+                if (runPass == 0) {
+                    runPass = 1;
+                    j = runStart - 1;
+                } else
+                    runStart = -1;
+            }
+        };
+
+        auto isOriginalPass = [&]() { return runStart >= 0 && runPass == 1; };
+
+        auto runCharFormat = [&](SceneElement::Type type,
+                                 const QColor &bgColor = Qt::transparent) -> QTextCharFormat {
+            QTextCharFormat charFormat =
+                    elementCharFormat(type, isOriginalPass() ? QColor(Qt::transparent) : bgColor);
+            if (isOriginalPass())
+                charFormat.setForeground(originalColor);
+            return charFormat;
+        };
+
+        auto runChipFormat = [&]() -> QTextCharFormat {
+            QTextCharFormat chipFormat;
+            chipFormat.setObjectType(ScreenplayTextObjectInterface::Kind);
+            chipFormat.setFont(document->defaultFont());
+            chipFormat.setProperty(ScreenplayTextObjectInterface::TypeProperty,
+                                   ScreenplayTextObjectInterface::VariationChipType);
+            chipFormat.setProperty(ScreenplayTextObjectInterface::DataProperty,
+                                   isOriginalPass() ? QString(SceneElementTextVariation::defaultName)
+                                                    : runVariationName);
+            return chipFormat;
+        };
+
+        auto placeLabelCursor = [&](Column col, bool atEnd = false) -> QTextCursor {
+            QTextCursor labelCursor = placeCursor(col, atEnd);
+            tightTopRow = currentRow + 1;
+
+            QTextTableCellFormat labelCellFormat = cellFormat;
+            labelCellFormat.setBottomPadding(0);
+
+            QTextCharFormat emptyCharFormat;
+            emptyCharFormat.setFontPointSize(document->defaultFont().pointSize() * 0.6);
+
+            for (int c = 0; c < 2; c++) {
+                QTextTableCell cell = sceneTable->cellAt(currentRow, c);
+                cell.setFormat(labelCellFormat);
+                if (c != (col == LeftColumn ? 0 : 1)) {
+                    QTextCursor emptyCursor = cell.firstCursorPosition();
+                    emptyCursor.setBlockCharFormat(emptyCharFormat);
+                }
+            }
+
+            return labelCursor;
+        };
+
+        auto runText = [&](const SceneElement *sceneElement) -> QString {
+            return isOriginalPass() && needsOriginalVariation(sceneElement)
+                    ? sceneElement->originalVariation().text()
+                    : sceneElement->formattedText();
+        };
+
+        auto runTextFormats =
+                [&](const SceneElement *sceneElement) -> QVector<QTextLayout::FormatRange> {
+            return isOriginalPass() && needsOriginalVariation(sceneElement)
+                    ? sceneElement->originalVariation().textFormats()
+                    : sceneElement->textFormats();
+        };
+
         if (m_layout == EverythingRight || m_layout == EverythingLeft) {
             if (!element->isOmitted()) {
                 QString currentCharacter;
@@ -468,12 +590,26 @@ bool TwoColumnReport::doGenerate(QTextDocument *document)
                                      .contains(sceneElement->type()))
                         currentCharacter.clear();
 
+                    beginRun(j);
+                    if (runStart >= 0 && j == runStart) {
+                        if (j > 0 || runPass > 0)
+                            cursor = moveToNextRow();
+                        cursor = placeLabelCursor(
+                                m_layout == EverythingRight ? RightColumn : LeftColumn, true);
+
+                        QTextBlockFormat labelBlockFormat;
+                        labelBlockFormat.setLeftMargin(document->pageSize().width() * 0.05);
+                        cursor.mergeBlockFormat(labelBlockFormat);
+                        cursor.insertText(QString(QChar::ObjectReplacementCharacter),
+                                          runChipFormat());
+                    }
+
                     const bool dialogueOrParenthetical =
                             QVector<SceneElement::Type>(
                                     { SceneElement::Parenthetical, SceneElement::Dialogue })
                                     .contains(sceneElement->type());
                     if (!dialogueOrParenthetical) {
-                        if (j > 0)
+                        if (j > 0 || runStart >= 0)
                             cursor = moveToNextRow();
                         cursor = placeCursor(m_layout == EverythingRight ? RightColumn : LeftColumn,
                                              true);
@@ -488,7 +624,7 @@ bool TwoColumnReport::doGenerate(QTextDocument *document)
                     const QString suffix = sceneElement->type() == SceneElement::Character
                             ? QStringLiteral(": ")
                             : QString();
-                    const QString text = sceneElement->formattedText() + suffix;
+                    const QString text = runText(sceneElement) + suffix;
                     const QColor bgColor = !m_highlightCharacterDialogues
                                     || sceneElement->type() != SceneElement::Dialogue
                                     || currentCharacter.isEmpty() || m_characterNames.isEmpty()
@@ -503,8 +639,10 @@ bool TwoColumnReport::doGenerate(QTextDocument *document)
                         cursor.mergeBlockFormat(format);
                     }
 
-                    cursor.setCharFormat(elementCharFormat(sceneElement->type(), bgColor));
-                    includeText(cursor, text, sceneElement->textFormats());
+                    cursor.setCharFormat(runCharFormat(sceneElement->type(), bgColor));
+                    includeText(cursor, text, runTextFormats(sceneElement));
+
+                    endRun(j);
                 }
             }
         } else {
@@ -521,6 +659,22 @@ bool TwoColumnReport::doGenerate(QTextDocument *document)
                                           SceneElement::Transition })
                                      .contains(sceneElement->type()))
                         currentCharacter.clear();
+
+                    beginRun(j);
+                    if (runStart >= 0 && j == runStart) {
+                        cursor = placeLabelCursor(LeftColumn);
+
+                        const QTextCharFormat chipFormat = runChipFormat();
+                        QTextBlockFormat labelBlockFormat;
+                        labelBlockFormat.setAlignment(Qt::AlignRight);
+                        labelBlockFormat.setRightMargin(ScreenplayTextObjectInterface::variationChipWidth(
+                                document->defaultFont(),
+                                chipFormat.property(ScreenplayTextObjectInterface::DataProperty)
+                                        .toString()));
+                        cursor.mergeBlockFormat(labelBlockFormat);
+                        cursor.insertText(QString(QChar::ObjectReplacementCharacter), chipFormat);
+                        cursor = moveToNextRow();
+                    }
 
                     switch (sceneElement->type()) {
                     case SceneElement::Action:
@@ -553,9 +707,9 @@ bool TwoColumnReport::doGenerate(QTextDocument *document)
                                 : (cellIsEmpty || this->format() == PdfFormat
                                            ? QString()
                                            : QStringLiteral(", "));
-                        cursor.setCharFormat(elementCharFormat(sceneElement->type()));
-                        includeText(cursor, sceneElement->formattedText() + suffix,
-                                    sceneElement->textFormats());
+                        cursor.setCharFormat(runCharFormat(sceneElement->type()));
+                        includeText(cursor, runText(sceneElement) + suffix,
+                                    runTextFormats(sceneElement));
                     } break;
                     case SceneElement::Dialogue: {
                         const QColor bgColor = !m_highlightCharacterDialogues
@@ -565,14 +719,15 @@ bool TwoColumnReport::doGenerate(QTextDocument *document)
                                 : dialogueColorMap.value(currentCharacter, Qt::transparent);
 
                         cursor = placeCursor(RightColumn);
-                        cursor.setCharFormat(elementCharFormat(sceneElement->type(), bgColor));
-                        includeText(cursor, sceneElement->formattedText(),
-                                    sceneElement->textFormats());
+                        cursor.setCharFormat(runCharFormat(sceneElement->type(), bgColor));
+                        includeText(cursor, runText(sceneElement), runTextFormats(sceneElement));
                         cursor = moveToNextRow();
                     } break;
                     default:
                         break;
                     }
+
+                    endRun(j);
                 }
             }
         }

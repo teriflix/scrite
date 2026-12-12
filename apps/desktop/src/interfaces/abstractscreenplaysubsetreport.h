@@ -161,6 +161,19 @@ public:
     Q_SIGNAL void includeSceneIconsChanged();
 
     // clang-format off
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldGroup", "Options")
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldLabel", "Always include original dialogue variation. (PDF Only)")
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldEditor", "CheckBox")
+    Q_PROPERTY(bool alwaysIncludeOriginalVariation
+               READ isAlwaysIncludeOriginalVariation
+               WRITE setAlwaysIncludeOriginalVariation
+               NOTIFY alwaysIncludeOriginalVariationChanged)
+    // clang-format on
+    void setAlwaysIncludeOriginalVariation(bool val);
+    bool isAlwaysIncludeOriginalVariation() const { return m_alwaysIncludeOriginalVariation; }
+    Q_SIGNAL void alwaysIncludeOriginalVariationChanged();
+
+    // clang-format off
     Q_CLASSINFO("printEachSceneOnANewPage_FieldGroup", "Options")
     Q_CLASSINFO("printEachSceneOnANewPage_FieldLabel", "Print each scene on a new page. (PDF Only)")
     Q_CLASSINFO("printEachSceneOnANewPage_FieldEditor", "CheckBox")
@@ -306,6 +319,7 @@ private:
     bool m_includeSceneComments = false;
     bool m_includeActBreaks = false;
     bool m_ignorePageBreaks = false;
+    bool m_alwaysIncludeOriginalVariation = true;
     bool m_polishParagraphs = false;
     bool m_capitalizeSentences = false;
     QList<int> m_episodeNumbers;

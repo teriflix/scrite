@@ -153,7 +153,7 @@ DialogueVariations::~DialogueVariations() { }
 
 QString DialogueVariations::defaultVariation() const
 {
-    return QString::fromLatin1(SceneElementTextVariation::defaultName);
+    return SceneElementTextVariation::defaultName;
 }
 
 bool DialogueVariations::add(QObject *variationInterface)

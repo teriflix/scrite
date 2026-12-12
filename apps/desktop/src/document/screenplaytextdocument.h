@@ -307,6 +307,17 @@ public:
     bool isUseSingleFont() const { return m_useSingleFont; }
     Q_SIGNAL void useSingleFontChanged();
 
+    // NOTE: this property is referred only if this->purpose() == ForPrinting
+    // clang-format off
+    Q_PROPERTY(bool alwaysIncludeOriginalVariation
+               READ isAlwaysIncludeOriginalVariation
+               WRITE setAlwaysIncludeOriginalVariation
+               NOTIFY alwaysIncludeOriginalVariationChanged)
+    // clang-format on
+    void setAlwaysIncludeOriginalVariation(bool val);
+    bool isAlwaysIncludeOriginalVariation() const { return m_alwaysIncludeOriginalVariation; }
+    Q_SIGNAL void alwaysIncludeOriginalVariationChanged();
+
     // clang-format off
     Q_PROPERTY(bool updating
                READ isUpdating
@@ -514,54 +525,65 @@ private:
 
 private:
     friend class SceneElementBlockTextUpdater;
-    int m_pageCount = 0;
-    bool m_updating = false;
-    bool m_titlePage = false;
-    bool m_includeLoglineInTitlePage = false;
-    int m_currentPage = 0;
-    bool m_sceneIcons = true;
-    bool m_sceneColors = false;
-    Purpose m_purpose = ForDisplay;
-    QTime m_totalTime = QTime(0, 0, 0);
-    bool m_syncEnabled = true;
-    QTime m_timePerPage = QTime(0, 1, 0);
-    QTime m_currentTime = QTime(0, 0, 0);
-    bool m_sceneNumbers = true;
-    Scene *m_activeScene = nullptr;
-    qreal m_currentPosition = 0;
-    bool m_componentComplete = true;
-    bool m_titlePageIsCentered = true;
-    bool m_listSceneCharacters = false;
-    bool m_includeSceneSynopsis = false;
-    bool m_includeSceneFeaturedImage = false;
-    bool m_includeSceneComments = false;
-    bool m_screenplayIsBeingReset = false;
-    bool m_includeMoreAndContdMarkers = true;
-    bool m_useSingleFont = true;
-    QList<Scene *> m_sceneResetList;
-    ExecLaterTimer m_sceneResetTimer;
-    bool m_sceneResetHasTriggeredUpdateScheduled = false;
-    bool m_printEachSceneOnANewPage = false;
-    bool m_printEachActOnANewPage = false;
-    bool m_includeActBreaks = false;
-    ExecLaterTimer m_loadScreenplayTimer;
-    QStringList m_highlightDialoguesOf;
-    ExecLaterTimer m_pageBoundaryEvalTimer;
-    QTextFrameFormat m_sceneFrameFormat;
-    QObjectProperty<QObject> m_injection;
-    bool m_connectedToScreenplaySignals = false;
-    bool m_connectedToFormattingSignals = false;
-    QPageSize::PageSizeId m_paperSize = QPageSize::Letter;
-    QList<QPair<int, int>> m_pageBoundaries;
-    QObjectProperty<Screenplay> m_screenplay;
     friend class ScreenplayTextDocumentUpdate;
-    QObjectProperty<QTextDocument> m_textDocument;
-    QObjectProperty<ScreenplayFormat> m_formatting;
-    ModificationTracker m_screenplayModificationTracker;
+
+    int m_currentPage = 0;
+    int m_pageCount = 0;
+
+    bool m_alwaysIncludeOriginalVariation = false;
+    bool m_componentComplete = true;
+    bool m_connectedToFormattingSignals = false;
+    bool m_connectedToScreenplaySignals = false;
+    bool m_includeActBreaks = false;
+    bool m_includeLoglineInTitlePage = false;
+    bool m_includeMoreAndContdMarkers = true;
+    bool m_includeSceneComments = false;
+    bool m_includeSceneFeaturedImage = false;
+    bool m_includeSceneSynopsis = false;
+    bool m_listSceneCharacters = false;
+    bool m_printEachActOnANewPage = false;
+    bool m_printEachSceneOnANewPage = false;
+    bool m_sceneColors = false;
+    bool m_sceneIcons = true;
+    bool m_sceneNumbers = true;
+    bool m_sceneResetHasTriggeredUpdateScheduled = false;
+    bool m_screenplayIsBeingReset = false;
+    bool m_syncEnabled = true;
+    bool m_titlePage = false;
+    bool m_titlePageIsCentered = true;
+    bool m_updating = false;
+    bool m_useSingleFont = true;
+
+    qreal m_currentPosition = 0;
+
+    Purpose m_purpose = ForDisplay;
+    QPageSize::PageSizeId m_paperSize = QPageSize::Letter;
+
+    ExecLaterTimer m_loadScreenplayTimer;
+    ExecLaterTimer m_pageBoundaryEvalTimer;
+    ExecLaterTimer m_sceneResetTimer;
+
     ModificationTracker m_formattingModificationTracker;
+    ModificationTracker m_screenplayModificationTracker;
+
+    ProgressReport *m_progressReport = nullptr;
+
+    QList<QPair<int, int>> m_pageBoundaries;
+    QList<Scene *> m_sceneResetList;
     QMap<QObject *, const ScreenplayElement *> m_frameElementMap;
     QMap<const ScreenplayElement *, QTextFrame *> m_elementFrameMap;
-    ProgressReport *m_progressReport = nullptr;
+
+    QObjectProperty<QObject> m_injection;
+    QObjectProperty<QTextDocument> m_textDocument;
+    QObjectProperty<Screenplay> m_screenplay;
+    QObjectProperty<ScreenplayFormat> m_formatting;
+    Scene *m_activeScene = nullptr;
+
+    QStringList m_highlightDialoguesOf;
+    QTextFrameFormat m_sceneFrameFormat;
+    QTime m_currentTime = QTime(0, 0, 0);
+    QTime m_timePerPage = QTime(0, 1, 0);
+    QTime m_totalTime = QTime(0, 0, 0);
 };
 
 class ScreenplayTitlePageObjectInterface : public QObject, public QTextObjectInterface
@@ -591,8 +613,16 @@ public:
     ~ScreenplayTextObjectInterface() override;
 
     enum { Kind = QTextFormat::UserObject + 1 };
-    enum Type { SceneNumberType, MoreMarkerType, ContdMarkerType, SceneIconType };
+    enum Type {
+        SceneNumberType,
+        MoreMarkerType,
+        ContdMarkerType,
+        SceneIconType,
+        VariationChipType
+    };
     enum Property { TypeProperty = QTextFormat::UserProperty + 1, DataProperty };
+
+    static qreal variationChipWidth(const QFont &defaultFont, const QString &name);
 
     // QTextObjectInterface interface
     QSizeF intrinsicSize(QTextDocument *doc, int posInDocument, const QTextFormat &format) override;
@@ -606,6 +636,8 @@ private:
                         int posInDocument, const QTextFormat &format);
     void drawSceneIcon(QPainter *painter, const QRectF &rect, QTextDocument *doc, int posInDocument,
                        const QTextFormat &format);
+    void drawVariationChip(QPainter *painter, const QRectF &rect, QTextDocument *doc,
+                           int posInDocument, const QTextFormat &format);
     void drawText(QPainter *painter, const QRectF &rect, const QString &text);
 };
 

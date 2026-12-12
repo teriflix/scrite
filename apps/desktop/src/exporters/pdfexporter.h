@@ -94,6 +94,21 @@ public:
     Q_SIGNAL void includeSceneIconsChanged();
 
     // clang-format off
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldLabel", "Always include original dialogue variation.")
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldEditor", "CheckBox")
+    Q_PROPERTY(bool alwaysIncludeOriginalVariation
+               READ isAlwaysIncludeOriginalVariation
+               WRITE setAlwaysIncludeOriginalVariation
+               NOTIFY alwaysIncludeOriginalVariationChanged)
+    // clang-format on
+    void setAlwaysIncludeOriginalVariation(bool val);
+    bool isAlwaysIncludeOriginalVariation() const override
+    {
+        return m_alwaysIncludeOriginalVariation;
+    }
+    Q_SIGNAL void alwaysIncludeOriginalVariationChanged();
+
+    // clang-format off
     Q_CLASSINFO("printEachSceneOnANewPage_FieldLabel", "Print each scene on a new page.")
     Q_CLASSINFO("printEachSceneOnANewPage_FieldEditor", "CheckBox")
     Q_CLASSINFO("printEachSceneOnANewPage_FieldNote", "Automatically turned off if acts are included or printed on a new page.")
@@ -167,16 +182,18 @@ protected:
     QString fileNameExtension() const override { return QStringLiteral("pdf"); }
 
 private:
-    QString m_comment;
-    QString m_watermark;
-    bool m_usePageBreaks = true;
-    bool m_includeLogline = false;
+    bool m_alwaysIncludeOriginalVariation = true;
     bool m_generateTitlePage = true;
+    bool m_includeActBreaks = false;
+    bool m_includeLogline = false;
     bool m_includeSceneIcons = true;
     bool m_includeSceneNumbers = true;
-    bool m_printEachSceneOnANewPage = false;
     bool m_printEachActOnANewPage = false;
-    bool m_includeActBreaks = false;
+    bool m_printEachSceneOnANewPage = false;
+    bool m_usePageBreaks = true;
+
+    QString m_comment;
+    QString m_watermark;
 };
 
 #endif // PDFEXPORTER_H

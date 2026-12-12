@@ -171,6 +171,19 @@ public:
     Q_SIGNAL void useSingleFontChanged();
 
     // clang-format off
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldGroup", "Options")
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldLabel", "Always include original dialogue variation. (PDF Only)")
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldEditor", "CheckBox")
+    Q_PROPERTY(bool alwaysIncludeOriginalVariation
+               READ isAlwaysIncludeOriginalVariation
+               WRITE setAlwaysIncludeOriginalVariation
+               NOTIFY alwaysIncludeOriginalVariationChanged)
+    // clang-format on
+    void setAlwaysIncludeOriginalVariation(bool val);
+    bool isAlwaysIncludeOriginalVariation() const { return m_alwaysIncludeOriginalVariation; }
+    Q_SIGNAL void alwaysIncludeOriginalVariationChanged();
+
+    // clang-format off
     Q_CLASSINFO("characterNames_FieldGroup", "Characters")
     Q_CLASSINFO("characterNames_FieldLabel", "Characters to include in the report")
     Q_CLASSINFO("characterNames_FieldEditor", "MultipleCharacterNameSelector")
@@ -269,22 +282,27 @@ protected:
     bool includeElementByEpisodeNumber(const ScreenplayElement *element) const;
 
 private:
-    Layout m_layout = VideoAudioLayout;
-    QStringList m_tags;
-    QStringList m_keywords;
-    bool m_useSingleFont = true;
-    bool m_includeLogline = true;
-    qreal m_leftColumnWidth = 0.5;
+    bool m_alwaysIncludeOriginalVariation = true;
     bool m_generateTitlePage = true;
+    bool m_highlightCharacterDialogues = false;
+    bool m_ignorePageBreaks = false;
+    bool m_includeLogline = true;
     bool m_includeSceneIcons = true;
     bool m_includeSceneNumbers = true;
-    bool m_highlightCharacterDialogues = false;
-    QList<int> m_sceneIndexes;
-    QList<int> m_episodeNumbers;
-    QStringList m_characterNames;
     bool m_preserveMarkupFormatting = true;
     bool m_printEachSceneOnANewPage = true;
-    bool m_ignorePageBreaks = false;
+    bool m_useSingleFont = true;
+
+    Layout m_layout = VideoAudioLayout;
+
+    qreal m_leftColumnWidth = 0.5;
+
+    QList<int> m_sceneIndexes;
+    QList<int> m_episodeNumbers;
+
+    QStringList m_tags;
+    QStringList m_keywords;
+    QStringList m_characterNames;
 };
 
 #endif // TWOCOLUMNREPORT_H

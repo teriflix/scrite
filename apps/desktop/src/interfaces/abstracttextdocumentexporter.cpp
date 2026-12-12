@@ -131,6 +131,7 @@ void AbstractTextDocumentExporter::generate(QTextDocument *textDoc, const qreal 
     stDoc.setPrintEachActOnANewPage(this->isPrintEachActOnANewPage());
     stDoc.setIncludeActBreaks(this->isIncludeActBreaks());
     stDoc.setUseSingleFont(m_useSingleFont);
+    stDoc.setAlwaysIncludeOriginalVariation(this->isAlwaysIncludeOriginalVariation());
     stDoc.setSyncEnabled(false);
     if (this->isExportForPrintingPurpose() || (this->usePageBreaks() && m_includeSceneContents)) {
         stDoc.setPurpose(ScreenplayTextDocument::ForPrinting);

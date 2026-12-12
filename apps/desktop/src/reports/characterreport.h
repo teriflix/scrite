@@ -74,6 +74,19 @@ public:
     Q_SIGNAL void includeDialoguesChanged();
 
     // clang-format off
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldGroup", "Characters")
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldLabel", "Always include original dialogue variation. (PDF Only)")
+    Q_CLASSINFO("alwaysIncludeOriginalVariation_FieldEditor", "CheckBox")
+    Q_PROPERTY(bool alwaysIncludeOriginalVariation
+               READ isAlwaysIncludeOriginalVariation
+               WRITE setAlwaysIncludeOriginalVariation
+               NOTIFY alwaysIncludeOriginalVariationChanged)
+    // clang-format on
+    void setAlwaysIncludeOriginalVariation(bool val);
+    bool isAlwaysIncludeOriginalVariation() const { return m_alwaysIncludeOriginalVariation; }
+    Q_SIGNAL void alwaysIncludeOriginalVariationChanged();
+
+    // clang-format off
     Q_CLASSINFO("includeNotes_FieldGroup", "Characters")
     Q_CLASSINFO("includeNotes_FieldLabel", "Include character notes")
     Q_CLASSINFO("includeNotes_FieldEditor", "CheckBox")
@@ -92,9 +105,11 @@ protected:
     bool doGenerate(QTextDocument *textDocument) override;
 
 private:
-    bool m_includeNotes = false;
+    bool m_alwaysIncludeOriginalVariation = true;
     bool m_includeDialogues = true;
+    bool m_includeNotes = false;
     bool m_includeSceneHeadings = true;
+
     QStringList m_characterNames;
 };
 

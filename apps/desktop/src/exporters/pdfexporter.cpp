@@ -72,6 +72,15 @@ void PdfExporter::setIncludeSceneIcons(bool val)
     emit includeSceneIconsChanged();
 }
 
+void PdfExporter::setAlwaysIncludeOriginalVariation(bool val)
+{
+    if (m_alwaysIncludeOriginalVariation == val)
+        return;
+
+    m_alwaysIncludeOriginalVariation = val;
+    emit alwaysIncludeOriginalVariationChanged();
+}
+
 void PdfExporter::setPrintEachSceneOnANewPage(bool val)
 {
     if (m_printEachSceneOnANewPage == val)

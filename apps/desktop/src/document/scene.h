@@ -180,7 +180,7 @@ public:
     void setTextFormats(const QVector<QTextLayout::FormatRange> &val) { m_textFormats = val; }
     QVector<QTextLayout::FormatRange> textFormats() const { return m_textFormats; }
 
-    static constexpr const char *defaultName = "Original";
+    static constexpr QLatin1String defaultName { "Original" };
 
 private:
     QString m_name = defaultName;
@@ -325,6 +325,11 @@ public:
     // undo commands.
     QList<SceneElementTextVariation> variations() const { return m_variations; }
     int activeVariationIndex() const { return m_activeVariation; }
+
+    int originalVariationIndex() const;
+    SceneElementTextVariation originalVariation() const;
+    bool isOriginalVariationHidden() const;
+
     void setVariations(const QList<SceneElementTextVariation> &variations, int activeIndex);
 
     // Same as setVariations(), but pushes an undo command. For use when pasting.

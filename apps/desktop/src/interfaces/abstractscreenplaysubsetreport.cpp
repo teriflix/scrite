@@ -146,6 +146,15 @@ void AbstractScreenplaySubsetReport::setIgnorePageBreaks(bool val)
     emit ignorePageBreaksChanged();
 }
 
+void AbstractScreenplaySubsetReport::setAlwaysIncludeOriginalVariation(bool val)
+{
+    if (m_alwaysIncludeOriginalVariation == val)
+        return;
+
+    m_alwaysIncludeOriginalVariation = val;
+    emit alwaysIncludeOriginalVariationChanged();
+}
+
 void AbstractScreenplaySubsetReport::setCapitalizeSentences(bool val)
 {
     if (m_capitalizeSentences == val)
@@ -335,6 +344,7 @@ bool AbstractScreenplaySubsetReport::doGenerate(QTextDocument *textDocument)
     stDoc.setIncludeSceneFeaturedImage(m_includeSceneFeaturedImage);
     stDoc.setIncludeSceneComments(m_includeSceneComments);
     stDoc.setIncludeActBreaks(m_includeActBreaks);
+    stDoc.setAlwaysIncludeOriginalVariation(m_alwaysIncludeOriginalVariation);
     stDoc.setInjection(this);
     this->configureScreenplayTextDocument(stDoc);
 

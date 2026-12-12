@@ -22,12 +22,14 @@
 #include "screenplay.h"
 #include "structure.h"
 #include "scritedocument.h"
+#include "screenplaytextdocument.h"
 
 #include <QTextTable>
 #include <QTextCursor>
 #include <QTextDocument>
 #include <QTextCharFormat>
 #include <QTextBlockFormat>
+#include <QAbstractTextDocumentLayout>
 
 CharacterReport::CharacterReport(QObject *parent) : AbstractReportGenerator(parent) { }
 
@@ -58,6 +60,15 @@ void CharacterReport::setIncludeDialogues(bool val)
 
     m_includeDialogues = val;
     emit includeDialoguesChanged();
+}
+
+void CharacterReport::setAlwaysIncludeOriginalVariation(bool val)
+{
+    if (m_alwaysIncludeOriginalVariation == val)
+        return;
+
+    m_alwaysIncludeOriginalVariation = val;
+    emit alwaysIncludeOriginalVariationChanged();
 }
 
 void CharacterReport::setIncludeNotes(bool val)
@@ -489,9 +500,11 @@ bool CharacterReport::doGenerate(QTextDocument *textDocument)
                             cursor = dialogueTable->cellAt(dialogueTable->rows() - 1, 1)
                                              .firstCursorPosition();
                             blockFormat.setAlignment(Qt::AlignJustify);
+                            blockFormat.setBottomMargin(10);
+                            cursor.setBlockFormat(blockFormat);
                             charFormat = defaultCharFormat;
 
-                            int nr = 0;
+                            QList<SceneElement *> runElements;
                             while (1) {
                                 ++j;
                                 element = scene->elementAt(j);
@@ -504,20 +517,78 @@ bool CharacterReport::doGenerate(QTextDocument *textDocument)
                                     break;
                                 }
 
-                                charFormat.setFontItalic(element->type()
-                                                         == SceneElement::Parenthetical);
-                                blockFormat.setBottomMargin(
-                                        element->type() == SceneElement::Dialogue ? 10 : 0);
+                                runElements.append(element);
+                            }
 
-                                if (nr == 0) {
-                                    cursor.setCharFormat(charFormat);
-                                    cursor.setBlockFormat(blockFormat);
-                                } else
-                                    cursor.insertBlock(blockFormat, charFormat);
-                                // cursor.insertText(element->formattedText());
-                                LanguageEngine::determineBoundariesAndInsertText(
-                                        cursor, element->formattedText());
+                            QString variationName;
+                            if (m_alwaysIncludeOriginalVariation
+                                && this->format() == AbstractReportGenerator::PdfFormat) {
+                                for (const SceneElement *runElement : std::as_const(runElements)) {
+                                    if (runElement->type() == SceneElement::Dialogue
+                                        && runElement->isOriginalVariationHidden()
+                                        && runElement->originalVariation().text()
+                                                != runElement->text()) {
+                                        variationName = runElement->variationName();
+                                        break;
+                                    }
+                                }
+                            }
+
+                            const QColor originalColor(128, 128, 128);
+                            const int nrPasses = variationName.isEmpty() ? 1 : 2;
+
+                            int nr = 0;
+                            bool gapAfterPrevious = false;
+                            auto insertLine = [&](const QString &text,
+                                                  const QTextCharFormat &lineFormat,
+                                                  bool gapAfter) {
+                                if (nr > 0) {
+                                    cursor.insertText(QString(QChar::LineSeparator));
+                                    if (gapAfterPrevious)
+                                        cursor.insertText(QString(QChar::LineSeparator));
+                                }
+
+                                cursor.setCharFormat(lineFormat);
+                                LanguageEngine::determineBoundariesAndInsertText(cursor, text);
+                                gapAfterPrevious = gapAfter;
                                 ++nr;
+                            };
+
+                            for (int pass = 0; pass < nrPasses; pass++) {
+                                const bool isOriginalPass = nrPasses == 2 && pass == 1;
+
+                                if (nrPasses == 2) {
+                                    QTextCharFormat labelFormat = defaultCharFormat;
+                                    labelFormat.setFontPointSize(8);
+                                    labelFormat.setBackground(isOriginalPass ? QColor(220, 220, 220)
+                                                                             : QColor(60, 60, 60));
+                                    labelFormat.setForeground(isOriginalPass ? QColor(80, 80, 80)
+                                                                             : QColor(Qt::white));
+
+                                    const QString labelName = isOriginalPass
+                                            ? QString(SceneElementTextVariation::defaultName)
+                                            : variationName;
+                                    insertLine(QStringLiteral("{") + labelName
+                                                       + QStringLiteral("}"),
+                                               labelFormat, false);
+                                }
+
+                                for (const SceneElement *runElement : std::as_const(runElements)) {
+                                    charFormat.setFontItalic(runElement->type()
+                                                             == SceneElement::Parenthetical);
+                                    if (isOriginalPass)
+                                        charFormat.setForeground(originalColor);
+                                    else
+                                        charFormat.clearForeground();
+
+                                    const QString text = isOriginalPass
+                                                    && runElement->type() == SceneElement::Dialogue
+                                                    && runElement->isOriginalVariationHidden()
+                                            ? runElement->originalVariation().text()
+                                            : runElement->formattedText();
+                                    insertLine(text, charFormat,
+                                               runElement->type() == SceneElement::Dialogue);
+                                }
                             }
                         }
 

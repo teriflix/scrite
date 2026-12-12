@@ -82,6 +82,9 @@ public:
     bool isFirstElementInScene() const;
     bool doesDialogueFinish() const;
 
+    bool isOriginalVariation() const { return m_originalVariation; }
+    void setOriginalVariation(bool val) { m_originalVariation = val; }
+
     const SceneElement *getCharacterElement() const;
     QString getCharacterElementText() const;
 
@@ -101,8 +104,9 @@ public:
     static ScreenplayParagraphBlockData *get(QTextBlockUserData *userData);
 
 private:
-    const SceneElement *m_element = nullptr;
     mutable int m_elementModificationTime = 0;
+    bool m_originalVariation = false;
+    const SceneElement *m_element = nullptr;
 };
 
 ScreenplayParagraphBlockData::ScreenplayParagraphBlockData(const SceneElement *element)
@@ -533,6 +537,17 @@ void ScreenplayTextDocument::setUseSingleFont(bool val)
 
     m_useSingleFont = val;
     emit useSingleFontChanged();
+
+    this->loadScreenplayLater();
+}
+
+void ScreenplayTextDocument::setAlwaysIncludeOriginalVariation(bool val)
+{
+    if (m_alwaysIncludeOriginalVariation == val)
+        return;
+
+    m_alwaysIncludeOriginalVariation = val;
+    emit alwaysIncludeOriginalVariationChanged();
 
     this->loadScreenplayLater();
 }
@@ -1491,6 +1506,12 @@ void ScreenplayTextDocument::includeMoreAndContdMarkers()
                    - dialogueFormat->leftMargin() - dialogueFormat->rightMargin())
                   / dialogFontMetrics.averageCharWidth()));
 
+    auto isHighlighted = [=](const QString &characterName, bool isOriginalVariation) {
+        return !isOriginalVariation
+                && m_highlightDialoguesOf.contains(characterName.section('(', 0, 0).trimmed(),
+                                                   Qt::CaseInsensitive);
+    };
+
     auto insertMarkers = [=](const QTextBlock &block) {
         ScreenplayParagraphBlockData *blockData = ScreenplayParagraphBlockData::get(block);
         if (blockData == nullptr)
@@ -1502,6 +1523,8 @@ void ScreenplayTextDocument::includeMoreAndContdMarkers()
 
         SceneElementFormat *elementFormat = format->elementFormat(blockData->elementType());
         const QFont font = elementFormat->font();
+        const bool isOriginalVariation = blockData->isOriginalVariation();
+        const QColor originalColor(128, 128, 128);
 
         QTextCursor cursor(block);
         cursor.setPosition(block.position() + block.length() - 1, QTextCursor::KeepAnchor);
@@ -1517,7 +1540,8 @@ void ScreenplayTextDocument::includeMoreAndContdMarkers()
         QTextCharFormat moreMarkerFormat;
         moreMarkerFormat.setObjectType(ScreenplayTextObjectInterface::Kind);
         moreMarkerFormat.setFont(font);
-        moreMarkerFormat.setForeground(elementFormat->textColor());
+        moreMarkerFormat.setForeground(isOriginalVariation ? originalColor
+                                                           : elementFormat->textColor());
         moreMarkerFormat.setProperty(ScreenplayTextObjectInterface::TypeProperty,
                                      ScreenplayTextObjectInterface::MoreMarkerType);
         moreMarkerFormat.setProperty(ScreenplayTextObjectInterface::DataProperty,
@@ -1527,6 +1551,10 @@ void ScreenplayTextDocument::includeMoreAndContdMarkers()
         QTextBlockFormat characterBlockFormat = characterFormat->createBlockFormat(Qt::Alignment());
         QTextCharFormat characterCharFormat = characterFormat->createCharFormat();
         characterBlockFormat.setTopMargin(0);
+        if (isOriginalVariation)
+            characterCharFormat.setForeground(originalColor);
+        if (isHighlighted(characterName, isOriginalVariation))
+            characterCharFormat.setBackground(Qt::yellow);
         cursor.insertBlock(characterBlockFormat, characterCharFormat);
         // cursor.insertText(characterName);
         if (m_purpose == ForDisplay)
@@ -1538,7 +1566,8 @@ void ScreenplayTextDocument::includeMoreAndContdMarkers()
         QTextCharFormat contdMarkerFormat;
         contdMarkerFormat.setObjectType(ScreenplayTextObjectInterface::Kind);
         contdMarkerFormat.setFont(characterFormat->font());
-        contdMarkerFormat.setForeground(characterFormat->textColor());
+        contdMarkerFormat.setForeground(isOriginalVariation ? originalColor
+                                                            : characterFormat->textColor());
         contdMarkerFormat.setProperty(ScreenplayTextObjectInterface::TypeProperty,
                                       ScreenplayTextObjectInterface::ContdMarkerType);
         contdMarkerFormat.setProperty(ScreenplayTextObjectInterface::DataProperty,
@@ -1615,6 +1644,9 @@ void ScreenplayTextDocument::includeMoreAndContdMarkers()
                         QTextBlock previousBlock = block.previous();
                         ScreenplayParagraphBlockData *previousBlockData =
                                 ScreenplayParagraphBlockData::get(previousBlock);
+                        if (previousBlockData == nullptr)
+                            break;
+
                         if (previousBlockData->elementType() == SceneElement::Character) {
                             if (previousBlockData->isFirstElementInScene())
                                 previousBlock = previousBlock.previous();
@@ -1629,6 +1661,10 @@ void ScreenplayTextDocument::includeMoreAndContdMarkers()
                     // Why +1? Because we want to skip the space
                     // between blockTextPart1 & blockTextPart2.
 
+                    const bool isOriginalVariation = blockData->isOriginalVariation();
+                    const bool highlightDialogue = isHighlighted(
+                            blockData->getCharacterElementText(), isOriginalVariation);
+
                     cursor.clearSelection();
                     cursor.select(QTextCursor::BlockUnderCursor);
                     cursor.removeSelectedText();
@@ -1636,15 +1672,24 @@ void ScreenplayTextDocument::includeMoreAndContdMarkers()
                     QTextBlockFormat dialogBlockFormat =
                             dialogueFormat->createBlockFormat(Qt::Alignment());
                     QTextCharFormat dialogCharFormat = dialogueFormat->createCharFormat();
+                    const QVector<QTextLayout::FormatRange> dialogTextFormats =
+                            isOriginalVariation ? dialogElement->originalVariation().textFormats()
+                                                : dialogElement->textFormats();
+                    if (isOriginalVariation)
+                        dialogCharFormat.setForeground(QColor(128, 128, 128));
+                    if (highlightDialogue)
+                        dialogCharFormat.setBackground(Qt::yellow);
                     cursor.insertBlock(dialogBlockFormat, dialogCharFormat);
                     if (m_purpose == ForDisplay)
                         cursor.insertText(blockTextPart1);
                     else
-                        LanguageEngine::insertTextAtCursor(cursor, blockTextPart1,
-                                                           dialogElement->textFormats(),
+                        LanguageEngine::insertTextAtCursor(cursor, blockTextPart1, dialogTextFormats,
                                                            !m_useSingleFont);
                     block = cursor.block();
-                    block.setUserData(new ScreenplayParagraphBlockData(dialogElement));
+                    ScreenplayParagraphBlockData *part1Data =
+                            new ScreenplayParagraphBlockData(dialogElement);
+                    part1Data->setOriginalVariation(isOriginalVariation);
+                    block.setUserData(part1Data);
 
                     cursor.insertBlock(dialogBlockFormat, dialogCharFormat);
                     if (m_purpose == ForDisplay)
@@ -1671,10 +1716,13 @@ void ScreenplayTextDocument::includeMoreAndContdMarkers()
                                     }
 
                                     return ret;
-                                }(dialogElement->textFormats(), blockTextPart1.length() + 1),
+                                }(dialogTextFormats, blockTextPart1.length() + 1),
                                 !m_useSingleFont);
                     block = cursor.block();
-                    block.setUserData(new ScreenplayParagraphBlockData(dialogElement));
+                    ScreenplayParagraphBlockData *part2Data =
+                            new ScreenplayParagraphBlockData(dialogElement);
+                    part2Data->setOriginalVariation(isOriginalVariation);
+                    block.setUserData(part2Data);
 
                     insertMarkers(block.previous());
                 }
@@ -2843,6 +2891,40 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
         bool highlightParagraph = false;
         QSet<const SceneElement *> processedElements;
 
+        auto needsOriginalVariation = [=](const SceneElement *element) {
+            return m_purpose == ForPrinting && m_alwaysIncludeOriginalVariation
+                    && element->type() == SceneElement::Dialogue
+                    && element->isOriginalVariationHidden();
+        };
+
+        auto insertCellParagraph = [&](QTextCursor &cellCursor, const SceneElement *element,
+                                       const QString &text,
+                                       const QVector<QTextLayout::FormatRange> &textFormats,
+                                       bool firstParagraph, bool highlight) {
+            if (!firstParagraph)
+                cellCursor.insertBlock(QTextBlockFormat());
+
+            QTextBlock block = cellCursor.block();
+            block.setUserData(new ScreenplayParagraphBlockData(element));
+
+            const SceneElementFormat *format = m_formatting->elementFormat(element->type());
+            QTextBlockFormat blockFormat =
+                    format->createBlockFormat(element->alignment(), nullptr, true);
+            QTextCharFormat charFormat = format->createCharFormat(nullptr);
+            cellCursor.setCharFormat(charFormat);
+            cellCursor.setBlockFormat(blockFormat);
+
+            if (highlight)
+                cellCursor.mergeCharFormat(highlightCharFormat);
+
+            LanguageEngine::insertTextAtCursor(cellCursor, text, textFormats, !m_useSingleFont);
+        };
+
+        int runStart = -1;
+        int runEnd = -1;
+        int runPass = 0;
+        QString runVariationName;
+
         for (int j = 0; j < scene->elementCount(); j++) {
             const SceneElement *para = scene->elementAt(j);
 
@@ -2896,21 +2978,6 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
                                 }
                             }
 
-                            if (!firstElement)
-                                cellCursor->insertBlock(QTextBlockFormat());
-
-                            QTextBlock block = cellCursor->block();
-                            block.setUserData(new ScreenplayParagraphBlockData(element));
-
-                            const SceneElementFormat *format =
-                                    m_formatting->elementFormat(element->type());
-                            QTextBlockFormat blockFormat =
-                                    format->createBlockFormat(element->alignment(), nullptr, true);
-                            QTextCharFormat charFormat = format->createCharFormat(nullptr);
-                            cellCursor->setCharFormat(charFormat);
-                            cellCursor->setBlockFormat(blockFormat);
-
-                            // Handle highlighting
                             bool highlightElement = false;
                             if (!m_highlightDialoguesOf.isEmpty()) {
                                 if (element->type() == SceneElement::Character) {
@@ -2921,17 +2988,17 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
                                 }
                             }
 
-                            if (highlightElement)
-                                cellCursor->mergeCharFormat(highlightCharFormat);
+                            if (needsOriginalVariation(element)) {
+                                const SceneElementTextVariation original =
+                                        element->originalVariation();
+                                insertCellParagraph(*cellCursor, element, original.text(),
+                                                    original.textFormats(), firstElement, false);
+                                firstElement = false;
+                            }
 
-                            const QString text = element->text();
-                            if (m_purpose == ForPrinting)
-                                LanguageEngine::insertTextAtCursor(*cellCursor, text,
-                                                                   element->textFormats(),
-                                                                   !m_useSingleFont);
-                            else
-                                cellCursor->insertText(text);
-
+                            insertCellParagraph(*cellCursor, element, element->text(),
+                                                element->textFormats(), firstElement,
+                                                highlightElement);
                             firstElement = false;
 
                             if (injection != nullptr)
@@ -2966,6 +3033,30 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
             if (processedElements.contains(para))
                 continue;
 
+            if (runStart < 0 && m_purpose == ForPrinting && m_alwaysIncludeOriginalVariation
+                && para->type() == SceneElement::Character) {
+                int end = j + 1;
+                QString variationName;
+                while (end < scene->elementCount()) {
+                    const SceneElement *runElement = scene->elementAt(end);
+                    if (runElement->type() != SceneElement::Parenthetical
+                        && runElement->type() != SceneElement::Dialogue)
+                        break;
+
+                    if (variationName.isEmpty() && needsOriginalVariation(runElement)
+                        && runElement->originalVariation().text() !=runElement->text())
+                        variationName = runElement->variationName();
+                    ++end;
+                }
+
+                if (!variationName.isEmpty()) {
+                    runStart = j;
+                    runEnd = end;
+                    runPass = 0;
+                    runVariationName = variationName;
+                }
+            }
+
             if (injection != nullptr) {
                 injection->setSceneElement(para);
                 injection->inject(
@@ -2983,7 +3074,27 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
                 cursor.insertBlock(QTextBlockFormat());
 
             QTextBlock block = cursor.block();
-            block.setUserData(new ScreenplayParagraphBlockData(para));
+            ScreenplayParagraphBlockData *paragraphData = new ScreenplayParagraphBlockData(para);
+            paragraphData->setOriginalVariation(runStart >= 0 && runPass == 0
+                                                && needsOriginalVariation(para));
+            block.setUserData(paragraphData);
+
+            if (runStart >= 0 && para->type() == SceneElement::Character) {
+                QTextCharFormat chipFormat;
+                chipFormat.setObjectType(ScreenplayTextObjectInterface::Kind);
+                chipFormat.setFont(m_formatting->elementFormat(SceneElement::Character)->font());
+                chipFormat.setProperty(ScreenplayTextObjectInterface::TypeProperty,
+                                       ScreenplayTextObjectInterface::VariationChipType);
+                chipFormat.setProperty(ScreenplayTextObjectInterface::DataProperty,
+                                       runPass == 0 ? QString(SceneElementTextVariation::defaultName)
+                                                    : runVariationName);
+                cursor.insertText(QString(QChar::ObjectReplacementCharacter), chipFormat);
+
+                QTextCharFormat lineFormat;
+                lineFormat.setFont(chipFormat.font());
+                cursor.insertText(QString(QChar::LineSeparator), lineFormat);
+            }
+
             prepareCursor(cursor, para->type(), para->alignment(), !insertBlock);
 
             if (!m_highlightDialoguesOf.isEmpty()) {
@@ -2996,13 +3107,25 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
                     highlightParagraph = false;
             }
 
-            if (highlightParagraph)
+            if (highlightParagraph && !(runStart >= 0 && runPass == 0))
                 cursor.mergeCharFormat(highlightCharFormat);
 
-            const QString text = para->text();
+            if (runStart >= 0 && runPass == 0) {
+                QTextCharFormat originalCharFormat;
+                originalCharFormat.setForeground(QColor(128, 128, 128));
+                cursor.mergeCharFormat(originalCharFormat);
+            }
+
+            QString text = para->text();
+            QVector<QTextLayout::FormatRange> textFormats = para->textFormats();
+            if (runStart >= 0 && runPass == 0 && needsOriginalVariation(para)) {
+                const SceneElementTextVariation original = para->originalVariation();
+                text = original.text();
+                textFormats = original.textFormats();
+            }
+
             if (m_purpose == ForPrinting)
-                LanguageEngine::insertTextAtCursor(cursor, text, para->textFormats(),
-                                                   !m_useSingleFont);
+                LanguageEngine::insertTextAtCursor(cursor, text, textFormats, !m_useSingleFont);
             else
                 cursor.insertText(text);
 
@@ -3012,6 +3135,14 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
                         AbstractScreenplayTextDocumentInjectionInterface::AfterSceneElement);
 
             insertBlock = true;
+
+            if (runStart >= 0 && j == runEnd - 1) {
+                if (runPass == 0) {
+                    runPass = 1;
+                    j = runStart - 1;
+                } else
+                    runStart = -1;
+            }
         }
     }
 }
@@ -3494,6 +3625,9 @@ void ScreenplayTextObjectInterface::drawObject(QPainter *painter, const QRectF &
     case SceneIconType:
         this->drawSceneIcon(painter, givenRect, doc, posInDocument, format);
         break;
+    case VariationChipType:
+        this->drawVariationChip(painter, givenRect, doc, posInDocument, format);
+        break;
     }
 }
 
@@ -3601,6 +3735,56 @@ void ScreenplayTextObjectInterface::drawSceneIcon(QPainter *painter, const QRect
     painter->setFont(font);
 
     this->drawText(painter, iconKeyRect, QStringLiteral("(") + iconKey + QStringLiteral(")"));
+    painter->restore();
+}
+
+qreal ScreenplayTextObjectInterface::variationChipWidth(const QFont &defaultFont,
+                                                        const QString &name)
+{
+    QFont font = defaultFont;
+    font.setPointSizeF(font.pointSizeF() * 0.6);
+
+    const QFontMetricsF fontMetrics(font);
+    return fontMetrics.horizontalAdvance(QStringLiteral("{") + name + QStringLiteral("}"))
+            + 2 * fontMetrics.averageCharWidth();
+}
+
+void ScreenplayTextObjectInterface::drawVariationChip(QPainter *painter, const QRectF &givenRect,
+                                                      QTextDocument *doc, int posInDocument,
+                                                      const QTextFormat &format)
+{
+    Q_UNUSED(posInDocument)
+
+    const QString name = format.property(DataProperty).toString();
+    if (name.isEmpty())
+        return;
+
+    QFont font = doc->defaultFont();
+    font.setPointSizeF(font.pointSizeF() * 0.6);
+
+    const QFontMetricsF fontMetrics(font);
+    const qreal padding = fontMetrics.averageCharWidth();
+    const QString label = QStringLiteral("{") + name + QStringLiteral("}");
+    const qreal width = ScreenplayTextObjectInterface::variationChipWidth(doc->defaultFont(), name);
+    const qreal height = fontMetrics.height();
+
+    const QRectF chipRect(givenRect.left(), givenRect.bottom() - height, width, height);
+
+    painter->save();
+
+    painter->setFont(font);
+    painter->setRenderHint(QPainter::Antialiasing);
+    painter->setPen(Qt::NoPen);
+    const bool isOriginal = name == SceneElementTextVariation::defaultName;
+    painter->setBrush(isOriginal ? QColor(220, 220, 220) : QColor(60, 60, 60));
+    painter->drawRoundedRect(chipRect, height / 4, height / 4);
+
+    painter->setPen(isOriginal ? QColor(80, 80, 80) : QColor(Qt::white));
+    this->drawText(painter,
+                   QRectF(chipRect.left() + padding, chipRect.top(), width - 2 * padding,
+                          height - fontMetrics.descent()),
+                   label);
+
     painter->restore();
 }
 
