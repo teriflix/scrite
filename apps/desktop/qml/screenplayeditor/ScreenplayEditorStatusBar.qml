@@ -277,8 +277,7 @@ Rectangle {
         IconButton {
             readonly property Action switchVariationsAction: ActionHub.editOptions.find("switchVariations") as Action
 
-            visible: Runtime.screenplayEditorSettings.allowDialogueVariations &&
-                     Runtime.mainWindowTab === Runtime.MainWindowTab.ScreenplayTab
+            visible: Runtime.screenplayEditorSettings.allowDialogueVariations
             tooltipText: switchVariationsAction.tooltip
             source: Runtime.themedIcon(switchVariationsAction.icon.source)
 
