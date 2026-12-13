@@ -91,7 +91,7 @@ public:
     }
 
     int requestVariation(const QString &text, const QString &variationName,
-                         const QObject *sceneElement) override;
+                         const QObject *sceneElement, const QString &character) override;
     void cancelRequest(int requestId) override { Q_UNUSED(requestId) }
 
 Q_SIGNALS:
@@ -189,7 +189,7 @@ public:
     }
 
     int requestVariation(const QString &text, const QString &variationName,
-                         const QObject *sceneElement) override;
+                         const QObject *sceneElement, const QString &character) override;
     void cancelRequest(int requestId) override { Q_UNUSED(requestId) }
 
 Q_SIGNALS:
@@ -261,8 +261,7 @@ public:
 Q_SIGNALS:
     void dialogueVariationsCreated(const QString &variationName, int created, int failed,
                                    int cancelled, int firstSceneIndex);
-    void dialogueVariationsRemoved(const QString &variationName, int removed,
-                                   int firstSceneIndex);
+    void dialogueVariationsRemoved(const QString &variationName, int removed, int firstSceneIndex);
 
 private Q_SLOTS:
     void onVariationResult(int requestId, const QString &variation, const QString &inText,

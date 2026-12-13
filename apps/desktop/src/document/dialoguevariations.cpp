@@ -29,7 +29,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 int CopyTextVariation::requestVariation(const QString &text, const QString &variationName,
-                                        const QObject *sceneElement)
+                                        const QObject *sceneElement, const QString &)
 {
     const int requestId = ++m_nextRequestId;
 
@@ -95,7 +95,8 @@ QVariantList SanscriptTransliterationVariation::transliteratableLanguages() cons
 
 int SanscriptTransliterationVariation::requestVariation(const QString &text,
                                                         const QString &variationName,
-                                                        const QObject *sceneElement)
+                                                        const QObject *sceneElement,
+                                                        const QString &)
 {
     const Language language =
             LanguageEngine::instance()->availableLanguages()->findLanguage(m_languageCode);
@@ -245,6 +246,7 @@ int DialogueVariations::createDialogueVariations(const QString &variationName,
     {
         SceneElement *element = nullptr;
         QObject *requestElement = nullptr;
+        QString character;
         QString text;
         QVector<QTextLayout::FormatRange> textFormats;
     };
@@ -265,6 +267,11 @@ int DialogueVariations::createDialogueVariations(const QString &variationName,
                 || !this->isSpokenBy(scene, para, characterNames))
                 continue;
 
+            const QList<SceneElement *> run = scene->findCharacterDialogueRun(para);
+            const QString speaker = run.isEmpty()
+                    ? QString()
+                    : run.first()->text().section(QLatin1Char('('), 0, 0).trimmed();
+
             const QList<SceneElementTextVariation> variations = para->variations();
             for (const SceneElementTextVariation &variation : std::as_const(variations)) {
                 if (variation.text().trimmed().isEmpty()
@@ -276,6 +283,7 @@ int DialogueVariations::createDialogueVariations(const QString &variationName,
                 request.requestElement = screenplayElement != nullptr
                         ? static_cast<QObject *>(screenplayElement)
                         : static_cast<QObject *>(para);
+                request.character = speaker;
                 request.text = variation.text();
                 request.textFormats = variation.textFormats();
                 requests.append(request);
@@ -321,7 +329,8 @@ int DialogueVariations::createDialogueVariations(const QString &variationName,
     m_progressReport->setProgressText(QStringLiteral("Creating dialogue variation: ") + name2);
 
     for (const Request &request : std::as_const(requests)) {
-        const int requestId = vari->requestVariation(request.text, name2, request.requestElement);
+        const int requestId = vari->requestVariation(request.text, name2, request.requestElement,
+                                                     request.character);
         if (requestId < 0) {
             m_errorReport->addWarning(QStringLiteral("%1 refused a request to create a "
                                                      "dialogue variation.")

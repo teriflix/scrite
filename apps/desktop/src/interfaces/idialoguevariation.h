@@ -33,7 +33,7 @@ public:
     virtual ConfigUiMode configUiMode() const = 0;
 
     virtual int requestVariation(const QString &text, const QString &variationName,
-                                 const QObject *sceneElement) = 0;
+                                 const QObject *sceneElement, const QString &character) = 0;
     virtual void cancelRequest(int requestId) = 0;
 
     virtual bool initRun(QString *error) = 0;
