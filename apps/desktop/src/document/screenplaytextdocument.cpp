@@ -2900,12 +2900,17 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
         auto insertCellParagraph = [&](QTextCursor &cellCursor, const SceneElement *element,
                                        const QString &text,
                                        const QVector<QTextLayout::FormatRange> &textFormats,
-                                       bool firstParagraph, bool highlight) {
+                                       bool firstParagraph, bool highlight,
+                                       const QString &chipName, bool originalPass) {
             if (!firstParagraph)
                 cellCursor.insertBlock(QTextBlockFormat());
 
             QTextBlock block = cellCursor.block();
-            block.setUserData(new ScreenplayParagraphBlockData(element));
+            ScreenplayParagraphBlockData *blockData = new ScreenplayParagraphBlockData(element);
+            if (originalPass && element->type() == SceneElement::Dialogue
+                && needsOriginalVariation(element))
+                blockData->setOriginalVariation(true);
+            block.setUserData(blockData);
 
             const SceneElementFormat *format = m_formatting->elementFormat(element->type());
             QTextBlockFormat blockFormat =
@@ -2914,7 +2919,25 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
             cellCursor.setCharFormat(charFormat);
             cellCursor.setBlockFormat(blockFormat);
 
-            if (highlight)
+            if (!chipName.isEmpty()) {
+                QTextCharFormat chipFormat;
+                chipFormat.setObjectType(ScreenplayTextObjectInterface::Kind);
+                chipFormat.setFont(m_formatting->elementFormat(SceneElement::Character)->font());
+                chipFormat.setProperty(ScreenplayTextObjectInterface::TypeProperty,
+                                       ScreenplayTextObjectInterface::VariationChipType);
+                chipFormat.setProperty(ScreenplayTextObjectInterface::DataProperty, chipName);
+                cellCursor.insertText(QString(QChar::ObjectReplacementCharacter), chipFormat);
+
+                QTextCharFormat lineFormat;
+                lineFormat.setFont(chipFormat.font());
+                cellCursor.insertText(QString(QChar::LineSeparator), lineFormat);
+            }
+
+            if (originalPass) {
+                QTextCharFormat originalCharFormat;
+                originalCharFormat.setForeground(QColor(128, 128, 128));
+                cellCursor.mergeCharFormat(originalCharFormat);
+            } else if (highlight)
                 cellCursor.mergeCharFormat(highlightCharFormat);
 
             LanguageEngine::insertTextAtCursor(cellCursor, text, textFormats, !m_useSingleFont);
@@ -2963,48 +2986,100 @@ void ScreenplayTextDocument::loadScreenplayElement(const ScreenplayElement *elem
                                 table->cellAt(0, columnIndex).firstCursorPosition()));
                         bool firstElement = true;
 
-                        for (const SceneElement *element : elements) {
-                            if (injection != nullptr) {
-                                injection->setSceneElement(element);
-                                injection->inject(cursor,
-                                                  AbstractScreenplayTextDocumentInjectionInterface::
-                                                          BeforeSceneElement);
-                                if (injection->filterSceneElement()) {
-                                    injection->inject(
-                                            cursor,
-                                            AbstractScreenplayTextDocumentInjectionInterface::
-                                                    AfterSceneElement);
-                                    continue;
+                        for (int elementIndex = 0; elementIndex < elements.size();) {
+                            const SceneElement *element = elements.at(elementIndex);
+
+                            int runEnd = elementIndex + 1;
+                            QString variationName;
+                            if (element->type() == SceneElement::Character) {
+                                while (runEnd < elements.size()) {
+                                    const SceneElement *runElement = elements.at(runEnd);
+                                    if (runElement->type() != SceneElement::Parenthetical
+                                        && runElement->type() != SceneElement::Dialogue)
+                                        break;
+
+                                    if (variationName.isEmpty()
+                                        && needsOriginalVariation(runElement)
+                                        && runElement->originalVariation().text()
+                                                != runElement->text())
+                                        variationName = runElement->variationName();
+
+                                    ++runEnd;
                                 }
                             }
 
-                            bool highlightElement = false;
-                            if (!m_highlightDialoguesOf.isEmpty()) {
-                                if (element->type() == SceneElement::Character) {
-                                    const QString chName =
-                                            element->text().section('(', 0, 0).trimmed();
-                                    highlightElement = (m_highlightDialoguesOf.contains(
-                                            chName, Qt::CaseInsensitive));
+                            const bool withVariation = !variationName.isEmpty();
+
+                            for (int pass = 0; pass < (withVariation ? 2 : 1); pass++) {
+                                for (int runIndex = elementIndex; runIndex < runEnd; runIndex++) {
+                                    const SceneElement *para = elements.at(runIndex);
+
+                                    if (injection != nullptr) {
+                                        injection->setSceneElement(para);
+                                        injection->inject(
+                                                cursor,
+                                                AbstractScreenplayTextDocumentInjectionInterface::
+                                                        BeforeSceneElement);
+                                        if (injection->filterSceneElement()) {
+                                            injection->inject(
+                                                    cursor,
+                                                    AbstractScreenplayTextDocumentInjectionInterface::
+                                                            AfterSceneElement);
+                                            continue;
+                                        }
+                                    }
+
+                                    const bool originalPass = withVariation && pass == 0;
+
+                                    bool highlightParagraph = false;
+                                    if (!m_highlightDialoguesOf.isEmpty()
+                                        && para->type() == SceneElement::Character) {
+                                        const QString chName =
+                                                para->text().section('(', 0, 0).trimmed();
+                                        highlightParagraph = (m_highlightDialoguesOf.contains(
+                                                chName, Qt::CaseInsensitive));
+                                    }
+
+                                    QString chipName;
+                                    if (runIndex == elementIndex) {
+                                        if (originalPass)
+                                            chipName = QString(
+                                                    SceneElementTextVariation::defaultName);
+                                        else if (withVariation)
+                                            chipName = variationName;
+                                    }
+
+                                    const bool highlight =
+                                            withVariation ? (pass == 1 && highlightParagraph)
+                                                          : highlightParagraph;
+
+                                    QString text = para->text();
+                                    QVector<QTextLayout::FormatRange> textFormats =
+                                            para->textFormats();
+                                    if (originalPass && para->type() == SceneElement::Dialogue
+                                        && needsOriginalVariation(para)) {
+                                        const SceneElementTextVariation original =
+                                                para->originalVariation();
+                                        text = original.text();
+                                        textFormats = original.textFormats();
+                                    }
+
+                                    insertCellParagraph(
+                                            *cellCursor, para, text, textFormats,
+                                            pass == 0 && runIndex == elementIndex ? firstElement
+                                                                                  : false,
+                                            highlight, chipName, originalPass);
+
+                                    if (injection != nullptr)
+                                        injection->inject(
+                                                cursor,
+                                                AbstractScreenplayTextDocumentInjectionInterface::
+                                                        AfterSceneElement);
                                 }
                             }
 
-                            if (needsOriginalVariation(element)) {
-                                const SceneElementTextVariation original =
-                                        element->originalVariation();
-                                insertCellParagraph(*cellCursor, element, original.text(),
-                                                    original.textFormats(), firstElement, false);
-                                firstElement = false;
-                            }
-
-                            insertCellParagraph(*cellCursor, element, element->text(),
-                                                element->textFormats(), firstElement,
-                                                highlightElement);
                             firstElement = false;
-
-                            if (injection != nullptr)
-                                injection->inject(cursor,
-                                                  AbstractScreenplayTextDocumentInjectionInterface::
-                                                          AfterSceneElement);
+                            elementIndex = runEnd;
                         }
                     };
 
