@@ -650,7 +650,8 @@ void DialogueVariations::onVariationResult(int requestId, const QString &variati
                                                      "could not be generated."));
             ++m_failedCount;
         } else {
-            pending.element->addVariation(pending.variationName, variation, pending.textFormats);
+            pending.element->addVariationWithFormats(pending.variationName, variation,
+                                                     pending.textFormats);
             pending.element->setVariationName(pending.variationName);
             this->trackChangedScene(pending.element);
             ++m_createdCount;

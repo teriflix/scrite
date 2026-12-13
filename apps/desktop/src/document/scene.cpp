@@ -27,6 +27,7 @@
 #include "qobjectserializer.h"
 #include "screenplaypaginator.h"
 #include "screenplaytextdocument.h"
+#include "fountain.h"
 
 #include <QUuid>
 #include <QFuture>
@@ -990,13 +991,33 @@ bool SceneElement::isVariationNameAvailable(const QString &name) const
     return !name.trimmed().isEmpty() && !this->hasVariation(name);
 }
 
+QString SceneElement::variationText(const QString &name) const
+{
+    const int index = this->indexOfVariation(name);
+    if (index < 0)
+        return QString();
+
+    return m_variations.at(index).text();
+}
+
 QString SceneElement::addVariation(const QString &name)
 {
     return this->createVariation(name, false);
 }
 
-bool SceneElement::addVariation(const QString &name, const QString &text,
-                                const QVector<QTextLayout::FormatRange> &textFormats)
+bool SceneElement::addVariationWithText(const QString &name, const QString &text)
+{
+    // The text may carry *bold*, _underline_, ~~strikeout~~ and such hints, which are resolved
+    // into the formats that get stored with the variation; text that resolves to nothing is
+    // stored as it is.
+    QString plainText;
+    QVector<QTextLayout::FormatRange> formats;
+    const bool resolved = Fountain::resolveEmphasis(text, plainText, formats);
+    return this->addVariationWithFormats(name, resolved ? plainText : text, formats);
+}
+
+bool SceneElement::addVariationWithFormats(const QString &name, const QString &text,
+                                           const QVector<QTextLayout::FormatRange> &textFormats)
 {
     const QString newName = name.trimmed();
     if (newName.isEmpty())
@@ -2423,8 +2444,7 @@ void Scene::insertElementAt(SceneElement *ptr, int index)
 
     // An element that enters the scene with its own variations, or with its only
     // variation renamed, must be noticed by whoever collects variation names.
-    if (ptr->variationCount() > 1
-        || ptr->variationName() != SceneElementTextVariation::defaultName)
+    if (ptr->variationCount() > 1 || ptr->variationName() != SceneElementTextVariation::defaultName)
         emit sceneElementVariationChanged(ptr);
 }
 

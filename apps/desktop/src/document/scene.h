@@ -312,14 +312,19 @@ public:
 
     Q_INVOKABLE bool hasVariation(const QString &name) const;
     Q_INVOKABLE bool isVariationNameAvailable(const QString &name) const;
+    Q_INVOKABLE QString variationText(const QString &name) const;
     Q_INVOKABLE QString addVariation(const QString &name = QString());
-    Q_INVOKABLE bool addVariation(const QString &name, const QString &text,
-                                  const QVector<QTextLayout::FormatRange> &textFormats);
+    Q_INVOKABLE bool addVariationWithText(const QString &name, const QString &text);
     Q_INVOKABLE QString duplicateVariation(const QString &name = QString());
     Q_INVOKABLE void removeVariation(const QString &name);
     Q_INVOKABLE void renameVariation(const QString &from, const QString &to);
     Q_INVOKABLE void nextVariation();
     Q_INVOKABLE void previousVariation();
+
+    // Not a Q_INVOKABLE, so that addVariation() has no overloads QML would tell apart. Keeps the
+    // text formats of the source with the variation.
+    bool addVariationWithFormats(const QString &name, const QString &text,
+                                 const QVector<QTextLayout::FormatRange> &textFormats);
 
     // For use by undo commands, serialization and code that copies elements. These don't push
     // undo commands.
@@ -356,7 +361,7 @@ public:
     QList<int> autoCapitalizePositions() const;
     QList<int> autoCapitalizePositions(const QStringList &exceptions) const;
     static QList<int> autoCapitalizePositions(const QString &text,
-                                              const QStringList &exceptions = { });
+                                              const QStringList &exceptions = {});
     static QStringList &autoCapitalizeExceptionsList();
 
     // clang-format off
