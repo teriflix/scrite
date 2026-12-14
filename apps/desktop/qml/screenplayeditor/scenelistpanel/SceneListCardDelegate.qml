@@ -352,7 +352,7 @@ Item {
 
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.leftMargin: 8
+                    anchors.leftMargin: 12
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
 
@@ -602,9 +602,10 @@ Item {
         anchors.left: _cardLayout.left
         anchors.bottom: _cardLayout.bottom
 
-        width: 8 * (_private.multiSelection ? (_private.isCurrent ? 0.85 : 0.5) : 0.5)
-        color: Runtime.colors.accent.windowColor
+        width: 8 * (_private.multiSelection && !_private.isCurrent ? 0.5 : 1)
+        color: Runtime.colors.tx(Runtime.colors.accent.windowColor)
         visible: _private.isSelection
+        z: 1
     }
 
     Rectangle {
@@ -788,7 +789,7 @@ Item {
         property bool isBreak: root.screenplayElementType === ScreenplayElement.BreakElementType
         property bool isCurrent: root.screenplayAdapter.currentIndex === root.index
         property bool canEdit: !root.readOnly && root.screenplayAdapter.isSourceScreenplay
-        property bool isEditable: canEdit && isCurrent
+        property bool isEditable: canEdit && isCurrent && !dragging
         property bool hasStructureElement: root.scene !== null && root.scene.structureElement !== null
         property bool isSelection: (isCurrent || root.screenplayElement.selected)
         property bool isEpisodeBreak: root.screenplayElementType === ScreenplayElement.BreakElementType && root.breakType === Screenplay.Episode
