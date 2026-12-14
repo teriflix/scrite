@@ -244,8 +244,6 @@ AbstractScenePartEditor {
         onActiveFocusChanged: () => {
                                   if(activeFocus) {
                                       root.scene.undoRedoEnabled = !_private.readOnly
-                                      if(Scrite.window.active)
-                                          _private.cursorPositionBeforeFocusLoss = -1
                                   } else {
                                       _private.cursorPositionBeforeFocusLoss = cursorPosition
                                       _private.cursorElementBeforeFocusLoss = _sceneDocumentBinder.sceneElementAt(cursorPosition)
@@ -813,10 +811,11 @@ AbstractScenePartEditor {
                                               && root.index > 0
 
         property int numberOfWordsAddedToDict: 0
-        property int cursorPositionBeforeFocusLoss: -1
-        property SceneElement cursorElementBeforeFocusLoss: null
-        property int cursorOffsetBeforeFocusLoss: 0
         property int cursorPositionBeforeSceneReset: -1
+
+        property int cursorPositionBeforeFocusLoss: -1
+        property int cursorOffsetBeforeFocusLoss: -1
+        property SceneElement cursorElementBeforeFocusLoss: null
 
         property bool scrollingBetweenScenes: false
         property bool firstInitializationDone: false
@@ -1027,9 +1026,18 @@ AbstractScenePartEditor {
 
         function restoreCursorPositionAfterFocusLoss() {
             const position = cursorPositionBeforeFocusLoss
+            const element = cursorElementBeforeFocusLoss
+            const relativePosition = cursorOffsetBeforeFocusLoss
             cursorPositionBeforeFocusLoss = -1
-            if(position >= 0)
-                placeCursorAt(position)
+
+            if(position >= 0) {
+                let resolvedPosition = position
+                if(element !== null)
+                    resolvedPosition = _sceneDocumentBinder.resolvedCursorPosition(element, relativePosition)
+
+                if(resolvedPosition !== _sceneTextEditor.cursorPosition)
+                    placeCursorAt(resolvedPosition)
+            }
         }
 
         function placeCursorAt(position) {
