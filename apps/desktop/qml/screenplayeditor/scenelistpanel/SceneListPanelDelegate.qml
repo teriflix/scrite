@@ -57,10 +57,10 @@ Rectangle {
     signal clicked()
     signal dragStarted()
     signal doubleClicked()
-    signal dragFinished(var dropAction) // When we move to Qt 6.9+, change type to DropAction
-    signal dropEntered(var drag) // When we move to Qt 6.9+, change type to DragEvent
+    signal dragFinished(var dropAction) // Actually DropAction
+    signal dropEntered(var drag) // Actually DragEvent
     signal dropExited()
-    signal dropRequest(var drop) // When we move to Qt 6.9+, change type to DragEvent
+    signal dropRequest(var drop) // Actually DragEvent
     signal contextMenuRequest()
     signal collapseSideListPanelRequest()
 

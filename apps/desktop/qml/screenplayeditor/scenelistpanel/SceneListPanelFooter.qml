@@ -32,9 +32,9 @@ Item {
 
     required property string dragDropMimeType
 
-    signal dropEntered(var drag) // When we move to Qt 6.9+, change type to DragEvent
+    signal dropEntered(var drag) // Actually DragEvent
     signal dropExited()
-    signal dropRequest(var drop) // When we move to Qt 6.9+, change type to DragEvent
+    signal dropRequest(var drop) // Actually DragEvent
 
     height: Runtime.sceneEditorFontMetrics.lineSpacing
 
