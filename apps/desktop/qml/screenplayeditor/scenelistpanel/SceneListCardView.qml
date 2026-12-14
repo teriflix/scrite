@@ -50,6 +50,7 @@ ListView {
     readonly property Action newSceneAction: ActionHub.screenplayOperations.find("newScene")
     readonly property Action actBreakAction: ActionHub.screenplayOperations.find("actBreak")
     readonly property Action episodeBreakAction: ActionHub.screenplayOperations.find("episodeBreak")
+    readonly property Action editSceneSynopsisAction: ActionHub.sceneListPanelOptions.find("editSceneSynopsis")
 
     signal collapseSidePanelRequest()
     signal titlePageRequest()
@@ -382,6 +383,21 @@ ListView {
         sceneGroup: root.sceneGroup
     }
 
+    TabSequenceManager {
+        id: _tabSequence
+    }
+
+    ActionHandler {
+        action: root.editSceneSynopsisAction
+        enabled: root.visible && !root.readOnly && root.screenplayAdapter.isSourceScreenplay
+
+        onTriggered: () => {
+                         const item = root.itemAtIndex(root.currentIndex)
+                         if(item)
+                             item.focusEditor()
+                     }
+    }
+
     SceneListPanelMoveElementsTask {
         id: _moveElementTask
 
@@ -418,6 +434,7 @@ ListView {
         dragInProgress: _private.dragInProgress
         dragDropMimeType: _private.dragDropMimeType
         screenplayAdapter: root.screenplayAdapter
+        tabSequence: _tabSequence
 
         onInsertHoverRequested: (afterIndex) => {
                                     _private.hoverInsertIndex = afterIndex
@@ -443,6 +460,10 @@ ListView {
         onDropRequest: (drop) => {
                            _moveElementTask.targetIndex = _delegate.dropTargetIndex
                        }
+
+        onEnsureVisibleRequest: (item, area) => {
+                                    _private.ensureVisible(item, area)
+                                }
 
         onContextMenuRequest: () => {
                                   if(screenplayElementType === ScreenplayElement.BreakElementType) {
@@ -478,6 +499,20 @@ ListView {
                 root.cacheBuffer = Math.max(idealCacheBuffer, root.cacheBuffer)
             } else
                 root.cacheBuffer = 0
+        }
+
+        function ensureVisible(item, area) {
+            const margin = 20
+            const top = item.mapToItem(root.contentItem, area.x, area.y).y
+            const bottom = top + area.height
+
+            const minY = root.originY - root.topMargin
+            const maxY = root.originY + root.contentHeight + root.bottomMargin - root.height
+
+            if(top - margin < root.contentY)
+                root.contentY = Math.max(minY, top - margin)
+            else if(bottom + margin > root.contentY + root.height)
+                root.contentY = Math.min(maxY, bottom + margin - root.height)
         }
 
         function insertSceneBefore(index) {

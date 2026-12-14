@@ -1676,6 +1676,17 @@ Item {
         }
 
         Action {
+            readonly property bool visible: false
+            readonly property bool nativeVisible: true
+            readonly property string defaultShortcut: "Ctrl+;"
+
+            enabled: ActionHandler.canHandle
+            objectName: "editSceneSynopsis"
+            shortcut: defaultShortcut
+            text: "Goto Scene Synopsis in Scene List Panel, Card View"
+        }
+
+        Action {
             readonly property string defaultShortcut: "Ctrl+Shift+C"
 
             enabled: ActionHandler.canHandle

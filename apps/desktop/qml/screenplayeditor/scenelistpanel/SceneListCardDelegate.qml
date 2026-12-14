@@ -46,6 +46,7 @@ Item {
 
     required property string dragDropMimeType
 
+    required property TabSequenceManager tabSequence
     required property ScreenplayAdapter screenplayAdapter
     required property ScreenplayElement screenplayElement
 
@@ -61,8 +62,16 @@ Item {
     signal dropEntered(var drag) // Actually DragEvent
     signal dropExited()
     signal dropRequest(var drop) // Actually DragEvent
+    signal ensureVisibleRequest(Item item, rect area)
     signal contextMenuRequest()
     signal collapseSidePanelRequest()
+
+    function focusEditor() {
+        if(_private.isBreak)
+            _breakSummaryLoader.TabSequenceItem.assumeFocus()
+        else
+            _synopsisFieldLoader.TabSequenceItem.assumeFocus()
+    }
 
     Drag.source: root.screenplayElement
     Drag.dragType: Drag.Automatic
@@ -131,7 +140,7 @@ Item {
                     Layout.leftMargin: 10
                     Layout.rightMargin: 10
                     Layout.topMargin: 10
-                    Layout.bottomMargin: _breakSummary.visible ? 0 : 10
+                    Layout.bottomMargin: _breakSummary.visible || _private.isEditable ? 0 : 10
 
                     spacing: 8
 
@@ -184,6 +193,55 @@ Item {
                     }
                 }
 
+                Loader {
+                    id: _breakSubtitleLoader
+
+                    Layout.fillWidth: true
+                    Layout.topMargin: 4
+                    Layout.leftMargin: 10
+                    Layout.rightMargin: 10
+
+                    active: _private.isEditable && _private.isBreak
+                    visible: active
+
+                    TabSequenceItem.enabled: _private.isBreak && _private.canEdit
+                    TabSequenceItem.manager: root.tabSequence
+                    TabSequenceItem.sequence: root.index * 2
+                    TabSequenceItem.onAboutToReceiveFocus: {
+                        root.screenplayAdapter.currentIndex = root.index
+                        Qt.callLater(maybeAssumeFocus)
+                    }
+
+                    onItemChanged: Qt.callLater(maybeAssumeFocus)
+
+                    function maybeAssumeFocus() {
+                        if(focus && item)
+                            item.forceActiveFocus()
+                    }
+
+                    sourceComponent: SctTextField {
+                        focus: true
+
+                        text: root.screenplayElement.breakSubtitle
+                        label: ""
+                        color: Color.textColorFor(_breakBanner.color)
+                        maximumLength: 140
+                        placeholderText: text === "" ? "Subtitle" : ""
+                        enableTransliteration: true
+
+                        topPadding: 4
+                        leftPadding: 4
+                        rightPadding: 4
+                        bottomPadding: 4
+
+                        font.bold: true
+                        font.family: Runtime.idealFontMetrics.font.family
+                        font.pointSize: Runtime.idealFontMetrics.font.pointSize
+
+                        onTextEdited: root.screenplayElement.breakSubtitle = text
+                    }
+                }
+
                 SctText {
                     id: _breakSummary
 
@@ -193,7 +251,7 @@ Item {
                     Layout.topMargin: 4
                     Layout.bottomMargin: 10
 
-                    visible: text !== ""
+                    visible: text !== "" && !_private.isEditable
                     text: root.screenplayElement.breakSummary
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     elide: Text.ElideRight
@@ -202,6 +260,75 @@ Item {
                     opacity: 0.85
                     font.family: Runtime.idealFontMetrics.font.family
                     font.pointSize: Runtime.idealFontMetrics.font.pointSize
+                }
+
+                Loader {
+                    id: _breakSummaryLoader
+
+                    Layout.fillWidth: true
+                    Layout.topMargin: 4
+                    Layout.leftMargin: 10
+                    Layout.rightMargin: 10
+                    Layout.bottomMargin: 10
+
+                    active: _private.isEditable && _private.isBreak
+                    visible: active
+
+                    TabSequenceItem.enabled: _private.isBreak && _private.canEdit
+                    TabSequenceItem.manager: root.tabSequence
+                    TabSequenceItem.sequence: root.index * 2 + 1
+                    TabSequenceItem.onAboutToReceiveFocus: {
+                        root.screenplayAdapter.currentIndex = root.index
+                        Qt.callLater(maybeAssumeFocus)
+                    }
+
+                    onItemChanged: Qt.callLater(maybeAssumeFocus)
+
+                    function maybeAssumeFocus() {
+                        if(focus && item)
+                            item.forceActiveFocus()
+                    }
+
+                    sourceComponent: TextArea {
+                        id: _summaryField
+
+                        focus: true
+
+                        text: root.screenplayElement.breakSummary
+                        color: Color.textColorFor(_breakBanner.color)
+                        placeholderText: text === "" ? "Summary" : ""
+                        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                        selectByMouse: true
+
+                        topPadding: 4
+                        leftPadding: 4
+                        rightPadding: 4
+                        bottomPadding: 4
+
+                        font.family: Runtime.idealFontMetrics.font.family
+                        font.pointSize: Runtime.idealFontMetrics.font.pointSize
+
+                        background: Rectangle {
+                            color: Color.translucent(Color.textColorFor(_breakBanner.color), 0.08)
+                        }
+
+                        cursorDelegate: TextEditCursorDelegate {
+                            color: Color.textColorFor(_breakBanner.color)
+                            textEdit: _summaryField
+                        }
+
+                        onTextEdited: root.screenplayElement.breakSummary = text
+
+                        Keys.onUpPressed: (event) => { _private.handleVerticalKey(_summaryField, event, false) }
+                        Keys.onDownPressed: (event) => { _private.handleVerticalKey(_summaryField, event, true) }
+
+                        onCursorRectangleChanged: Qt.callLater(_private.ensureCursorVisible, _summaryField)
+
+                        onActiveFocusChanged: {
+                            if(activeFocus)
+                                Qt.callLater(_private.ensureCursorVisible, _summaryField)
+                        }
+                    }
                 }
             }
         }
@@ -306,13 +433,63 @@ Item {
                         Layout.rightMargin: 10
                         Layout.bottomMargin: 10
 
-                        visible: text !== ""
+                        visible: text !== "" && !_private.isEditable
                         text: _private.titleText
                         elide: Text.ElideRight
                         color: Color.textColorFor(_cardBody.color)
                         font.bold: true
                         font.family: Runtime.idealFontMetrics.font.family
                         font.pointSize: Runtime.idealFontMetrics.font.pointSize
+                    }
+
+                    Loader {
+                        id: _titleFieldLoader
+
+                        Layout.fillWidth: true
+                        Layout.topMargin: 8
+                        Layout.leftMargin: 10
+                        Layout.rightMargin: 10
+                        Layout.bottomMargin: 4
+
+                        active: _private.isEditable && _private.hasStructureElement
+                        visible: active
+
+                        TabSequenceItem.enabled: !_private.isBreak && _private.canEdit && _private.hasStructureElement
+                        TabSequenceItem.manager: root.tabSequence
+                        TabSequenceItem.sequence: root.index * 2
+                        TabSequenceItem.onAboutToReceiveFocus: {
+                            root.screenplayAdapter.currentIndex = root.index
+                            Qt.callLater(maybeAssumeFocus)
+                        }
+
+                        onItemChanged: Qt.callLater(maybeAssumeFocus)
+
+                        function maybeAssumeFocus() {
+                            if(focus && item)
+                                item.forceActiveFocus()
+                        }
+
+                        sourceComponent: SctTextField {
+                            focus: true
+
+                            text: _private.titleText
+                            label: ""
+                            color: Color.textColorFor(_cardBody.color)
+                            maximumLength: 140
+                            placeholderText: text === "" ? "Scene Title" : ""
+                            enableTransliteration: true
+
+                            topPadding: 4
+                            leftPadding: 4
+                            rightPadding: 4
+                            bottomPadding: 4
+
+                            font.bold: true
+                            font.family: Runtime.idealFontMetrics.font.family
+                            font.pointSize: Runtime.idealFontMetrics.font.pointSize
+
+                            onTextEdited: root.scene.structureElement.title = text
+                        }
                     }
 
                     SctText {
@@ -322,7 +499,7 @@ Item {
                         Layout.rightMargin: 10
                         Layout.bottomMargin: 10
 
-                        visible: text !== ""
+                        visible: text !== "" && !_private.isEditable
                         text: root.scene !== null && root.scene.hasSynopsis ? root.scene.synopsis : ""
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         elide: Text.ElideRight
@@ -330,6 +507,76 @@ Item {
                         color: Color.textColorFor(_cardBody.color)
                         font.family: Runtime.idealFontMetrics.font.family
                         font.pointSize: Runtime.idealFontMetrics.font.pointSize
+                    }
+
+                    Loader {
+                        id: _synopsisFieldLoader
+
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 10
+                        Layout.rightMargin: 10
+                        Layout.bottomMargin: 10
+
+                        active: _private.isEditable && !_private.isBreak
+                        visible: active
+
+                        TabSequenceItem.enabled: !_private.isBreak && _private.canEdit
+                        TabSequenceItem.manager: root.tabSequence
+                        TabSequenceItem.sequence: root.index * 2 + 1
+                        TabSequenceItem.onAboutToReceiveFocus: {
+                            root.screenplayAdapter.currentIndex = root.index
+                            Qt.callLater(maybeAssumeFocus)
+                        }
+
+                        onItemChanged: Qt.callLater(maybeAssumeFocus)
+
+                        function maybeAssumeFocus() {
+                            if(focus && item)
+                                item.forceActiveFocus()
+                        }
+
+                        sourceComponent: TextArea {
+                            id: _synopsisField
+
+                            focus: true
+
+                            text: root.scene.synopsis
+                            color: Color.textColorFor(_cardBody.color)
+                            placeholderText: text === "" ? "Describe what happens in this scene." : ""
+                            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                            selectByMouse: true
+
+                            topPadding: 4
+                            leftPadding: 4
+                            rightPadding: 4
+                            bottomPadding: 4
+
+                            font.family: Runtime.idealFontMetrics.font.family
+                            font.pointSize: Runtime.idealFontMetrics.font.pointSize
+
+                            background: Rectangle {
+                                color: Color.translucent(Color.textColorFor(_cardBody.color), 0.025)
+                            }
+
+                            cursorDelegate: TextEditCursorDelegate {
+                                color: Color.textColorFor(_cardBody.color)
+                                textEdit: _synopsisField
+                            }
+
+                            onTextEdited: root.scene.setSynopsisDirectly(text)
+
+                            Keys.onUpPressed: (event) => { _private.handleVerticalKey(_synopsisField, event, false) }
+                            Keys.onDownPressed: (event) => { _private.handleVerticalKey(_synopsisField, event, true) }
+
+                            onCursorRectangleChanged: Qt.callLater(_private.ensureCursorVisible, _synopsisField)
+
+                            onActiveFocusChanged: {
+                                if(activeFocus)
+                                    Qt.callLater(_private.ensureCursorVisible, _synopsisField)
+                                else
+                                    root.scene.trimSynopsis()
+                            }
+                        }
                     }
                 }
             }
@@ -538,6 +785,9 @@ Item {
 
         property bool isBreak: root.screenplayElementType === ScreenplayElement.BreakElementType
         property bool isCurrent: root.screenplayAdapter.currentIndex === root.index
+        property bool canEdit: !root.readOnly && root.screenplayAdapter.isSourceScreenplay
+        property bool isEditable: canEdit && isCurrent
+        property bool hasStructureElement: root.scene !== null && root.scene.structureElement !== null
         property bool isSelection: (isCurrent || root.screenplayElement.selected)
         property bool isEpisodeBreak: root.screenplayElementType === ScreenplayElement.BreakElementType && root.breakType === Screenplay.Episode
 
@@ -583,7 +833,7 @@ Item {
             if(isEpisodeBreak && root.screenplayAdapter.isSourceScreenplay &&
                     root.screenplayAdapter.screenplay.episodeCount > 1)
                 ret = "Ep " + (root.screenplayElement.episodeIndex+1) + ": " + ret
-            if(root.screenplayElement.breakSubtitle !== "")
+            if(!isEditable && root.screenplayElement.breakSubtitle !== "")
                 ret += ": " + root.screenplayElement.breakSubtitle
             return ret
         }
@@ -613,6 +863,29 @@ Item {
 
             paginator: Runtime.paginator.paused || Runtime.sceneListPanelSettings.displaySceneLength === "NO" ? null : Runtime.paginator
             element: root.screenplayElement
+        }
+
+        function handleVerticalKey(editor, event, down) {
+            const rect = editor.cursorRectangle
+            const atEdge = down ? rect.y + rect.height >= editor.topPadding + editor.contentHeight - 1
+                                : rect.y <= editor.topPadding + 1
+            if(!atEdge) {
+                event.accepted = false
+                return
+            }
+
+            event.accepted = true
+
+            const position = down ? editor.length : 0
+            if(event.modifiers & Qt.ShiftModifier)
+                editor.moveCursorSelection(position)
+            else
+                editor.cursorPosition = position
+        }
+
+        function ensureCursorVisible(editor) {
+            if(editor && editor.activeFocus)
+                root.ensureVisibleRequest(editor, editor.cursorRectangle)
         }
 
         function startDrag() {
