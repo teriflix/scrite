@@ -60,9 +60,9 @@ Rectangle {
     BoundingBoxItem.previewEnabled: false
 
     x: groupBox.geometry.x - 20
-    y: groupBox.geometry.y - 20 - _private.tipMarginForStacks
+    y: groupBox.geometry.y - 20 - _private.tipMarginForStacks - _private.labelStackMargin
     width: groupBox.geometry.width + 40
-    height: groupBox.geometry.height + 40 + _private.tipMarginForStacks
+    height: groupBox.geometry.height + 40 + _private.tipMarginForStacks + _private.labelStackMargin
 
     color: Color.translucent(Runtime.colors.accent.c100.background, Scrite.document.structure.forceBeatBoardLayout ? 0.3 : 0.1)
     radius: 0
@@ -170,6 +170,7 @@ Rectangle {
         property real refY: root.y
 
         property real tipMarginForStacks: Scrite.document.structure.elementStacks.objectCount > 0 ? 15 : 0
+        property real labelStackMargin: root.groupBox.labelLevel * _beatLabel.height
 
         function maybeMoveBeat() {
             if(_canvasBeatMouseArea.drag.active || _canvasBeatLabelMouseArea.drag.active)

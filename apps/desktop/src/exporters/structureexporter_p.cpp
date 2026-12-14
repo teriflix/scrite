@@ -612,18 +612,6 @@ StructureIndexCardGroup::StructureIndexCardGroup(const QJsonObject &data,
     if (structure != nullptr && structure->elementStacks()->objectCount() > 0)
         geometry.adjust(0, -15, 0, 0);
 
-    this->setRect(geometry);
-    this->setBrush(Qt::NoBrush);
-    this->setPen(QPen(Qt::gray, 2));
-    this->setPos(QPointF(geometryJson.value(QStringLiteral("x")).toDouble(),
-                         geometryJson.value(QStringLiteral("y")).toDouble()));
-
-    QGraphicsRectItem *bgItem = new QGraphicsRectItem(this);
-    bgItem->setRect(geometry.adjusted(1, 1, -1, -1));
-    bgItem->setPen(Qt::NoPen);
-    bgItem->setBrush(Qt::gray);
-    bgItem->setOpacity(0.1);
-
     const QFont normalFont = ::applicationFont();
 
     const QString name = data.value(QStringLiteral("name")).toString();
@@ -643,6 +631,22 @@ StructureIndexCardGroup::StructureIndexCardGroup(const QJsonObject &data,
 
     QRectF titleRect = titleText->boundingRect();
     titleRect.adjust(-10, -10, 10, 10);
+
+    const int labelLevel = data.value(QStringLiteral("labelLevel")).toInt();
+    geometry.adjust(0, -labelLevel * titleRect.height(), 0, 0);
+
+    this->setRect(geometry);
+    this->setBrush(Qt::NoBrush);
+    this->setPen(QPen(Qt::gray, 2));
+    this->setPos(QPointF(geometryJson.value(QStringLiteral("x")).toDouble(),
+                         geometryJson.value(QStringLiteral("y")).toDouble()));
+
+    QGraphicsRectItem *bgItem = new QGraphicsRectItem(this);
+    bgItem->setRect(geometry.adjusted(1, 1, -1, -1));
+    bgItem->setPen(Qt::NoPen);
+    bgItem->setBrush(Qt::gray);
+    bgItem->setOpacity(0.1);
+
     titleRect.moveBottomLeft(geometry.topLeft());
 
     QGraphicsRectItem *titleBackground = new QGraphicsRectItem(this);

@@ -3487,6 +3487,11 @@ QJsonObject Structure::evaluateEpisodeAndGroupBoxes(Screenplay *screenplay,
     QJsonObject ret;
     QJsonArray groupBoxes;
 
+    const int maxLabelLevel = 2;
+
+    QList<QRectF> groupRects;
+    QList<QJsonObject> groupJsons;
+
     for (const QPair<QString, QList<StructureElement *>> &group : groups) {
         if (group.second.isEmpty())
             continue;
@@ -3511,6 +3516,54 @@ QJsonObject Structure::evaluateEpisodeAndGroupBoxes(Screenplay *screenplay,
         geometryJson.insert(QStringLiteral("height"), groupBox.height());
         groupJson.insert(QStringLiteral("geometry"), geometryJson);
 
+        groupRects.append(groupBox);
+        groupJsons.append(groupJson);
+    }
+
+    QList<int> order;
+    for (int i = 0; i < groupRects.size(); i++)
+        order.append(i);
+
+    auto isBefore = [&groupRects](int a, int b) {
+        const QRectF &ra = groupRects.at(a);
+        const QRectF &rb = groupRects.at(b);
+        if (!qFuzzyCompare(ra.y(), rb.y()))
+            return ra.y() < rb.y();
+        if (!qFuzzyCompare(ra.x(), rb.x()))
+            return ra.x() < rb.x();
+        return ra.width() < rb.width();
+    };
+
+    for (int i = 0; i < order.size(); i++) {
+        int first = i;
+        for (int j = i + 1; j < order.size(); j++) {
+            if (isBefore(order.at(j), order.at(first)))
+                first = j;
+        }
+        order.swapItemsAt(i, first);
+    }
+
+    QMap<qreal, QList<qreal>> laneEnds;
+    QList<int> labelLevels(groupRects.size(), 0);
+    for (int index : std::as_const(order)) {
+        const QRectF &rect = groupRects.at(index);
+        QList<qreal> &ends = laneEnds[rect.y()];
+
+        int level = 0;
+        while (level < ends.size() && ends.at(level) > rect.x())
+            level++;
+
+        if (level == ends.size())
+            ends.append(rect.right());
+        else
+            ends[level] = rect.right();
+
+        labelLevels[index] = qMin(level, maxLabelLevel);
+    }
+
+    for (int i = 0; i < groupJsons.size(); i++) {
+        QJsonObject groupJson = groupJsons.at(i);
+        groupJson.insert(QStringLiteral("labelLevel"), labelLevels.at(i));
         groupBoxes.append(groupJson);
     }
 
