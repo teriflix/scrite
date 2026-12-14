@@ -3430,6 +3430,8 @@ QRectF Structure::placeElementsInBeatBoardLayout(Screenplay *screenplay)
     const qreal y = 5000;
     const qreal xSpacing = 100;
     const qreal ySpacing = 175;
+    const qreal elementWidthHint = 350;
+    const qreal elementHeightHint = 375;
 
     QMap<QString, QPointF> stackPositions;
 
@@ -3440,7 +3442,7 @@ QRectF Structure::placeElementsInBeatBoardLayout(Screenplay *screenplay)
         if (beat.second.isEmpty())
             continue;
 
-        const int beatEpisodeIndex = beat.second.first()->scene()->episodeIndex();
+        const int beatEpisodeIndex = qMax(0, beat.second.first()->scene()->episodeIndex());
         if (episodeIndex != beatEpisodeIndex) {
             elementRect.moveTop(elementRect.top() + ySpacing);
             episodeIndex = beatEpisodeIndex;
@@ -3453,8 +3455,10 @@ QRectF Structure::placeElementsInBeatBoardLayout(Screenplay *screenplay)
             if (element != beat.second.first() && (stackId.isEmpty() || stackId != lastStackId))
                 elementRect.moveTopLeft(elementRect.topRight() + QPointF(xSpacing, 0));
 
-            elementRect.setWidth(element->width());
-            elementRect.setHeight(element->height());
+            elementRect.setWidth(qFuzzyIsNull(element->width()) ? elementWidthHint
+                                                                : element->width());
+            elementRect.setHeight(qFuzzyIsNull(element->height()) ? elementHeightHint
+                                                                  : element->height());
             beatRect |= elementRect;
             newBoundingRect |= elementRect;
 

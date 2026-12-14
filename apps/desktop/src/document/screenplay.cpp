@@ -3622,10 +3622,16 @@ void Screenplay::evaluateSceneNumbers(bool minorAlso)
     QString lastActName;
 
     QHash<Scene *, QList<int>> indexListMap;
+    bool hasEpisodeBreaks = false;
 
-    for (ScreenplayElement *element : std::as_const(m_elements))
+    for (ScreenplayElement *element : std::as_const(m_elements)) {
         if (element->scene())
             indexListMap[element->scene()] = QList<int>();
+
+        if (element->elementType() == ScreenplayElement::BreakElementType
+            && element->breakType() == Screenplay::Episode)
+            hasEpisodeBreaks = true;
+    }
 
     int index = -1;
     ScreenplayElement::SceneNumber sceneNumber;
@@ -3635,7 +3641,7 @@ void Screenplay::evaluateSceneNumbers(bool minorAlso)
         if (element->elementType() == ScreenplayElement::SceneElementType) {
             if (actIndex < 0 && element->scene()->heading()->isEnabled())
                 ++actIndex;
-            if (episodeIndex < 0 && element->scene()->heading()->isEnabled())
+            if (hasEpisodeBreaks && episodeIndex < 0 && element->scene()->heading()->isEnabled())
                 ++episodeIndex;
 
             element->setElementIndex(++elementIndex);
