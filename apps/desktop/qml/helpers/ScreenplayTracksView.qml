@@ -47,17 +47,19 @@ Flickable {
 
 
     clip: true
-    contentX: _private.isHorizontalTrack ? listView.contentX - listView.originX: 0
-    contentY: _private.isHorizontalTrack ? 0 : listView.contentY - listView.originY
+    contentX: _private.isHorizontalTrack && root.listView !== null ? root.listView.contentX - root.listView.originX : 0
+    contentY: !_private.isHorizontalTrack && root.listView !== null ? root.listView.contentY - root.listView.originY : 0
     interactive: false
+    topMargin: !_private.isHorizontalTrack && root.listView !== null ? root.listView.topMargin : 0
+    bottomMargin: !_private.isHorizontalTrack && root.listView !== null ? root.listView.bottomMargin : 0
     contentWidth: _content.width
     contentHeight: _content.height
 
     Item {
         id: _content
 
-        width: _private.isHorizontalTrack ? root.listView.contentItem.width : _private.totalTracksSize
-        height: _private.isHorizontalTrack ? _private.totalTracksSize : root.listView.contentItem.height
+        width: _private.isHorizontalTrack && root.listView !== null ? root.listView.contentItem.width : _private.totalTracksSize
+        height: !_private.isHorizontalTrack && root.listView !== null ? root.listView.contentItem.height : _private.totalTracksSize
 
         Repeater {
             id: _trackRepeater
@@ -135,12 +137,16 @@ Flickable {
                         property int startIndex: root.screenplay.indexOfElement(root.screenplay.elementWithIndex(modelData.startIndex))
                         property int endIndex: modelData.startIndex === modelData.endIndex ? startIndex : root.screenplay.indexOfElement(root.screenplay.elementWithIndex(modelData.endIndex))
 
-                        property Item startItem: root.listView.itemAtIndex(startIndex)
-                        property Item endItem: root.listView.itemAtIndex(endIndex)
+                        property Item startItem: root.listView !== null ? root.listView.itemAtIndex(startIndex) : null
+                        property Item endItem: root.listView !== null ? root.listView.itemAtIndex(endIndex) : null
 
                         property string name: modelData.name
 
                         property rect itemRect: Qt.rect(x, y, width, height)
+
+                        readonly property real itemSize: _private.isHorizontalTrack ? width : height
+                        readonly property real visibleFrom: Math.max(0, _private.isHorizontalTrack ? _private.viewportRect.x - x : _private.viewportRect.y - y)
+                        readonly property real visibleTo: Math.min(itemSize, _private.isHorizontalTrack ? _private.viewportRect.right - x : _private.viewportRect.bottom - y)
 
                         function lookupItems() {
                             if(!startItem)
@@ -165,8 +171,10 @@ Flickable {
 
                         SctLabel {
                             anchors.centerIn: parent
+                            anchors.horizontalCenterOffset: _private.isHorizontalTrack ? (_trackItem.visibleFrom + _trackItem.visibleTo - _trackItem.itemSize)/2 : 0
+                            anchors.verticalCenterOffset: _private.isHorizontalTrack ? 0 : (_trackItem.visibleFrom + _trackItem.visibleTo - _trackItem.itemSize)/2
 
-                            width: (_private.isHorizontalTrack ? parent.width : parent.height) - 10
+                            width: Math.max(0, _trackItem.visibleTo - _trackItem.visibleFrom - 10)
 
                             rotation: _private.isHorizontalTrack ? 0 : -90
                             transformOrigin: Item.Center
@@ -305,7 +313,7 @@ Flickable {
 
         property int trackSize: Math.ceil(Runtime.minimumFontMetrics.lineSpacing) + 8
         property int totalTracksSize: _private.model.trackCount * _private.trackSize
-        property bool isHorizontalTrack: root.listView.orientation === Qt.Horizontal
+        property bool isHorizontalTrack: root.listView !== null && root.listView.orientation === Qt.Horizontal
 
         property rect viewportRect: Qt.rect( root.visibleArea.xPosition * root.contentWidth,
                                             root.visibleArea.yPosition * root.contentHeight,
