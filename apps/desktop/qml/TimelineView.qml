@@ -393,7 +393,7 @@ Item {
 
     ActionHandler {
         action: ActionHub.sceneListPanelOptions.find("remove")
-        enabled: !Scrite.document.readOnly && Scrite.document.screenplay.canPaste
+        enabled: !Scrite.document.readOnly
 
         onTriggered: () => {
                          if(_sceneGroup.sceneCount <= 1)
