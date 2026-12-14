@@ -244,6 +244,7 @@ AbstractScenePartEditor {
         onActiveFocusChanged: () => {
                                   if(activeFocus) {
                                       root.scene.undoRedoEnabled = !_private.readOnly
+                                      Qt.callLater(_private.restoreEditableCursorPosition)
                                   } else {
                                       _private.cursorPositionBeforeFocusLoss = cursorPosition
                                       _private.cursorElementBeforeFocusLoss = _sceneDocumentBinder.sceneElementAt(cursorPosition)
@@ -254,6 +255,19 @@ AbstractScenePartEditor {
 
         // Dialogues move only when the text gets taller or shorter, or its layout changes (zoom).
         onContentHeightChanged: () => { Qt.callLater(_private.refreshVariationTags) }
+
+        onCursorPositionChanged: () => {
+                                     if(!_private.readOnly)
+                                         _private.editableCursorPosition = cursorPosition
+                                 }
+
+        onReadOnlyChanged: () => {
+                               if(!readOnly) {
+                                   _private.restoreEditableCursorPositionPending = true
+                                   Qt.callLater(_private.restoreEditableCursorPosition)
+                                   Runtime.execLater(_private, 500, () => { _private.restoreEditableCursorPositionPending = false })
+                               }
+                           }
 
         onCursorRectangleChanged: () => {
                                       Qt.callLater(_private.ensureSceneTextEditorCursorIsVisible)
@@ -817,6 +831,8 @@ AbstractScenePartEditor {
         property int cursorOffsetBeforeFocusLoss: -1
         property SceneElement cursorElementBeforeFocusLoss: null
 
+        property int editableCursorPosition: -1
+        property bool restoreEditableCursorPositionPending: false
         property bool scrollingBetweenScenes: false
         property bool firstInitializationDone: false
 
@@ -1038,6 +1054,14 @@ AbstractScenePartEditor {
                 if(resolvedPosition !== _sceneTextEditor.cursorPosition)
                     placeCursorAt(resolvedPosition)
             }
+        }
+
+        function restoreEditableCursorPosition() {
+            if(!restoreEditableCursorPositionPending || !_sceneTextEditor.activeFocus || editableCursorPosition < 0)
+                return
+
+            if(editableCursorPosition !== _sceneTextEditor.cursorPosition)
+                placeCursorAt(editableCursorPosition)
         }
 
         function placeCursorAt(position) {
