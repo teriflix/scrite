@@ -418,12 +418,13 @@ Item {
 
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(_bodyLayout.height, Runtime.idealFontMetrics.lineSpacing * 4)
+                Layout.preferredHeight: Math.max(_bodyLayout.implicitHeight, Runtime.idealFontMetrics.lineSpacing * 6)
 
                 ColumnLayout {
                     id: _bodyLayout
 
                     width: parent.width
+                    height: parent.height
                     spacing: 0
 
                     SctText {
@@ -513,6 +514,7 @@ Item {
                         id: _synopsisFieldLoader
 
                         Layout.fillWidth: true
+                        Layout.fillHeight: true
                         Layout.leftMargin: 10
                         Layout.rightMargin: 10
                         Layout.bottomMargin: 10
@@ -542,7 +544,6 @@ Item {
 
                             text: root.scene.synopsis
                             color: Color.textColorFor(_cardBody.color)
-                            placeholderText: text === "" ? "Describe what happens in this scene." : ""
                             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                             selectByMouse: true
 
