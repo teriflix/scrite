@@ -3393,12 +3393,10 @@ void Structure::placeElement(StructureElement *element, Screenplay *screenplay)
             continue;
 
         if (index == 0) {
-            if (beat.second.size() == 1) {
-                const QRectF boundingRect = evaluateBoundingRect();
-                element->setX(boundingRect.left());
-                element->setY(boundingRect.bottom() + ySpacing);
-                return;
-            }
+            const QRectF boundingRect = evaluateBoundingRect();
+            element->setX(boundingRect.left());
+            element->setY(boundingRect.bottom() + ySpacing);
+            return;
         }
 
         StructureElement *before = beat.second.at(index - 1);
