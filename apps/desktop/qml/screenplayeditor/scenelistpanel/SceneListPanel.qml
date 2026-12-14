@@ -35,15 +35,14 @@ ListView {
 
     required property bool readOnly
     required property bool tracksVisible
+    required property SceneGroup sceneGroup
     required property ScreenplayAdapter screenplayAdapter
 
-    readonly property alias sceneGroup: _private.sceneGroup
     readonly property alias delegateCount: _private.delegateCount
 
     signal collapseSidePanelRequest()
 
     function updateCacheBuffer() { _private.updateCacheBuffer() }
-    function extents(startIndex, endIndex) { return _private.extents(startIndex, endIndex) }
 
     ScrollBar.vertical: SctScrollBar { flickable: root }
 
@@ -153,100 +152,13 @@ ListView {
         id: _sceneElementsContextMenu
 
         enabled: !root.readOnly
-        sceneGroup: _private.sceneGroup
+        sceneGroup: root.sceneGroup
     }
 
     SceneListPanelMoveElementsTask {
         id: _moveElementTask
 
         sceneListView: root
-    }
-
-    ActionHandler {
-        action: ActionHub.sceneListPanelOptions.find("copy")
-        enabled: true
-
-        onTriggered: () => {
-                         Scrite.document.screenplay.copySelection()
-                     }
-    }
-
-    ActionHandler {
-        action: ActionHub.sceneListPanelOptions.find("paste")
-        enabled: !Scrite.document.readOnly && Scrite.document.screenplay.canPaste
-
-        onTriggered: () => {
-                         Scrite.document.screenplay.pasteAfter(root.screenplayAdapter.currentIndex)
-                     }
-    }
-
-    ActionHandler {
-        action: ActionHub.sceneListPanelOptions.find("remove")
-        enabled: !Scrite.document.readOnly && Scrite.document.screenplay.canPaste
-
-        onTriggered: () => {
-                         if(_private.sceneGroup.sceneCount <= 1)
-                             Scrite.document.screenplay.removeElement(root.screenplayAdapter.currentElement)
-                         else
-                             Scrite.document.screenplay.removeSelectedElements();
-                     }
-    }
-
-    ActionHandler {
-        action: ActionHub.sceneListPanelOptions.find("keywords")
-        enabled: !Scrite.document.readOnly
-
-        onTriggered: () => {
-                         SceneGroupKeywordsDialog.launch(_private.sceneGroup)
-                     }
-    }
-
-    ActionHandler {
-        action: ActionHub.sceneListPanelOptions.find("clearSelection")
-        enabled: root.screenplayAdapter.isSourceScreenplay && root.screenplayAdapter.screenplay.hasSelectedElements
-
-        onTriggered: () => {
-                         root.screenplayAdapter.screenplay.clearSelection()
-                     }
-    }
-
-    ActionHandler {
-        action: ActionHub.sceneListPanelOptions.find("makeSequence")
-        enabled: !Scrite.document.readOnly && root.sceneGroup.canBeStacked
-
-        onTriggered: () => {
-                         if(!root.sceneGroup.stack()) {
-                             MessageBox.information("Make Sequence Error",
-                                                    "Couldn't stack these scenes to make a sequence. Please try doing this on the Structure Tab.")
-                         }
-                     }
-    }
-
-    ActionHandler {
-        action: ActionHub.sceneListPanelOptions.find("breakSequence")
-        enabled: !Scrite.document.readOnly && root.sceneGroup.canBeUnstacked
-
-        onTriggered: () => {
-                         if(!root.sceneGroup.unstack()) {
-                             MessageBox.information("Break Sequence Error",
-                                                    "Couldn't unstack these scenes to make a sequence. Please try doing this on the Structure Tab.")
-                         }
-                     }
-    }
-
-    ActionHandler {
-        property bool omitted: Scrite.document.screenplay.selectedElementsOmitStatus !== Screenplay.NotOmitted
-        property string text: omitted ? "Include" : "Omit"
-
-        action: ActionHub.sceneListPanelOptions.find("includeOmit")
-        enabled: !Scrite.document.readOnly
-
-        onTriggered: () => {
-                         if(omitted)
-                             Scrite.document.screenplay.includeSelectedElements()
-                         else
-                             Scrite.document.screenplay.omitSelectedElements()
-                     }
     }
 
     Connections {
@@ -264,37 +176,11 @@ ListView {
     }
 
     onCountChanged: Qt.callLater(_private.updateCacheBuffer)
+    onContentHeightChanged: Qt.callLater(_private.updateCacheBuffer)
     onDelegateChanged: Qt.callLater(_private.updateCacheBuffer)
 
     QtObject {
         id: _private
-
-        readonly property Connections screenplayConnections: Connections {
-            target: root.screenplayAdapter.screenplay
-
-            function onSelectionChanged() {
-                Qt.callLater(_private.sceneGroup.refresh)
-            }
-
-            function onCurrentElementIndexChanged() {
-                Qt.callLater(_private.sceneGroup.refresh)
-            }
-        }
-
-        readonly property SceneGroup sceneGroup: SceneGroup {
-            id: _sceneGroup
-
-            structure: Scrite.document.structure
-            evaluateLengths: true
-
-            function refresh() {
-                clearScenes()
-                if(root.screenplayAdapter.screenplay.hasSelectedElements)
-                    root.screenplayAdapter.screenplay.gatherSelectedScenes(_sceneGroup)
-                else
-                    addScene(root.screenplayAdapter.screenplay.activeScene)
-            }
-        }
 
         readonly property FontMetrics fontMetrics: FontMetrics {
             font.family: Runtime.sceneEditorFontMetrics.font.family
@@ -314,8 +200,6 @@ ListView {
             } else
                 root.cacheBuffer = 0
         }
-
-        Component.onCompleted: sceneGroup.refresh()
     }
 }
 

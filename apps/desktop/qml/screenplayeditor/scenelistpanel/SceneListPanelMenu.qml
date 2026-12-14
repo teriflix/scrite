@@ -52,6 +52,16 @@ SctMenu {
             onClicked: Runtime.sceneListPanelSettings.sceneTextMode = option
         }
 
+        SctMenuItem {
+            text: "Cards"
+
+            readonly property string option: "CARD"
+
+            icon.source: Runtime.sceneListPanelSettings.sceneTextMode === option ? Runtime.themedIcon("qrc:/icons/navigation/check.png") : Runtime.themedIcon("qrc:/icons/content/blank.png")
+
+            onClicked: Runtime.sceneListPanelSettings.sceneTextMode = option
+        }
+
         MenuSeparator { }
 
         SctMenuItem {

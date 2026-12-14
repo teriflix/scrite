@@ -57,6 +57,93 @@ Item {
         content: root.screenplayAdapter.elementCount === 0 ? _private.emptyScreenplayContent : _private.filledScreenplayContent
     }
 
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("copy")
+        enabled: true
+
+        onTriggered: () => {
+                         Scrite.document.screenplay.copySelection()
+                     }
+    }
+
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("paste")
+        enabled: !Scrite.document.readOnly && Scrite.document.screenplay.canPaste
+
+        onTriggered: () => {
+                         Scrite.document.screenplay.pasteAfter(root.screenplayAdapter.currentIndex)
+                     }
+    }
+
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("remove")
+        enabled: !Scrite.document.readOnly
+
+        onTriggered: () => {
+                         if(_private.sceneGroup.sceneCount <= 1)
+                             Scrite.document.screenplay.removeElement(root.screenplayAdapter.currentElement)
+                         else
+                             Scrite.document.screenplay.removeSelectedElements();
+                     }
+    }
+
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("keywords")
+        enabled: !Scrite.document.readOnly
+
+        onTriggered: () => {
+                         SceneGroupKeywordsDialog.launch(_private.sceneGroup)
+                     }
+    }
+
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("clearSelection")
+        enabled: root.screenplayAdapter.isSourceScreenplay && root.screenplayAdapter.screenplay.hasSelectedElements
+
+        onTriggered: () => {
+                         root.screenplayAdapter.screenplay.clearSelection()
+                     }
+    }
+
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("makeSequence")
+        enabled: !Scrite.document.readOnly && _private.sceneGroup.canBeStacked
+
+        onTriggered: () => {
+                         if(!_private.sceneGroup.stack()) {
+                             MessageBox.information("Make Sequence Error",
+                                                    "Couldn't stack these scenes to make a sequence. Please try doing this on the Structure Tab.")
+                         }
+                     }
+    }
+
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("breakSequence")
+        enabled: !Scrite.document.readOnly && _private.sceneGroup.canBeUnstacked
+
+        onTriggered: () => {
+                         if(!_private.sceneGroup.unstack()) {
+                             MessageBox.information("Break Sequence Error",
+                                                    "Couldn't unstack these scenes to make a sequence. Please try doing this on the Structure Tab.")
+                         }
+                     }
+    }
+
+    ActionHandler {
+        property bool omitted: Scrite.document.screenplay.selectedElementsOmitStatus !== Screenplay.NotOmitted
+        property string text: omitted ? "Include" : "Omit"
+
+        action: ActionHub.sceneListPanelOptions.find("includeOmit")
+        enabled: !Scrite.document.readOnly
+
+        onTriggered: () => {
+                         if(omitted)
+                             Scrite.document.screenplay.includeSelectedElements()
+                         else
+                             Scrite.document.screenplay.omitSelectedElements()
+                     }
+    }
+
     QtObject {
         id: _private
 
@@ -87,13 +174,7 @@ Item {
                     leftPadding: 10
                     rightPadding: 10
 
-                    onClicked: {
-                        if(root.screenplayAdapter.isSourceScreenplay)
-                            root.screenplayAdapter.screenplay.clearSelection()
-                        root.screenplayAdapter.currentIndex = -1
-
-                        root.positionScreenplayEditorAtTitlePage()
-                    }
+                    onClicked: _private.showTitlePage()
                 }
 
                 Loader {
@@ -111,6 +192,71 @@ Item {
                     }
                 }
             }
+        }
+
+        readonly property bool tracksVisible: Runtime.sceneListPanelSettings.displayTracks && Runtime.screenplayTracksSettings.displayTracks && root.screenplayAdapter.isSourceScreenplay
+
+        readonly property SceneGroup sceneGroup: SceneGroup {
+            id: _sceneGroup
+
+            structure: Scrite.document.structure
+            evaluateLengths: true
+
+            function refresh() {
+                clearScenes()
+                if(root.screenplayAdapter.screenplay.hasSelectedElements)
+                    root.screenplayAdapter.screenplay.gatherSelectedScenes(_sceneGroup)
+                else
+                    addScene(root.screenplayAdapter.screenplay.activeScene)
+            }
+        }
+
+        readonly property Connections sceneGroupConnections: Connections {
+            target: root.screenplayAdapter.screenplay
+            enabled: root.screenplayAdapter.isSourceScreenplay
+
+            function onSelectionChanged() {
+                Qt.callLater(_private.sceneGroup.refresh)
+            }
+
+            function onCurrentElementIndexChanged() {
+                Qt.callLater(_private.sceneGroup.refresh)
+            }
+        }
+
+        Component.onCompleted: sceneGroup.refresh()
+
+        readonly property Component sceneListPanelViewComponent: SceneListPanel {
+            readOnly: root.readOnly
+            screenplayAdapter: root.screenplayAdapter
+            tracksVisible: _private.tracksVisible
+            sceneGroup: _private.sceneGroup
+
+            onCollapseSidePanelRequest: () => { _sidePanel.expanded = false }
+        }
+
+        readonly property Component sceneListCardViewComponent: SceneListCardView {
+            readOnly: root.readOnly
+            screenplayAdapter: root.screenplayAdapter
+            tracksVisible: _private.tracksVisible
+            sceneGroup: _private.sceneGroup
+
+            onCollapseSidePanelRequest: () => { _sidePanel.expanded = false }
+            onTitlePageRequest: () => {
+                                    _private.showTitlePage()
+                                    if(root.readOnly)
+                                        MessageBox.information("ReadOnly Mode", "Title card fields cannot be edited since the document is opened in readonly mode.")
+                                    else
+                                        TitlePageDialog.launch()
+                                }
+        }
+
+        function showTitlePage() {
+            if(root.screenplayAdapter.isSourceScreenplay)
+                root.screenplayAdapter.screenplay.clearSelection()
+            root.screenplayAdapter.currentIndex = -1
+
+            root.positionScreenplayEditorAtTitlePage()
         }
     }
 
@@ -135,28 +281,32 @@ Item {
 
                     DelayedProperty.initial: 0
                     DelayedProperty.delay: 10
-                    DelayedProperty.set: _sceneListView.delegateCount
+                    DelayedProperty.set: _sceneListViewLoader.item ? _sceneListViewLoader.item.delegateCount : 0
 
                     enabled: Math.abs(DelayedProperty.get - root.screenplayAdapter.elementCount) < 2
                     visible: Runtime.sceneListPanelSettings.displayTracks && Runtime.screenplayTracksSettings.displayTracks && root.screenplayAdapter.isSourceScreenplay
-                    listView: _sceneListView
+                    listView: _sceneListViewLoader.item
                     screenplay: root.screenplayAdapter.screenplay
 
                     property var __watch: [Runtime.sceneListPanelSettings.sceneTextMode, Runtime.screenplayEditorSettings.slpSynopsisLineCount]
-                    on__WatchChanged: Qt.callLater(_sceneListView.updateCacheBuffer)
+                    on__WatchChanged: Qt.callLater( () => {
+                                                       if(_sceneListViewLoader.item !== null)
+                                                           _sceneListViewLoader.item.updateCacheBuffer()
+                                                   })
                 }
 
-                SceneListPanel {
-                    id: _sceneListView
+                Loader {
+                    id: _sceneListViewLoader
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    readOnly: root.readOnly
-                    screenplayAdapter: root.screenplayAdapter
-                    tracksVisible: _screenplayTracksView.visible
-
-                    onCollapseSidePanelRequest: () => { _sidePanel.expanded = false }
+                    property bool cardMode: Runtime.sceneListPanelSettings.sceneTextMode === "CARD"
+                    sourceComponent: cardMode ? _private.sceneListCardViewComponent : _private.sceneListPanelViewComponent
+                    onCardModeChanged: {
+                        active = false
+                        Qt.callLater( () => { active = true } )
+                    }
 
                     ToolTipPopup {
                         background: Rectangle {
@@ -166,7 +316,7 @@ Item {
 
                         delay: 0
                         text: {
-                            const sceneGroup = _sceneListView.sceneGroup
+                            const sceneGroup = _private.sceneGroup
                             const fields = [
                                              sceneGroup.sceneCount + " scene(s)",
                                              "<b>Duration</b> " + (sceneGroup.evaluatingLengths ? "...." : TMath.timeLengthString(sceneGroup.timeLength)),
@@ -175,7 +325,7 @@ Item {
                             return "<p>Scene Selection:</p>" + SMath.formatAsBulletPoints(fields)
                         }
                         textColor: Runtime.colors.accent.c500.text
-                        visible: Runtime.sceneListPanelSettings.showTooltip && _sceneListView.sceneGroup.evaluateLengths && _sceneListView.sceneGroup.sceneCount >= 2
+                        visible: Runtime.sceneListPanelSettings.showTooltip && _private.sceneGroup.sceneCount >= 2
                         parseShortcutInText: false
                     }
                 }
