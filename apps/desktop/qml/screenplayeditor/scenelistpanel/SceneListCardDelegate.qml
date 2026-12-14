@@ -425,7 +425,7 @@ Item {
                     id: _bodyLayout
 
                     width: parent.width
-                    height: parent.height
+                    height: _private.isEditable ? parent.height : implicitHeight
                     spacing: 0
 
                     SctText {
