@@ -126,13 +126,14 @@ Item {
 
             Layout.fillWidth: true
             visible: _private.isBreak
-            Layout.preferredHeight: visible ? _breakLayout.height : 0
+            Layout.preferredHeight: visible ? (_private.isEditable ? Math.max(_breakLayout.implicitHeight, Runtime.idealFontMetrics.lineSpacing * 6) : _breakLayout.implicitHeight) : 0
             color: _private.color
 
             ColumnLayout {
                 id: _breakLayout
 
                 width: parent.width
+                height: parent.height
                 spacing: 0
 
                 RowLayout {
@@ -226,7 +227,7 @@ Item {
                         label: ""
                         color: Color.textColorFor(_breakBanner.color)
                         maximumLength: 140
-                        placeholderText: text === "" ? "Subtitle" : ""
+                        placeholderText: text === "" ? "Name" : ""
                         enableTransliteration: true
 
                         topPadding: 4
@@ -266,6 +267,7 @@ Item {
                     id: _breakSummaryLoader
 
                     Layout.fillWidth: true
+                    Layout.fillHeight: true
                     Layout.topMargin: 4
                     Layout.leftMargin: 10
                     Layout.rightMargin: 10
@@ -296,7 +298,6 @@ Item {
 
                         text: root.screenplayElement.breakSummary
                         color: Color.textColorFor(_breakBanner.color)
-                        placeholderText: text === "" ? "Summary" : ""
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         selectByMouse: true
 
