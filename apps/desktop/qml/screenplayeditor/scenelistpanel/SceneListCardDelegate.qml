@@ -309,7 +309,7 @@ Item {
                         font.pointSize: Runtime.idealFontMetrics.font.pointSize
 
                         background: Rectangle {
-                            color: Color.translucent(Color.textColorFor(_breakBanner.color), 0.08)
+                            color: _private.synopsisBackgroundColor
                         }
 
                         cursorDelegate: TextEditCursorDelegate {
@@ -555,7 +555,7 @@ Item {
                             font.pointSize: Runtime.idealFontMetrics.font.pointSize
 
                             background: Rectangle {
-                                color: Color.translucent(Color.textColorFor(_cardBody.color), 0.025)
+                                color: _private.synopsisBackgroundColor
                             }
 
                             cursorDelegate: TextEditCursorDelegate {
@@ -798,6 +798,7 @@ Item {
         property color bodyColor: root.scene ? Runtime.colors.tintTx(delegateColor, isSelection ? Runtime.colors.selectedSceneControlTint : Runtime.colors.sceneControlTint)
                                              : Runtime.colors.primary.c100.background
         property color headerColor: Qt.darker(bodyColor, isSelection ? 1.25 : 1.1)
+        property color synopsisBackgroundColor: Color.translucent(Runtime.colors.scheme === Qt.ColorScheme.Light ? "white" : "black", 0.15)
 
         property color delegateColor: {
             if(root.scene)
