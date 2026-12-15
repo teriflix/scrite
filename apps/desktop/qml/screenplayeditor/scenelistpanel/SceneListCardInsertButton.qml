@@ -24,7 +24,7 @@ import Scrite.App
 import "../../globals"
 import "../../helpers"
 
-Rectangle {
+Item {
     id: root
 
     property string label: ""
@@ -35,9 +35,6 @@ Rectangle {
 
     width: 22
     height: 22
-    radius: height/2
-
-    color: Runtime.colors.primary.editor.background
 
     Image {
         anchors.fill: parent
@@ -59,7 +56,7 @@ Rectangle {
 
     ToolTipPopup {
         container: root
-        text: root.label + " (" + root.insertAction.shortcut + ")"
+        text: root.label
         visible: _mouseArea.containsMouse
     }
 }

@@ -245,6 +245,7 @@ set(SCRITE_DESKTOP_QML_FILES
   "qml/screenplayeditor/delegates/sidepanel/SceneSidePanel.qml"
   "qml/screenplayeditor/PageBreakItem.qml"
   "qml/screenplayeditor/scenelistpanel/SceneListCardDelegate.qml"
+  "qml/screenplayeditor/scenelistpanel/SceneListCardInsertBar.qml"
   "qml/screenplayeditor/scenelistpanel/SceneListCardInsertButton.qml"
   "qml/screenplayeditor/scenelistpanel/SceneListCardView.qml"
   "qml/screenplayeditor/scenelistpanel/SceneListPanel.qml"

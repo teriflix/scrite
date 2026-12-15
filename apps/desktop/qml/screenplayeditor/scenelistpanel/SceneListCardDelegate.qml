@@ -55,7 +55,6 @@ Item {
     readonly property real insertZoneHeight: 4
 
     signal clicked()
-    signal insertHoverRequested(int afterIndex)
     signal dragStarted()
     signal doubleClicked()
     signal dragFinished(var dropAction) // Actually DropAction
@@ -691,47 +690,6 @@ Item {
 
                        root.screenplayAdapter.currentIndex = root.index
                    }
-    }
-
-    MouseArea {
-        id: _insertZoneMouseArea
-
-        anchors.top: _cardBody.bottom
-        anchors.topMargin: -15
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: root.insertZoneHeight + 15
-
-        acceptedButtons: Qt.NoButton
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        z: 2
-        enabled: root.screenplayAdapter.isSourceScreenplay && !root.readOnly && !root.screenplayElement.omitted && !root.dragInProgress && !_mouseArea.pressed
-
-        onContainsMouseChanged: {
-            if(containsMouse)
-                root.insertHoverRequested(root.index)
-        }
-    }
-
-    MouseArea {
-        anchors.top: _cardBody.top
-        anchors.topMargin: 4
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: 11
-        visible: root.index > 0
-
-        acceptedButtons: Qt.NoButton
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        z: 2
-        enabled: root.screenplayAdapter.isSourceScreenplay && !root.readOnly && !root.screenplayElement.omitted && !root.dragInProgress && !_mouseArea.pressed
-
-        onContainsMouseChanged: {
-            if(containsMouse && root.index > 0)
-                root.insertHoverRequested(root.index - 1)
-        }
     }
 
     DropArea {

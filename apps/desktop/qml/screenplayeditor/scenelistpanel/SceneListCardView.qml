@@ -45,6 +45,10 @@ ListView {
 
     readonly property real insertZoneHeight: 4
 
+    readonly property bool canInsert: root.screenplayAdapter.isSourceScreenplay && !root.readOnly
+
+    readonly property bool isMultiSelection: root.screenplayAdapter.screenplay.selectedElementsCount > 1
+
     readonly property alias delegateCount: _private.delegateCount
 
     readonly property Action newSceneAction: ActionHub.screenplayOperations.find("newScene")
@@ -86,6 +90,7 @@ ListView {
     footer: Column {
         width: root.width - (root.contentHeight > root.height ? 17 : 0)
         spacing: 8
+        bottomPadding: 12
 
         SceneListPanelFooter {
             width: parent.width
@@ -102,6 +107,21 @@ ListView {
                                _moveElementTask.targetIndex = root.screenplayAdapter.elementCount
                            }
         }
+
+        SceneListCardInsertBar {
+            anchors.horizontalCenter: parent.horizontalCenter
+
+            boxed: false
+            visible: root.canInsert && !root.isMultiSelection && !_private.dragInProgress
+
+            newSceneAction: root.newSceneAction
+            actBreakAction: root.actBreakAction
+            episodeBreakAction: root.episodeBreakAction
+
+            onNewSceneRequest: _private.insertSceneBefore(root.count)
+            onActBreakRequest: _private.insertBreakBefore(Screenplay.Act, root.count)
+            onEpisodeBreakRequest: _private.insertBreakBefore(Screenplay.Episode, root.count)
+        }
     }
 
     Component {
@@ -111,7 +131,7 @@ ListView {
             readonly property real rightInset: root.contentHeight > root.height ? 17 : 0
 
             width: root.width
-            height: _titleCard.height + root.insertZoneHeight
+            height: _titleCard.height + (root.canInsert ? _insertOverlay.height : root.insertZoneHeight)
             z: 2
 
             Item {
@@ -198,132 +218,24 @@ ListView {
                     }
                 }
             }
-
-            Item {
-                id: _insertStrip
-
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.rightMargin: parent.rightInset
-
-                height: root.insertZoneHeight
-
-                MouseArea {
-                    id: _headerInsertMouseArea
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    height: _headerInsertPill.height
-
-                    acceptedButtons: Qt.NoButton
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    enabled: root.screenplayAdapter.isSourceScreenplay && !root.readOnly && !_private.dragInProgress
-
-                    onContainsMouseChanged: {
-                        if(containsMouse)
-                            _private.hoverInsertIndex = -1
-                    }
-                }
-
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    height: 1
-
-                    color: Runtime.colors.primary.editor.text
-                    visible: _headerInsertMouseArea.containsMouse
-                }
-
-                Rectangle {
-                    id: _headerInsertPill
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    width: _headerInsertButtons.width + 12
-                    height: _headerInsertButtons.height + 8
-
-                    color: Runtime.colors.primary.editor.background
-                    border.width: 1
-                    border.color: Runtime.colors.primary.editor.text
-
-                    visible: _headerInsertMouseArea.containsMouse
-
-                    Row {
-                        id: _headerInsertButtons
-
-                        anchors.centerIn: parent
-
-                        spacing: 6
-
-                        SceneListCardInsertButton {
-                            insertAction: root.newSceneAction
-                            label: "Add Scene"
-                            onClicked: _private.insertSceneBefore(0)
-                        }
-
-                        SceneListCardInsertButton {
-                            insertAction: root.actBreakAction
-                            label: "Add Act Break"
-                            onClicked: _private.insertBreakBefore(Screenplay.Act, 0)
-                        }
-
-                        SceneListCardInsertButton {
-                            insertAction: root.episodeBreakAction
-                            label: "Add Episode Break"
-                            onClicked: _private.insertBreakBefore(Screenplay.Episode, 0)
-                        }
-                    }
-                }
-            }
         }
     }
 
     Item {
         id: _insertOverlay
 
+        parent: root.contentItem
         z: 10
-        visible: _private.hoverInsertIndex >= 0 &&
-                 root.itemAtIndex(_private.hoverInsertIndex) !== null &&
-                 root.screenplayAdapter.isSourceScreenplay && !root.readOnly && !_private.dragInProgress
+
+        visible: root.canInsert && !root.isMultiSelection && !_private.dragInProgress && root.currentItem !== null
 
         width: root.width - (root.contentHeight > root.height ? 17 : 0)
-        height: 30
+        height: _insertBar.height + 1
 
-        y: {
-            if(!visible)
-                return -height
-
-            const item = root.itemAtIndex(_private.hoverInsertIndex)
-            if(item === null)
-                return -height
-
-            const boundary = item.mapToItem(root, 0, item.height - root.insertZoneHeight/2).y
-            root.contentY
-            root.originY
-            return boundary - 15
-        }
-
-        MouseArea {
-            id: _overlayHoverMouseArea
-
-            anchors.fill: parent
-
-            acceptedButtons: Qt.NoButton
-            hoverEnabled: true
-
-            onContainsMouseChanged: {
-                if(!containsMouse)
-                    Qt.callLater(_private.clearHoverInsertIndex)
-            }
-        }
+        y: root.currentItem ? root.currentItem.y - height : -height
 
         Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
             height: 1
@@ -331,42 +243,20 @@ ListView {
             color: Runtime.colors.primary.editor.text
         }
 
-        Rectangle {
+        SceneListCardInsertBar {
+            id: _insertBar
+
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.bottom: parent.bottom
 
-            width: _overlayInsertButtons.width + 12
-            height: _overlayInsertButtons.height + 8
+            mode: "Insert"
+            newSceneAction: root.newSceneAction
+            actBreakAction: root.actBreakAction
+            episodeBreakAction: root.episodeBreakAction
 
-            color: Runtime.colors.primary.editor.background
-            border.width: 1
-            border.color: Runtime.colors.primary.editor.text
-
-            Row {
-                id: _overlayInsertButtons
-
-                anchors.centerIn: parent
-
-                spacing: 6
-
-                SceneListCardInsertButton {
-                    insertAction: root.newSceneAction
-                    label: "Add Scene"
-                    onClicked: _private.insertElementAfter(_private.hoverInsertIndex, root.newSceneAction)
-                }
-
-                SceneListCardInsertButton {
-                    insertAction: root.actBreakAction
-                    label: "Add Act Break"
-                    onClicked: _private.insertElementAfter(_private.hoverInsertIndex, root.actBreakAction)
-                }
-
-                SceneListCardInsertButton {
-                    insertAction: root.episodeBreakAction
-                    label: "Add Episode Break"
-                    onClicked: _private.insertElementAfter(_private.hoverInsertIndex, root.episodeBreakAction)
-                }
-            }
+            onNewSceneRequest: _private.insertSceneBefore(root.currentIndex)
+            onActBreakRequest: _private.insertBreakBefore(Screenplay.Act, root.currentIndex)
+            onEpisodeBreakRequest: _private.insertBreakBefore(Screenplay.Episode, root.currentIndex)
         }
     }
 
@@ -436,10 +326,6 @@ ListView {
         screenplayAdapter: root.screenplayAdapter
         tabSequence: _tabSequence
 
-        onInsertHoverRequested: (afterIndex) => {
-                                    _private.hoverInsertIndex = afterIndex
-                                }
-
         onDragStarted: () => {
                            _private.dragInProgress = true
                            _moveElementTask.draggedElement = _delegate.screenplayElement
@@ -447,7 +333,6 @@ ListView {
 
         onDragFinished: (dropAction) => {
                             _private.dragInProgress = false
-                            _private.hoverInsertIndex = -1
                             root.forceLayout()
                         }
 
@@ -485,13 +370,7 @@ ListView {
 
         readonly property string dragDropMimeType: "sceneListView/sceneID"
         property bool dragInProgress: false
-        property int hoverInsertIndex: -1
         property int delegateCount: 0
-
-        function clearHoverInsertIndex() {
-            if(!_overlayHoverMouseArea.containsMouse)
-                _private.hoverInsertIndex = -1
-        }
 
         function updateCacheBuffer() {
             if(root.tracksVisible) {
@@ -528,14 +407,6 @@ ListView {
                 const element = screenplay.elementAt(screenplay.currentElementIndex)
                 screenplay.moveElement(element, 0)
             }
-        }
-
-        function insertElementAfter(index, action) {
-            if(root.readOnly || !root.screenplayAdapter.isSourceScreenplay)
-                return
-
-            root.screenplayAdapter.currentIndex = index
-            action.trigger()
         }
 
         function insertBreakBefore(breakType, index) {
