@@ -234,15 +234,6 @@ ListView {
 
         y: root.currentItem ? root.currentItem.y - height : -height
 
-        Rectangle {
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: 1
-
-            color: Runtime.colors.primary.editor.text
-        }
-
         SceneListCardInsertBar {
             id: _insertBar
 

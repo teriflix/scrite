@@ -126,7 +126,7 @@ Item {
             Layout.fillWidth: true
             visible: _private.isBreak
             Layout.preferredHeight: visible ? (_private.isEditable ? Math.max(_breakLayout.implicitHeight, Runtime.idealFontMetrics.lineSpacing * 6) : _breakLayout.implicitHeight) : 0
-            color: _private.color
+            color: _private.breakBodyColor
 
             ColumnLayout {
                 id: _breakLayout
@@ -135,60 +135,71 @@ Item {
                 height: parent.height
                 spacing: 0
 
-                RowLayout {
+                Rectangle {
+                    id: _breakHeaderBackground
+
                     Layout.fillWidth: true
-                    Layout.leftMargin: 10
-                    Layout.rightMargin: 10
-                    Layout.topMargin: 10
-                    Layout.bottomMargin: _breakSummary.visible || _private.isEditable ? 0 : 10
+                    Layout.preferredHeight: _breakHeaderLayout.height + 12
 
-                    spacing: 8
+                    color: _private.breakHeaderColor
 
-                    Image {
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.preferredWidth: Runtime.idealFontMetrics.height
-                        Layout.preferredHeight: Runtime.idealFontMetrics.height
+                    RowLayout {
+                        id: _breakHeaderLayout
 
-                        source: {
-                            const light = Color.isLight(_breakBanner.color)
-                            const icon = _private.isEpisodeBreak ? "qrc:/icons/content/episode.png" : "qrc:/icons/content/act.png"
-                            return light ? Runtime.themedIcon(icon) : "image://icon/dark/" + icon
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        spacing: 8
+
+                        Image {
+                            Layout.alignment: Qt.AlignVCenter
+                            Layout.preferredWidth: Runtime.idealFontMetrics.height
+                            Layout.preferredHeight: Runtime.idealFontMetrics.height
+
+                            source: {
+                                const light = _private.isBreakHeaderLight
+                                const icon = _private.isEpisodeBreak ? "qrc:/icons/content/episode.png" : "qrc:/icons/content/act.png"
+                                return light ? Runtime.themedIcon(icon) : "image://icon/dark/" + icon
+                            }
                         }
-                    }
 
-                    SctText {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
+                        SctText {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
 
-                        elide: Text.ElideRight
-                        color: Color.textColorFor(_breakBanner.color)
-                        text: _private.breakTitle
-                        font.bold: true
-                        font.family: Runtime.idealFontMetrics.font.family
-                        font.pointSize: Runtime.idealFontMetrics.font.pointSize
-                    }
-
-                    Image {
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.preferredWidth: Runtime.idealFontMetrics.height
-                        Layout.preferredHeight: Runtime.idealFontMetrics.height
-
-                        source: {
-                            const icon = "qrc:/icons/navigation/menu.png"
-                            return Color.isLight(_breakBanner.color) ? Runtime.themedIcon(icon) : "image://icon/dark/" + icon
+                            elide: Text.ElideRight
+                            color: _private.isBreakHeaderLight ? "black" : "white"
+                            text: _private.breakTitle
+                            font.bold: true
+                            font.family: Runtime.idealFontMetrics.font.family
+                            font.pointSize: Runtime.idealFontMetrics.font.pointSize
                         }
-                        visible: _private.isCurrent && !root.readOnly
-                        opacity: _breakMenuMouseArea.containsMouse ? 1 : 0.7
 
-                        MouseArea {
-                            id: _breakMenuMouseArea
+                        Image {
+                            Layout.alignment: Qt.AlignVCenter
+                            Layout.preferredWidth: Runtime.idealFontMetrics.height
+                            Layout.preferredHeight: Runtime.idealFontMetrics.height
 
-                            anchors.fill: parent
+                            source: {
+                                const icon = "qrc:/icons/navigation/menu.png"
+                                return _private.isBreakHeaderLight ? Runtime.themedIcon(icon) : "image://icon/dark/" + icon
+                            }
+                            visible: _private.isCurrent && !root.readOnly
+                            opacity: _breakMenuMouseArea.containsMouse ? 1 : 0.7
 
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
+                            MouseArea {
+                                id: _breakMenuMouseArea
 
-                            onClicked: root.contextMenuRequest()
+                                anchors.fill: parent
+
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+
+                                onClicked: root.contextMenuRequest()
+                            }
                         }
                     }
                 }
@@ -204,7 +215,7 @@ Item {
                     active: _private.isEditable && _private.isBreak
                     visible: active
 
-                    TabSequenceItem.enabled: _private.isBreak && _private.canEdit
+                    TabSequenceItem.enabled: _private.isBreak && _private.canEdit && !_private.isIntervalBreak
                     TabSequenceItem.manager: root.tabSequence
                     TabSequenceItem.sequence: root.index * 2
                     TabSequenceItem.onAboutToReceiveFocus: {
@@ -275,7 +286,7 @@ Item {
                     active: _private.isEditable && _private.isBreak
                     visible: active
 
-                    TabSequenceItem.enabled: _private.isBreak && _private.canEdit
+                    TabSequenceItem.enabled: _private.isBreak && _private.canEdit && !_private.isIntervalBreak
                     TabSequenceItem.manager: root.tabSequence
                     TabSequenceItem.sequence: root.index * 2 + 1
                     TabSequenceItem.onAboutToReceiveFocus: {
@@ -611,6 +622,7 @@ Item {
         anchors.fill: _cardLayout
 
         color: "transparent"
+        opacity: 0.5
         border.width: 1
         border.color: _private.isCurrent && root.viewHasFocus ? Qt.darker(_private.color, 120) : Runtime.colors.accent.borderColor
 
@@ -747,19 +759,23 @@ Item {
         property bool isBreak: root.screenplayElementType === ScreenplayElement.BreakElementType
         property bool isCurrent: root.screenplayAdapter.currentIndex === root.index
         property bool canEdit: !root.readOnly && root.screenplayAdapter.isSourceScreenplay
-        property bool isEditable: canEdit && isCurrent && !dragging
+        property bool isEditable: canEdit && isCurrent && !dragging && !isIntervalBreak
         property bool hasStructureElement: root.scene !== null && root.scene.structureElement !== null
         property bool isSelection: (isCurrent || root.screenplayElement.selected)
         property bool isEpisodeBreak: root.screenplayElementType === ScreenplayElement.BreakElementType && root.breakType === Screenplay.Episode
+        property bool isIntervalBreak: root.screenplayElementType === ScreenplayElement.BreakElementType && root.breakType === Screenplay.Interval
 
         property color color: isSelection ? selectedColor : normalColor
+        property color breakBodyColor: Runtime.colors.tintTx(delegateColor, Runtime.colors.sceneControlTint)
+        property color breakHeaderColor: isSelection ? delegateColor : Qt.darker(normalColor, 1.1)
+        property bool isBreakHeaderLight: isEpisodeBreak ? Color.isVeryLight(breakHeaderColor) : Color.isLight(breakHeaderColor)
         property color normalColor: root.scene ? Runtime.colors.tintTx(delegateColor, Runtime.colors.sceneHeadingTint) : Qt.lighter(delegateColor, 1.25)
         property color selectedColor: root.scene ? Runtime.colors.tintTx(delegateColor, Runtime.colors.selectedSceneHeadingTint) : delegateColor
 
         property color bodyColor: root.scene ? Runtime.colors.tintTx(delegateColor, isSelection ? Runtime.colors.selectedSceneControlTint : Runtime.colors.sceneControlTint)
                                              : Runtime.colors.primary.c100.background
         property color headerColor: Qt.darker(bodyColor, isSelection ? 1.25 : 1.1)
-        property color synopsisBackgroundColor: Color.translucent(Runtime.colors.scheme === Qt.ColorScheme.Light ? "white" : "black", 0.15)
+        property color synopsisBackgroundColor: Color.translucent(Runtime.colors.scheme === Qt.ColorScheme.Light ? "white" : "black", Runtime.colors.scheme === Qt.ColorScheme.Light ? 0.08 : 0.15)
 
         property color delegateColor: {
             if(root.scene)

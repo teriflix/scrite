@@ -46,7 +46,7 @@ Item {
         color: Runtime.colors.primary.editor.background
         visible: root.boxed
         border.width: 1
-        border.color: Runtime.colors.primary.editor.text
+        border.color: Color.translucent(Runtime.colors.primary.editor.text, 0.5)
     }
 
     Row {
