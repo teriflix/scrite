@@ -49,19 +49,6 @@ Item {
 
     width: expanded ? maxPanelWidth : minPanelWidth
 
-    BorderImage {
-        anchors.fill: _background
-        anchors { leftMargin: -11; topMargin: -11; rightMargin: -10; bottomMargin: -10 }
-
-        border { left: 21; top: 21; right: 21; bottom: 21 }
-
-        source: Runtime.themedIcon("qrc:/icons/content/shadow.png")
-        opacity: 0.25
-        visible: _contentLoader.visible
-        verticalTileMode: BorderImage.Stretch
-        horizontalTileMode: BorderImage.Stretch
-    }
-
     Rectangle {
         id: _background
 

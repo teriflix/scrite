@@ -53,6 +53,8 @@ Item {
         label: ""
         buttonY: 20
         maxPanelWidth: Runtime.screenplayEditorSettings.sidePanelWidth
+        borderColor: Color.translucent(Runtime.colors.primary.borderColor, 0.5)
+        borderWidth: 0.5
 
         content: root.screenplayAdapter.elementCount === 0 ? _private.emptyScreenplayContent : _private.filledScreenplayContent
     }
