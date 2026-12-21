@@ -958,6 +958,42 @@ Item {
     }
 
     readonly property ActionManager editOptions: ActionManager {
+        // Makes the element at the given index current in the screenplay editor, places the editor's
+        // cursor at the given position (start of the element, by default) and focuses its content editor.
+        // Since Qt hands window focus back to the window content item while a focused dialog closes,
+        // the focus is asserted again once all dialogs have finished closing.
+        function goToScene(elementIndex, cursorPosition) {
+            if(elementIndex < 0)
+                return
+            _focusCursorPosition.set(elementIndex, cursorPosition === undefined ? 0 : cursorPosition)
+            Runtime.screenplayAdapter.currentIndex = elementIndex
+            root.triggerLater(_editSceneContent)
+            refocusSceneContentWhenDialogsClose(elementIndex, cursorPosition)
+        }
+
+        function refocusSceneContentWhenDialogsClose(elementIndex, cursorPosition) {
+            if(Runtime.dialogs.objectCount === 0 || refocusAfterDialogsClose)
+                return
+            refocusAfterDialogsClose = true
+            refocusElementIndex = elementIndex
+            refocusCursorPosition = cursorPosition === undefined ? 0 : cursorPosition
+            Runtime.dialogs.objectCountChanged.connect(refocusWhenDialogsClosed)
+        }
+
+        function refocusWhenDialogsClosed() {
+            if(Runtime.dialogs.objectCount > 0)
+                return
+            Runtime.dialogs.objectCountChanged.disconnect(refocusWhenDialogsClosed)
+            refocusAfterDialogsClose = false
+            goToScene(refocusElementIndex, refocusCursorPosition)
+            refocusElementIndex = -1
+            refocusCursorPosition = -2
+        }
+
+        property bool refocusAfterDialogsClose: false
+        property int refocusElementIndex: -1
+        property int refocusCursorPosition: -2
+
         title: "Scene Editor"
         objectName: "editOptions"
 
@@ -1157,6 +1193,8 @@ Item {
         }
 
         Action {
+            id: _editSceneContent
+
             readonly property bool visible: false
             readonly property bool nativeVisible: true
             readonly property string defaultShortcut: "Ctrl+`"
@@ -1388,6 +1426,7 @@ Item {
         }
 
         Action {
+            id: _focusCursorPosition
             readonly property bool visible: false
 
             property int cursorPosition: -2

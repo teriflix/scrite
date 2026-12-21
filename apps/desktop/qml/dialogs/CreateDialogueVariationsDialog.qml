@@ -433,10 +433,7 @@ DialogLauncher {
 
                 MessageBox.information("Create Dialogue Variations", lines.join("<br>"),
                                        () => {
-                                           if(firstSceneIndex >= 0) {
-                                               Runtime.screenplayAdapter.currentIndex = firstSceneIndex
-                                               ActionHub.triggerLater(ActionHub.editOptions.find("editSceneContent"))
-                                           }
+                                           ActionHub.editOptions.goToScene(firstSceneIndex, 0)
                                            _dialog.close()
                                        })
             }

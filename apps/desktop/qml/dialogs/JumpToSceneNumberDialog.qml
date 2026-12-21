@@ -182,10 +182,7 @@ DialogLauncher {
                     function jumpToScene() {
                         const serialNumber = getSerialNumberFromText()
                         const elementIndex = _dialog.screenplayAdapter.screenplay.indexOfSerialNumber(serialNumber)
-                        if(elementIndex >= 0) {
-                            _dialog.screenplayAdapter.currentIndex = elementIndex
-                            ActionHub.triggerLater(ActionHub.editOptions.find("editSceneContent"))
-                        }
+                        ActionHub.editOptions.goToScene(elementIndex, 0)
                         _dialog.close()
                     }
                 }

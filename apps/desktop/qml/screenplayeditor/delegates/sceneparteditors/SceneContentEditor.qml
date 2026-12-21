@@ -858,8 +858,11 @@ AbstractScenePartEditor {
 
         function placeFocusCursor() {
             const cursorPosition = focusCursorPosition.get(root.index)
-            if(cursorPosition >= -1)
+            if(cursorPosition >= -1) {
                 root.assumeFocusAt(cursorPosition)
+                editableCursorPosition = _sceneTextEditor.cursorPosition
+                restoreEditableCursorPositionPending = false
+            }
         }
 
         property int currentParagraphType: _sceneTextEditor.activeFocus ? (currentElement ? currentElement.type : SceneElement.Action) : -1

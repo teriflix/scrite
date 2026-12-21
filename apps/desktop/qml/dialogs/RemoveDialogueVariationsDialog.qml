@@ -214,10 +214,7 @@ DialogLauncher {
                                        + "Scenes: " + _dialog.scenesText + "<br>"
                                        + "Characters: " + _dialog.contentInstance.charactersText,
                                        () => {
-                                           if(firstSceneIndex >= 0) {
-                                               Runtime.screenplayAdapter.currentIndex = firstSceneIndex
-                                               ActionHub.triggerLater(ActionHub.editOptions.find("editSceneContent"))
-                                           }
+                                           ActionHub.editOptions.goToScene(firstSceneIndex, 0)
                                            _dialog.close()
                                        })
             }

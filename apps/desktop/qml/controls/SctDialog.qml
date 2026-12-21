@@ -369,8 +369,6 @@ Dialog {
             MouseCursor.unsetShape()
             _private.overrideCursorMustBeRestored = false
         }
-        if(isAppDialog)
-            Runtime.dialogs.exclude(root)
     }
 
     onAppCloseButtonVisibleChanged: {
@@ -394,6 +392,8 @@ Dialog {
     }
 
     onClosed: {
+        if(isAppDialog)
+            Runtime.dialogs.exclude(root)
         Runtime.execLater(root, 50, dismissed)
     }
 }
