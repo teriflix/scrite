@@ -303,7 +303,7 @@ GraphicsHeaderItem::GraphicsHeaderItem(const QString &title, const QString &subt
     titleFont.setBold(true);
 
     const QFontMetricsF titleFontMetrics(titleFont);
-    const qreal actualTitleWidth = titleFontMetrics.boundingRect(title).width();
+    const qreal actualTitleWidth = titleFontMetrics.horizontalAdvance(title);
 
     QGraphicsTextItem *titleText = new QGraphicsTextItem(this);
     titleText->setTextWidth(qMin(actualTitleWidth, maxTitleWidth));
@@ -402,7 +402,7 @@ qreal GraphicsHeaderItem::idealContainerWidth(const QString &title)
         return ret;
     }();
     const QFontMetricsF titleFontMetrics(titleFont);
-    const qreal actualTitleWidth = titleFontMetrics.boundingRect(title).width();
+    const qreal actualTitleWidth = titleFontMetrics.horizontalAdvance(title);
     return qMax(712.0, actualTitleWidth / 0.35);
 }
 
