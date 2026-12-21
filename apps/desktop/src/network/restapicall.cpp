@@ -334,7 +334,7 @@ bool RestApiCall::call()
         QJsonObject::const_iterator it = compiledData.begin();
         QJsonObject::const_iterator end = compiledData.end();
         while (it != end) {
-            uq.addQueryItem(it.key(), it.value().toString());
+            uq.addQueryItem(it.key(), it.value().toVariant().toString());
             ++it;
         }
 
