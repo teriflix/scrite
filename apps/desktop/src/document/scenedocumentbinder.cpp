@@ -994,6 +994,9 @@ void SceneDocumentBinder::setCursorPosition(int val)
     m_lastCursorPosition = m_cursorPosition;
     QTimer::singleShot(0, this, [=]() { m_lastCursorPosition = -1; });
 
+    this->setCompletionAllowed(m_editedSinceLastCursorMove);
+    m_editedSinceLastCursorMove = false;
+
     QScopedValueRollback<bool> rollbackAcceptTextFormatChanges(m_acceptTextFormatChanges, false);
     auto cleanup = qScopeGuard([=]() {
         this->evaluateAutoCompleteHintsAndCompletionPrefix();
@@ -1615,6 +1618,9 @@ void SceneDocumentBinder::tab()
     const int ntf = this->nextTabFormat();
     if (ntf < 0)
         return;
+
+    this->setCompletionAllowed(true);
+    m_editedSinceLastCursorMove = true;
 
     m_currentElement->setType(SceneElement::Type(ntf));
     m_tabHistory.append(m_currentElement->type());
@@ -3089,6 +3095,9 @@ void SceneDocumentBinder::onContentsChange(int from, int charsRemoved, int chars
     if (ScriteDocument::instance()->isReadOnly())
         return;
 
+    this->setCompletionAllowed(true);
+    m_editedSinceLastCursorMove = true;
+
     /* If m_cursorPosition > 0, it means that the user is currently typing in the TextArea
      * within SceneContentEditor. And it so happens that cursor-position will get set only after
      * the text on the sceneElement is set here. This causes the undo command to have
@@ -3618,6 +3627,15 @@ void SceneDocumentBinder::setAutoCompleteHints(const QStringList &hints,
 
     if (m_autoCompleteHints.isEmpty())
         this->setCompletionPrefix(QString());
+}
+
+void SceneDocumentBinder::setCompletionAllowed(bool val)
+{
+    if (m_completionAllowed == val)
+        return;
+
+    m_completionAllowed = val;
+    emit completionAllowedChanged();
 }
 
 void SceneDocumentBinder::setCompletionPrefix(const QString &prefix, int start, int end)

@@ -129,7 +129,8 @@ Item {
             property string suggestion: currentCompletion
 
 
-            enabled: root.sceneTextEditor.activeFocus && _private.completionModelEnable.value && completable
+            enabled: root.sceneTextEditor.activeFocus && root.sceneDocumentBinder.completionAllowed
+                     && _private.completionModelEnable.value && completable
             sortStrings: false
             maxVisibleItems: -1
             completionPrefix: root.sceneDocumentBinder.completionPrefix

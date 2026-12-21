@@ -628,6 +628,14 @@ public:
         return m_completionPrefixStart >= 0 && m_completionPrefixEnd >= 0;
     }
 
+    // clang-format off
+    Q_PROPERTY(bool completionAllowed
+               READ isCompletionAllowed
+               NOTIFY completionAllowedChanged)
+    // clang-format on
+    bool isCompletionAllowed() const { return m_completionAllowed; }
+    Q_SIGNAL void completionAllowedChanged();
+
     enum CompletionMode {
         NoCompletionMode,
         CharacterNameCompletionMode,
@@ -726,6 +734,7 @@ private:
     void setAutoCompleteHints(const QStringList &hints,
                               const QStringList &priorityHints = QStringList());
     void setCompletionPrefix(const QString &prefix, int start = -1, int end = -1);
+    void setCompletionAllowed(bool val);
     void setCompletionMode(CompletionMode val);
     void setSpellingSuggestions(const QStringList &val);
     void setWordUnderCursorIsMisspelled(bool val);
@@ -768,6 +777,8 @@ private:
     bool m_applyTextFormat = false;
     bool m_autoCapitalizeSentences = true;
     bool m_autoPolishParagraphs = true;
+    bool m_completionAllowed = false;
+    bool m_editedSinceLastCursorMove = false;
     bool m_forceSyncDocument = false;
     bool m_initializingDocument = false;
     bool m_liveSpellCheckEnabled = true;
