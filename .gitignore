@@ -96,3 +96,5 @@ apps/desktop/version.rc.in
 
 # Ignore anything in the extra folder.
 extra/
+
+CLAUDE.md
