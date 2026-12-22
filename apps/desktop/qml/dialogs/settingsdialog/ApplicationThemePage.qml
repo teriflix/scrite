@@ -85,13 +85,11 @@ Item {
             Layout.fillHeight: true
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (parent.width-(parent.columns-1)*parent.columnSpacing)/parent.columns
 
-            label: SctLabel {
-                text: "Colors"
-            }
+            title: "Colors"
 
             ColumnLayout {
                 width: parent.width
@@ -154,12 +152,12 @@ Item {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (parent.width-(parent.columns-1)*parent.columnSpacing)/parent.columns
 
-            GroupBox {
+            spacing: 20
+
+            SctGroupBox {
                 Layout.fillWidth: true
 
-                label: SctLabel {
-                    text: "UI / Color Mode"
-                }
+                title: "UI / Color Mode"
 
                 ColumnLayout {
                     width: parent.width
@@ -204,21 +202,25 @@ Item {
                 }
             }
 
-            GroupBox {
+            SctGroupBox {
                 Layout.fillWidth: true
 
-                label: SctCheckBox {
-                    text: "Use Custom PDF Page Colors"
-                    checked: Runtime.applicationSettings.useCustomPdfPageColor
-                    onToggled: Runtime.applicationSettings.useCustomPdfPageColor = !Runtime.applicationSettings.useCustomPdfPageColor
-                }
+                title: "PDF Page Colors"
 
                 ColumnLayout {
                     width: parent.width
 
-                    enabled: Runtime.applicationSettings.useCustomPdfPageColor
+                    SctCheckBox {
+                        Layout.fillWidth: true
+
+                        text: "Use Custom PDF Page Colors"
+                        checked: Runtime.applicationSettings.useCustomPdfPageColor
+                        onToggled: Runtime.applicationSettings.useCustomPdfPageColor = !Runtime.applicationSettings.useCustomPdfPageColor
+                    }
 
                     RowLayout {
+                        enabled: Runtime.applicationSettings.useCustomPdfPageColor
+
                         Rectangle {
                             implicitWidth: _private.colorSelectorSize/2
                             implicitHeight: _private.colorSelectorSize/2
@@ -257,6 +259,8 @@ Item {
                     }
 
                     RowLayout {
+                        enabled: Runtime.applicationSettings.useCustomPdfPageColor
+
                         Rectangle {
                             implicitWidth: _private.colorSelectorSize/2
                             implicitHeight: _private.colorSelectorSize/2
@@ -297,6 +301,7 @@ Item {
                     SctLabel {
                         Layout.fillWidth: true
 
+                        enabled: Runtime.applicationSettings.useCustomPdfPageColor
                         wrapMode: Text.WordWrap
                         text: "While the generated PDF files will always have a white background, this setting allows you to customise the colors to use while displaying PDFs within the app."
                     }

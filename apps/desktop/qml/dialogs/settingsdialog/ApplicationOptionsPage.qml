@@ -39,12 +39,12 @@ Item {
         rowSpacing: 20
         columnSpacing: 20
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
             Layout.fillHeight: true
 
-            label: SctLabel { text: "Graphics" }
+            title: "Graphics"
 
             ColumnLayout {
                 width: parent.width
@@ -113,12 +113,12 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
             Layout.fillHeight: true
 
-            label: SctLabel { text: "Display" }
+            title: "Display"
             clip: true
 
             GridLayout {
@@ -200,12 +200,12 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
             Layout.fillHeight: true
 
-            label: SctLabel { text: "Window Tabs" }
+            title: "Window Tabs"
 
             ColumnLayout {
                 width: parent.width
@@ -264,13 +264,13 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
             Layout.fillHeight: true
             Layout.rowSpan: 2
 
-            label: SctLabel { text: "Saving Files" }
+            title: "Saving Files"
             clip: true
 
             GridLayout {
@@ -364,12 +364,12 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
             Layout.fillHeight: true
 
-            label: SctLabel { text: "Scroll/Flick Speed" }
+            title: "Scroll/Flick Speed"
             clip: true
 
             ColumnLayout {

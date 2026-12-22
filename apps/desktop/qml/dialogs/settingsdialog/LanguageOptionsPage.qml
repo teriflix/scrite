@@ -34,7 +34,7 @@ Item {
         anchors.fill: parent
         anchors.margins: 10
 
-        spacing: 10
+        spacing: 20
 
         RowLayout {
             Layout.fillWidth: true

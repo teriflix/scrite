@@ -29,100 +29,76 @@ import "../../controls"
 Item {
     id: root
 
-    implicitHeight: _layout.height + 50
+    implicitHeight: _layout.height + 30
 
-    Rectangle {
-        anchors.fill: _flickable
-        anchors.margins: -3
+    ColumnLayout {
+        id: _layout
 
-        color: Runtime.colors.primary.c10.background
-        visible: _flickable.clip
+        y: 10
+        width: parent.width-20
 
-        border.width: 1
-        border.color: Runtime.colors.primary.borderColor
-    }
+        spacing: 20
 
-    Flickable {
-        id: _flickable
+        SctGroupBox {
+            Layout.fillWidth: true
 
-        anchors.fill: parent
-        anchors.margins: 20
+            title: "Visual Options"
 
-        ScrollBar.vertical: SctScrollBar { }
+            RowLayout {
+                width: parent.width
 
-        FlickScrollSpeedControl.factor: Runtime.workspaceSettings.flickScrollSpeedFactor
+                SctLabel {
+                    text: "Color Intensity"
+                }
 
-        clip: contentHeight > height
-        interactive: clip
-        contentWidth: _layout.width
-        contentHeight: _layout.height
-
-        ColumnLayout {
-            id: _layout
-
-            width: _flickable.width - (_flickable.clip ? 20 : 0)
-
-            SctGroupBox {
-                Layout.fillWidth: true
-
-                title: "Visual Options"
-
-                RowLayout {
-                    width: parent.width
-
-                    SctLabel {
-                        text: "Color Intensity"
-                    }
-
-                    Slider {
-                        orientation: Qt.Horizontal
-                        to: 1
-                        from: 0
-                        value: Runtime.applicationSettings.colorIntensity
-                        onMoved: Runtime.applicationSettings.colorIntensity = value
-                    }
+                Slider {
+                    orientation: Qt.Horizontal
+                    to: 1
+                    from: 0
+                    value: Runtime.applicationSettings.colorIntensity
+                    onMoved: Runtime.applicationSettings.colorIntensity = value
                 }
             }
+        }
 
-            SctGroupBox {
-                Layout.fillWidth: true
+        SctGroupBox {
+            Layout.fillWidth: true
 
-                title: "Toggleable Options"
+            title: "Toggleable Options"
 
-                Grid {
-                    id: _grid
+            Grid {
+                id: _grid
 
-                    width: parent.width
+                width: parent.width
 
-                    columns: 2
-                    flow: Grid.TopToBottom
+                columns: 2
+                flow: Grid.TopToBottom
 
-                    Repeater {
-                        model: ActionHub.screenplayEditorOptions.visibleActions
+                Repeater {
+                    model: ActionHub.screenplayEditorOptions.visibleActions
 
-                        delegate: SctCheckBox {
-                            id: _delegate
+                    delegate: SctCheckBox {
+                        id: _delegate
 
-                            required property int index
-                            required property var modelData
+                        required property int index
+                        required property var modelData
 
-                            property var qmlAction: _delegate.modelData
+                        property var qmlAction: _delegate.modelData
 
-                            width: (_grid.width-_grid.columnSpacing)/_grid.columns
+                        width: (_grid.width-_grid.columnSpacing)/_grid.columns
 
-                            action: qmlAction
+                        action: qmlAction
 
-                            ToolTipPopup {
-                                text: {
-                                    const sc = Gui.nativeShortcut(_delegate.qmlAction.shortcut)
-                                    if(sc === "")
-                                        return _delegate.qmlAction.tooltip !== undefined ? _delegate.qmlAction.tooltip : ""
+                        ToolTipPopup {
+                            text: {
+                                const sc = Gui.nativeShortcut(_delegate.qmlAction.shortcut)
+                                if(sc === "")
+                                    return _delegate.qmlAction.tooltip !== undefined ? _delegate.qmlAction.tooltip : ""
 
-                                    const tt = _delegate.qmlAction.tooltip !== undefined ? _delegate.qmlAction.tooltip : _delegate.qmlAction.text
-                                    return tt + " (" + sc + " )"
-                                }
-                                visible: text !== "" && _delegate.hovered
+                                const tt = _delegate.qmlAction.tooltip !== undefined ? _delegate.qmlAction.tooltip : _delegate.qmlAction.text
+                                return tt + " (" + sc + " )"
                             }
+                            visible: text !== "" && _delegate.hovered
                         }
                     }
                 }

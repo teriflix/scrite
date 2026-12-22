@@ -41,21 +41,25 @@ Item {
         enabled: Runtime.appFeatures.structure.enabled
         opacity: enabled ? 1 : 0.5
 
-        label: SctCheckBox {
-            text: "Display tracks"
-
-            checked: Runtime.screenplayTracksSettings.displayTracks
-
-            onToggled: Runtime.screenplayTracksSettings.displayTracks = !Runtime.screenplayTracksSettings.displayTracks
-        }
+        title: "Tracks"
 
         ColumnLayout {
             anchors.fill: parent
 
-            enabled: Runtime.screenplayTracksSettings.displayTracks
-            opacity: enabled ? 1 : 0.5
+            SctCheckBox {
+                Layout.fillWidth: true
+
+                text: "Display tracks"
+
+                checked: Runtime.screenplayTracksSettings.displayTracks
+
+                onToggled: Runtime.screenplayTracksSettings.displayTracks = !Runtime.screenplayTracksSettings.displayTracks
+            }
 
             RowLayout {
+                enabled: Runtime.screenplayTracksSettings.displayTracks
+                opacity: enabled ? 1 : 0.5
+
                 SctCheckBox {
                     Layout.fillWidth: true
 
@@ -79,17 +83,24 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                label: SctCheckBox {
-                    id: _chkKeywordsTracks
+                enabled: Runtime.screenplayTracksSettings.displayTracks
+                opacity: enabled ? 1 : 0.5
 
-                    text: "Display keywords tracks"
-                    checked: enabled ? Runtime.screenplayTracksSettings.displayKeywordsTracks : false
-
-                    onToggled: Runtime.screenplayTracksSettings.displayKeywordsTracks = !Runtime.screenplayTracksSettings.displayKeywordsTracks
-                }
+                title: "Keywords Tracks"
 
                 ColumnLayout {
                     anchors.fill: parent
+
+                    SctCheckBox {
+                        id: _chkKeywordsTracks
+
+                        Layout.fillWidth: true
+
+                        text: "Display keywords tracks"
+                        checked: enabled ? Runtime.screenplayTracksSettings.displayKeywordsTracks : false
+
+                        onToggled: Runtime.screenplayTracksSettings.displayKeywordsTracks = !Runtime.screenplayTracksSettings.displayKeywordsTracks
+                    }
 
                     SctLabel {
                         Layout.fillWidth: true

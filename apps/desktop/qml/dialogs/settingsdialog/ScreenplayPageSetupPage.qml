@@ -39,11 +39,11 @@ Item {
         rowSpacing: 20
         columnSpacing: 20
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
 
-            label: SctLabel { text: "Paper Size" }
+            title: "Paper Size"
 
             SctComboBox {
                 width: parent.width
@@ -59,11 +59,11 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
 
-            label: SctLabel { text: "Time Per Page" }
+            title: "Time Per Page"
 
             RowLayout {
                 width: parent.width
@@ -85,11 +85,11 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
 
-            label: SctLabel { text: "Header" }
+            title: "Header"
 
             RowLayout {
                 width: parent.width
@@ -154,11 +154,11 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: (_layout.width-_layout.columnSpacing)/2
 
-            label: SctLabel { text: "Footer" }
+            title: "Footer"
 
             RowLayout {
                 width: parent.width
@@ -223,12 +223,12 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.columnSpan: 2
             Layout.preferredWidth: _layout.width
             Layout.preferredHeight: _watermarkOptionsLayout.height+50 // !!!
 
-            label: SctLabel { text: "Watermark" }
+            title: "Watermark"
 
             GridLayout {
                 id: _watermarkOptionsLayout

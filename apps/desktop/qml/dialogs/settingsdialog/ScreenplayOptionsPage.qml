@@ -35,14 +35,12 @@ Item {
         y: 10
         width: parent.width-20
 
-        spacing: 10
+        spacing: 20
 
-        GroupBox {
+        SctGroupBox {
             Layout.fillWidth: true
 
-            label: SctLabel {
-                text: "Screenplay Editor"
-            }
+            title: "Screenplay Editor"
 
             GridLayout {
                 width: parent.width
@@ -246,12 +244,10 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.fillWidth: true
 
-            label: SctText {
-                text: "Copy Options"
-            }
+            title: "Copy Options"
 
             ColumnLayout {
                 width: parent.width
@@ -284,12 +280,10 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.fillWidth: true
 
-            label: SctText {
-                text: "Paste Options"
-            }
+            title: "Paste Options"
 
             ColumnLayout {
                 width: parent.width

@@ -51,6 +51,7 @@ DialogLauncher {
                 id: _page
 
                 anchors.fill: parent
+                anchors.leftMargin: 20
             }
         }
     }

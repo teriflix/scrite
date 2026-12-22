@@ -36,14 +36,12 @@ Item {
         width: parent.width-2*margin
         y: 10
 
-        spacing: 10
+        spacing: 20
 
-        GroupBox {
+        SctGroupBox {
             Layout.fillWidth: true
 
-            label: SctLabel {
-                text: "Text Notes"
-            }
+            title: "Text Notes"
 
             ColumnLayout {
                 width: parent.width
@@ -67,12 +65,10 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.fillWidth: true
 
-            label: SctLabel {
-                text: "Font Size"
-            }
+            title: "Font Size"
 
             RowLayout {
                 width: parent.width
@@ -103,12 +99,10 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.fillWidth: true
 
-            label: SctLabel {
-                text: "Relationship Graph"
-            }
+            title: "Relationship Graph"
 
             ColumnLayout {
                 width: parent.width

@@ -37,17 +37,15 @@ Item {
         anchors.leftMargin: 0
 
         columns: 2
-        rowSpacing: 10
-        columnSpacing: 10
+        rowSpacing: 20
+        columnSpacing: 20
 
-        GroupBox {
+        SctGroupBox {
             Layout.preferredWidth: (_layout.width-(_layout.columns-1)*_layout.columnSpacing)/_layout.columns
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignTop
 
-            label: SctLabel {
-                text: "Canvas Grid"
-            }
+            title: "Canvas Grid"
 
             ColumnLayout {
                 width: parent.width
@@ -121,14 +119,12 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.preferredWidth: (_layout.width-(_layout.columns-1)*_layout.columnSpacing)/_layout.columns
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignTop
 
-            label: SctLabel {
-                text: "Parameters"
-            }
+            title: "Parameters"
 
             ColumnLayout {
                 width: parent.width
@@ -183,14 +179,12 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.preferredWidth: (_layout.width-(_layout.columns-1)*_layout.columnSpacing)/_layout.columns
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignTop
 
-            label: SctLabel {
-                text: "Timeline"
-            }
+            title: "Timeline"
 
             ColumnLayout {
                 width: parent.width
@@ -217,14 +211,12 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.preferredWidth: (_layout.width-(_layout.columns-1)*_layout.columnSpacing)/_layout.columns
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignTop
 
-            label: SctLabel {
-                text: "Zoom Speed"
-            }
+            title: "Zoom Speed"
 
             ColumnLayout {
                 width: parent.width
@@ -251,14 +243,12 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.preferredWidth: (_layout.width-(_layout.columns-1)*_layout.columnSpacing)/_layout.columns
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignTop
 
-            label: SctLabel {
-                text: "Defaults"
-            }
+            title: "Defaults"
 
             GridLayout {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -301,14 +291,12 @@ Item {
             }
         }
 
-        GroupBox {
+        SctGroupBox {
             Layout.preferredWidth: (_layout.width-(_layout.columns-1)*_layout.columnSpacing)/_layout.columns
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignTop
 
-            label: SctLabel {
-                text: "Preview"
-            }
+            title: "Preview"
 
             ColumnLayout {
                 width: parent.width

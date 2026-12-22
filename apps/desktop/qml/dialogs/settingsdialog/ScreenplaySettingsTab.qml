@@ -44,7 +44,6 @@ SettingsTabPageView {
         ListElement {
             title: "Editor"
             qmlSource: "./ScreenplayEditorOptionsPage.qml"
-            fillHeight: true
         }
 
         ListElement {
