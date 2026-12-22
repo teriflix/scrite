@@ -52,6 +52,22 @@ Item {
         return 3
     }
 
+    function refreshAnswers() {
+        let editing = false
+        const count = _fieldsRepeater.count
+        for(let i=0; i<count; i++) {
+            let item = _fieldsRepeater.itemAt(i)
+            if(item.textFieldHasActiveFocus) {
+                editing = true
+                continue
+            }
+            item.reloadAnswer()
+        }
+
+        if(_formQuestionsModel.filterForms && !editing)
+            Qt.callLater(_formQuestionsModel.invalidate)
+    }
+
     EventFilter.events: [EventFilter.Wheel]
     EventFilter.onFilter: (object,event,result) => {
         EventFilter.forwardEventTo(_flickable)
@@ -80,14 +96,9 @@ Item {
 
     Connections {
         target: root.note
-        enabled: _tabManager.currentItem === null || !root.Window.active
 
         function onFormDataChanged() {
-            const count = _fieldsRepeater.count
-            for(let i=0; i<count; i++) {
-                let item = _fieldsRepeater.itemAt(i)
-                item.reloadAnswer()
-            }
+            Qt.callLater(root.refreshAnswers)
         }
     }
 
@@ -288,8 +299,11 @@ Item {
                     Component.onCompleted: reloadAnswer()
 
                     function reloadAnswer() {
-                        if(root.note)
-                            answer = root.note.getFormData(formQuestion.id)
+                        if(root.note) {
+                            const a = root.note.getFormData(formQuestion.id)
+                            if(a !== answer)
+                                answer = a
+                        }
                     }
 
                     anchors.right: parent.right

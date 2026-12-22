@@ -345,6 +345,9 @@ void Note::setFormData(const QJsonObject &val)
 
 void Note::setFormData(const QString &key, const QJsonValue &value)
 {
+    if (value == m_formData.value(key))
+        return;
+
     m_formData.insert(key, value);
     emit formDataChanged();
 }
