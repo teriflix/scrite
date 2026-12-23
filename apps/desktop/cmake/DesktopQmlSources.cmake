@@ -25,6 +25,8 @@ set(SCRITE_DESKTOP_QML_SOURCES
   "src/core/valueindexlookup.h"
   "src/document/attachments.cpp"
   "src/document/attachments.h"
+  "src/document/backuplibrary.cpp"
+  "src/document/backuplibrary.h"
   "src/document/characterrelationshipgraph.cpp"
   "src/document/characterrelationshipgraph.h"
   "src/document/dialoguevariations.cpp"

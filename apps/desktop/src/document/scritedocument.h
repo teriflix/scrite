@@ -107,7 +107,7 @@ public:
                READ backupsFolder
                NOTIFY documentFilePathChanged)
     // clang-format on
-    QString backupsFolder() const;
+    QString backupsFolder() const { return m_backupsFolder; }
 
     // clang-format off
     Q_PROPERTY(int count
@@ -116,6 +116,14 @@ public:
     // clang-format on
     int count() const { return m_backupFiles.size(); }
     Q_SIGNAL void countChanged();
+
+    // clang-format off
+    Q_PROPERTY(qint64 totalSize
+               READ totalSize
+               NOTIFY totalSizeChanged)
+    // clang-format on
+    qint64 totalSize() const { return m_totalSize; }
+    Q_SIGNAL void totalSizeChanged();
 
     Q_INVOKABLE QJsonObject at(int index) const;
     Q_INVOKABLE QJsonObject latestBackup() const { return this->at(0); }
@@ -129,7 +137,9 @@ public:
         FileNameRole,
         FilePathRole,
         FileSizeRole,
-        MetaDataRole
+        MetaDataRole,
+        TierRole,
+        TierTitleRole
     };
     int rowCount(const QModelIndex &parent) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -140,7 +150,7 @@ public:
 private:
     friend class ScriteDocument;
     ScriteDocumentBackups(QObject *parent = nullptr);
-    void setDocumentFilePath(const QString &val);
+    void setDocumentFilePath(const QString &val, const QString &backupsFolder);
     void loadBackupFileInformation();
     void reloadBackupFileInformation();
     void loadMetaData(int row);
@@ -155,8 +165,9 @@ private:
         QJsonObject toJson() const;
     };
 
+    qint64 m_totalSize = 0;
     QTimer m_reloadTimer;
-    QDir m_backupFilesDir;
+    QString m_backupsFolder;
     QString m_documentFilePath;
     QFileInfoList m_backupFiles;
     QVector<MetaData> m_metaDataList;
@@ -776,15 +787,7 @@ public:
     bool isCreatedOnThisComputer() const { return m_createdOnThisComputer; }
     Q_SIGNAL void createdOnThisComputerChanged();
 
-    // clang-format off
-    Q_PROPERTY(int maxBackupCount
-               READ maxBackupCount
-               WRITE setMaxBackupCount
-               NOTIFY maxBackupCountChanged)
-    // clang-format on
-    void setMaxBackupCount(int val);
-    int maxBackupCount() const { return m_maxBackupCount; }
-    Q_SIGNAL void maxBackupCountChanged();
+    Q_INVOKABLE void deleteBackupsOfThisDocument();
 
     // clang-format off
     Q_PROPERTY(bool canImportFromClipboard
@@ -969,6 +972,10 @@ private:
     void initializeFileModificationTracker();
     void trackedFileModified(const QString &fileName);
 
+    void reconfigureBackups();
+    void updateBackupsModel();
+    void migrateBackups();
+
 private:
     friend class DocumentFileSystemEntry;
 
@@ -979,7 +986,6 @@ private:
     bool m_autoSave = true;
     bool m_readOnly = false;
     bool m_autoSaveMode = false;
-    int m_maxBackupCount = 20;
     QString m_sessionId;
     bool m_fromScriptalay = false;
     bool m_fromTemplate = false;

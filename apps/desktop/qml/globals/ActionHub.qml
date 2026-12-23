@@ -269,6 +269,19 @@ Item {
         Action {
             readonly property bool allowShortcut: true
             readonly property bool visible: false
+            readonly property var keywords: ["backups", "delete", "disk space", "clean"]
+            readonly property string tooltip: "See which screenplays have backups, how much space they take, and delete the ones you no longer need."
+
+            enabled: Runtime.allowAppUsage
+            objectName: "manageBackups"
+            text: "Manage Backups"
+
+            onTriggered: ManageBackupsDialog.launch()
+        }
+
+        Action {
+            readonly property bool allowShortcut: true
+            readonly property bool visible: false
             readonly property var keywords: ["vault"]
 
             objectName: "recoveryVault"

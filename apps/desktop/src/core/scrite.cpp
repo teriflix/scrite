@@ -23,8 +23,9 @@
 #include "quazipfile.h"
 #include "restapicall.h"
 #include "application.h"
-#include "dialoguevariations.h"
+#include "backuplibrary.h"
 #include "scritedocument.h"
+#include "dialoguevariations.h"
 #include "notificationmanager.h"
 #include "scritedocumentvault.h"
 
@@ -72,6 +73,11 @@ NoteListModel *Scrite::noteListModel() const
 ScriteDocumentVault *Scrite::vault()
 {
     return ScriteDocumentVault::instance();
+}
+
+BackupStrategy *Scrite::backupStrategy()
+{
+    return BackupStrategy::instance();
 }
 
 NotificationManager *Scrite::notifications()

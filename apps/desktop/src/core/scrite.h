@@ -142,6 +142,7 @@ public:
 };
 Q_DECLARE_METATYPE(Locale)
 
+class BackupStrategy;
 class DialogueVariations;
 
 class Scrite : public QObject
@@ -236,6 +237,14 @@ public:
                CONSTANT)
     // clang-format on
     static ScriteDocumentVault *vault();
+
+    // clang-format off
+    Q_MOC_INCLUDE("backuplibrary.h")
+    Q_PROPERTY(BackupStrategy *backupStrategy
+               READ backupStrategy
+               CONSTANT)
+    // clang-format on
+    static BackupStrategy *backupStrategy();
 
     // clang-format off
     Q_PROPERTY(NotificationManager *notifications

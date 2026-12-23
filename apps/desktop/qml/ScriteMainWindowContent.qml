@@ -150,6 +150,14 @@ Item {
             }
         }
 
+        readonly property Connections backupMigrationConnections: Connections {
+            target: Scrite.backupStrategy.migration
+
+            function onStarted() {
+                BackupsMigrationDialog.launch()
+            }
+        }
+
         property bool handleCloseEvent: true
         property bool hasDocumentErrors: documentErrors.hasError
         property bool hasApplicationErrors: applicationErrors.hasError

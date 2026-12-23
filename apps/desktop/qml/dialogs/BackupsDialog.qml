@@ -28,6 +28,7 @@ import "../tasks"
 import "../globals"
 import "../helpers"
 import "../controls"
+import "./backupsdialog"
 
 DialogLauncher {
     id: root
@@ -42,13 +43,32 @@ DialogLauncher {
 
         title: "Select a Backup to Load"
         width: 640
-        height: Math.min(Scrite.window.height*0.9, 550)
+        height: Math.min(Scrite.window.height*0.9, 620)
 
         content: Item {
             ColumnLayout {
-                spacing: 20
+                spacing: 16
                 anchors.fill: parent
                 anchors.margins: 20
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+
+                    spacing: 4
+
+                    SctLabel {
+                        Layout.fillWidth: true
+
+                        wrapMode: Text.WordWrap
+                        text: Scrite.backupStrategy.retentionDescription
+                    }
+
+                    Link {
+                        text: "Change backup options"
+
+                        onClicked: BackupOptionsDialog.launch()
+                    }
+                }
 
                 Rectangle {
                     Layout.fillWidth: true
@@ -60,81 +80,74 @@ DialogLauncher {
 
                     ListView {
                         id: _backupFilesView
-                        clip: true
+
                         anchors.fill: parent
                         anchors.margins: 1
+
+                        clip: true
                         model: Scrite.document.backupFilesModel
-                        FlickScrollSpeedControl.factor: Runtime.workspaceSettings.flickScrollSpeedFactor
                         currentIndex: -1
+                        highlightMoveDuration: 0
+                        highlightResizeDuration: 0
+
+                        FlickScrollSpeedControl.factor: Runtime.workspaceSettings.flickScrollSpeedFactor
+
                         ScrollBar.vertical: SctScrollBar { flickable: _backupFilesView }
+
                         highlight: Rectangle {
                             color: Runtime.colors.primary.highlight.background
                         }
-                        highlightMoveDuration: 0
-                        highlightResizeDuration: 0
-                        property string currentBackupFilePath
-                        delegate: Item {
-                            id: _backupFilesViewDelegate
 
-                            required property int index
-                            required property int timestamp
-                            required property int fileSize
+                        section.property: "tierTitle"
+                        section.criteria: ViewSection.FullString
+                        section.delegate: Rectangle {
+                            id: _sectionDelegate
 
-                            required property var metaData
+                            required property string section
 
-                            required property string timestampAsString
-                            required property string relativeTime
-                            required property string fileName
-                            required property string filePath
+                            width: _backupFilesView.ScrollBar.vertical.needed ? _backupFilesView.width - 20 : _backupFilesView.width
+                            height: _sectionLabel.height
+                            color: Runtime.colors.primary.c300.background
 
-                            width: _backupFilesView.width
-                            height: _rowLayout.height + 10
+                            SctLabel {
+                                id: _sectionLabel
 
-                            Row {
-                                id: _rowLayout
-                                width: parent.width-20
-                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width
 
-                                SctLabel {
-                                    width: parent.width * 0.75
-                                    text: _backupFilesViewDelegate.relativeTime + "<br/><font size=\"-2\">" + _backupFilesViewDelegate.timestampAsString + "</font>"
-                                    padding: 5
-                                    leftPadding: 12
-                                    elide: Text.ElideRight
-                                    font.pointSize: Runtime.idealFontMetrics.font.pointSize
-                                    anchors.top: parent.top
-                                }
-
-                                SctLabel {
-                                    width: parent.width * 0.25
-                                    anchors.top: parent.top
-                                    property string fileSizeInfo: {
-                                        if(_backupFilesViewDelegate.fileSize < 1024)
-                                            return _backupFilesViewDelegate.fileSize + " B"
-                                        if(_backupFilesViewDelegate.fileSize < 1024*1024)
-                                            return Math.round(_backupFilesViewDelegate.fileSize / 1024, 2) + " KB"
-                                        return Math.round(_backupFilesViewDelegate.fileSize / (1024*1024), 2) + " MB"
-                                    }
-                                    property string metaDataInfo: {
-                                        if(_backupFilesViewDelegate.metaData.loaded)
-                                            return _backupFilesViewDelegate.metaData.sceneCount + (_backupFilesViewDelegate.metaData.sceneCount === 1 ? " Scene" : " Scenes");
-                                        return "Loading metadata ..."
-                                    }
-                                    text: metaDataInfo + "<br/><font size=\"-2\">" + fileSizeInfo + "</font>"
-                                    padding: 5
-                                    elide: Text.ElideRight
-                                    font.pointSize: Runtime.idealFontMetrics.font.pointSize
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
-                                    _backupFilesView.currentBackupFilePath = _backupFilesViewDelegate.filePath
-                                    _backupFilesView.currentIndex = _backupFilesViewDelegate.index
-                                }
+                                text: _sectionDelegate.section
+                                padding: 6
+                                leftPadding: 12
+                                font.bold: true
+                                font.pointSize: Runtime.idealFontMetrics.font.pointSize
+                                color: Runtime.colors.primary.c300.text
                             }
                         }
+
+                        delegate: BackupFileDelegate { }
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+
+                    spacing: 2
+
+                    SctLabel {
+                        Layout.fillWidth: true
+
+                        wrapMode: Text.WordWrap
+                        text: Scrite.document.backupFilesModel.count + " backups, " + Scrite.backupStrategy.sizeText(Scrite.document.backupFilesModel.totalSize) + " in"
+                        font.pointSize: Runtime.idealFontMetrics.font.pointSize - 2
+                    }
+
+                    Link {
+                        Layout.fillWidth: true
+
+                        wrapMode: Text.WrapAnywhere
+                        text: Scrite.document.backupFilesModel.backupsFolder
+                        font.pointSize: Runtime.idealFontMetrics.font.pointSize - 2
+
+                        onClicked: File.revealOnDesktop(Scrite.document.backupFilesModel.backupsFolder)
                     }
                 }
 
@@ -149,7 +162,7 @@ DialogLauncher {
                         toolTipText: "Closes the current document and loads the selected backup."
 
                         onClicked: {
-                            var task = OpenFileTask.openAnonymously(_backupFilesView.currentBackupFilePath)
+                            var task = OpenFileTask.openAnonymously(_backupFilesView.currentItem.filePath)
                             task.finished.connect(_dialog.close)
                         }
                     }
@@ -161,7 +174,7 @@ DialogLauncher {
                         toolTipText: "Loads the selected backup in a new window."
 
                         onClicked: {
-                            const filePath = _backupFilesView.currentBackupFilePath
+                            const filePath = _backupFilesView.currentItem.filePath
 
                             var waitDialog = WaitDialog.launch()
                             Scrite.app.launchNewInstanceAndOpenAnonymously(Scrite.window, filePath)

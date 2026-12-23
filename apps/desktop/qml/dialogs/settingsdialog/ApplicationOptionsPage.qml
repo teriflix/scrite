@@ -303,30 +303,6 @@ Item {
                 }
 
                 SctCheckBox {
-                    TabSequenceItem.sequence: 10
-                    TabSequenceItem.manager: _tabSequence
-
-                    text: "Limit Backups"
-                    checked: Scrite.document.maxBackupCount > 0
-
-                    onToggled: Scrite.document.maxBackupCount = checked ? 20 : 0
-                }
-
-                SctTextField {
-                    TabSequenceItem.sequence: 11
-                    TabSequenceItem.manager: _tabSequence
-
-                    label: enabled ? "Number of backups to retain:" : ""
-                    text: enabled ? (Scrite.document.maxBackupCount + (activeFocus ? "" : " backups")) : "Unlimited Backups"
-                    enabled: Scrite.document.maxBackupCount > 0
-
-                    validator: IntValidator {
-                        bottom: 1; top: 3600
-                    }
-                    onTextEdited: Scrite.document.maxBackupCount = parseInt(text)
-                }
-
-                SctCheckBox {
                     TabSequenceItem.sequence: 12
                     TabSequenceItem.manager: _tabSequence
 
@@ -360,6 +336,28 @@ Item {
                     text: "Notify Missing Recent Files"
                     checked: Runtime.applicationSettings.notifyMissingRecentFiles
                     onToggled: Runtime.applicationSettings.notifyMissingRecentFiles = checked
+                }
+
+                SctLabel {
+                    Layout.columnSpan: 2
+                    Layout.fillWidth: true
+                    Layout.topMargin: 10
+
+                    wrapMode: Text.WordWrap
+                    opacity: 0.75
+                    text: _private.backupPolicyText
+                }
+
+                SctButton {
+                    TabSequenceItem.sequence: 19
+                    TabSequenceItem.manager: _tabSequence
+
+                    Layout.columnSpan: 2
+                    Layout.alignment: Qt.AlignLeft
+
+                    text: "Backup Options ..."
+
+                    onClicked: BackupOptionsDialog.launch()
                 }
             }
         }
@@ -479,5 +477,27 @@ Item {
 
     TabSequenceManager {
         id: _tabSequence
+    }
+
+    QtObject {
+        id: _private
+
+        readonly property string backupPolicyText: {
+            let location = ""
+            const locations = Scrite.backupStrategy.locationChoices
+            for(let i = 0; i < locations.length; i++) {
+                if(locations[i].value === Scrite.backupStrategy.location)
+                    location = locations[i].label
+            }
+
+            let retention = ""
+            const retentions = Scrite.backupStrategy.retentionChoices
+            for(let j = 0; j < retentions.length; j++) {
+                if(retentions[j].value === Scrite.backupStrategy.retentionDays)
+                    retention = retentions[j].label
+            }
+
+            return "Backups: " + location + ". Kept for " + retention + "."
+        }
     }
 }

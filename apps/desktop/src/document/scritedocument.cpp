@@ -34,6 +34,7 @@
 #include "textexporter.h"
 #include "notification.h"
 #include "htmlimporter.h"
+#include "backuplibrary.h"
 #include "notebookreport.h"
 #include "qobjectfactory.h"
 #include "locationreport.h"
@@ -87,16 +88,6 @@ ScriteDocumentBackups::ScriteDocumentBackups(QObject *parent) : QAbstractListMod
 
 ScriteDocumentBackups::~ScriteDocumentBackups() { }
 
-QString ScriteDocumentBackups::backupsFolder() const
-{
-    const QFileInfo fi(m_documentFilePath);
-    if (!fi.exists() || fi.suffix() != QStringLiteral("scrite"))
-        return QString();
-
-    return (fi.absolutePath() + QStringLiteral("/") + fi.completeBaseName()
-            + QStringLiteral(" Backups"));
-}
-
 QJsonObject ScriteDocumentBackups::at(int index) const
 {
     QJsonObject ret;
@@ -129,20 +120,27 @@ QVariant ScriteDocumentBackups::data(const QModelIndex &index, int role) const
         return QVariant();
 
     const QFileInfo fi = m_backupFiles.at(index.row());
+    const qint64 epoch = DocumentBackupStorage::epochOf(fi.fileName());
+    const QDateTime dateTime = QDateTime::fromSecsSinceEpoch(epoch);
     switch (role) {
     case TimestampRole:
-        return fi.birthTime().toMSecsSinceEpoch();
+        return dateTime.toMSecsSinceEpoch();
     case TimestampAsStringRole:
-        return fi.birthTime().toString();
+        return dateTime.toString();
     case Qt::DisplayRole:
     case FileNameRole:
         return fi.completeBaseName();
     case FilePathRole:
         return fi.absoluteFilePath();
     case RelativeTimeRole:
-        return relativeTime(fi.birthTime());
+        return relativeTime(dateTime);
     case FileSizeRole:
         return fi.size();
+    case TierRole:
+        return DocumentBackupStorage::tierOf(epoch, QDateTime::currentSecsSinceEpoch());
+    case TierTitleRole:
+        return DocumentBackupStorage::tierTitle(
+                DocumentBackupStorage::tierOf(epoch, QDateTime::currentSecsSinceEpoch()));
     case MetaDataRole:
         if (!m_metaDataList.at(index.row()).loaded)
             (const_cast<ScriteDocumentBackups *>(this))->loadMetaData(index.row());
@@ -160,7 +158,9 @@ QHash<int, QByteArray> ScriteDocumentBackups::roleNames() const
              { FileNameRole, QByteArrayLiteral("fileName") },
              { FilePathRole, QByteArrayLiteral("filePath") },
              { FileSizeRole, QByteArrayLiteral("fileSize") },
-             { MetaDataRole, QByteArrayLiteral("metaData") } };
+             { MetaDataRole, QByteArrayLiteral("metaData") },
+             { TierRole, QByteArrayLiteral("tier") },
+             { TierTitleRole, QByteArrayLiteral("tierTitle") } };
 }
 
 QString ScriteDocumentBackups::relativeTime(const QDateTime &dt)
@@ -168,12 +168,13 @@ QString ScriteDocumentBackups::relativeTime(const QDateTime &dt)
     return Utils::TMath::relativeTime(dt);
 }
 
-void ScriteDocumentBackups::setDocumentFilePath(const QString &val)
+void ScriteDocumentBackups::setDocumentFilePath(const QString &val, const QString &backupsFolder)
 {
-    if (m_documentFilePath == val)
+    if (m_documentFilePath == val && m_backupsFolder == backupsFolder)
         return;
 
     m_documentFilePath = val;
+    m_backupsFolder = backupsFolder;
     emit documentFilePathChanged();
 
     this->loadBackupFileInformation();
@@ -181,7 +182,7 @@ void ScriteDocumentBackups::setDocumentFilePath(const QString &val)
 
 void ScriteDocumentBackups::loadBackupFileInformation()
 {
-    if (m_documentFilePath.isEmpty()) {
+    if (m_documentFilePath.isEmpty() || m_backupsFolder.isEmpty()) {
         this->clear();
         return;
     }
@@ -192,9 +193,7 @@ void ScriteDocumentBackups::loadBackupFileInformation()
         return;
     }
 
-    const QString backupDirPath = this->backupsFolder();
-    QDir backupDir(backupDirPath);
-    if (!backupDir.exists()) {
+    if (!QFileInfo(m_backupsFolder).isDir()) {
         this->clear();
         return;
     }
@@ -202,10 +201,12 @@ void ScriteDocumentBackups::loadBackupFileInformation()
     if (m_fsWatcher == nullptr) {
         m_fsWatcher = new QFileSystemWatcher(this);
         connect(m_fsWatcher, SIGNAL(directoryChanged(QString)), &m_reloadTimer, SLOT(start()));
-        m_fsWatcher->addPath(backupDirPath);
     }
 
-    m_backupFilesDir = backupDir;
+    if (!m_fsWatcher->directories().isEmpty())
+        m_fsWatcher->removePaths(m_fsWatcher->directories());
+    m_fsWatcher->addPath(m_backupsFolder);
+
     this->reloadBackupFileInformation();
 }
 
@@ -233,16 +234,23 @@ void ScriteDocumentBackups::reloadBackupFileInformation()
     connect(futureWatcher, &QFutureWatcher<QFileInfoList>::finished, this, [=]() {
         futureWatcher->deleteLater();
 
+        qint64 totalSize = 0;
+        const QFileInfoList backupFiles = futureWatcher->result();
+        for (const QFileInfo &fi : backupFiles)
+            totalSize += fi.size();
+
         this->beginResetModel();
-        m_backupFiles = futureWatcher->result();
+        m_backupFiles = backupFiles;
+        m_totalSize = totalSize;
         m_metaDataList.resize(m_backupFiles.size());
         this->endResetModel();
 
         emit countChanged();
+        emit totalSizeChanged();
     });
-    QFuture<QFileInfoList> future = QtConcurrent::run([=]() -> QFileInfoList {
-        const QFileInfoList ret = m_backupFilesDir.entryInfoList({ QStringLiteral("*.scrite") },
-                                                                 QDir::Files, QDir::Time);
+    const QString backupsFolder = m_backupsFolder;
+    QFuture<QFileInfoList> future = QtConcurrent::run([backupsFolder]() -> QFileInfoList {
+        const QFileInfoList ret = DocumentBackupStorage::backupFiles(backupsFolder);
         for (const QFileInfo &fi : ret) {
             const QString absPath = fi.absoluteFilePath();
             QFileDevice::Permissions permissions = QFile::permissions(absPath);
@@ -314,18 +322,18 @@ void ScriteDocumentBackups::clear()
     delete m_fsWatcher;
     m_fsWatcher = nullptr;
 
-    m_backupFilesDir = QDir();
-
     if (m_backupFiles.isEmpty())
         return;
 
     this->beginResetModel();
+    m_totalSize = 0;
     m_backupFiles.clear();
     m_metaDataList.clear();
     m_metaDataList.squeeze();
     this->endResetModel();
 
     emit countChanged();
+    emit totalSizeChanged();
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -766,8 +774,14 @@ ScriteDocument::ScriteDocument(QObject *parent)
             &ScriteDocument::updateDocumentWindowTitle);
     connect(this, &ScriteDocument::readOnlyChanged, this,
             &ScriteDocument::updateDocumentWindowTitle);
-    connect(this, &ScriteDocument::fileNameChanged,
-            [=]() { m_documentBackupsModel.setDocumentFilePath(m_fileName); });
+    connect(this, &ScriteDocument::fileNameChanged, this, &ScriteDocument::updateBackupsModel);
+    connect(this, &ScriteDocument::documentIdChanged, this, &ScriteDocument::updateBackupsModel);
+    connect(BackupStrategy::instance()->migration(), &DocumentBackupMigration::finished, this,
+            [=]() { m_documentBackupsModel.loadBackupFileInformation(); });
+    connect(BackupStrategy::instance(), &BackupStrategy::storageChanged, this,
+            &ScriteDocument::reconfigureBackups);
+    connect(BackupStrategy::instance(), &BackupStrategy::retentionDaysChanged, this,
+            &ScriteDocument::migrateBackups);
     connect(qApp->clipboard(), &QClipboard::dataChanged, this,
             &ScriteDocument::canImportFromClipboardChanged);
 
@@ -779,11 +793,6 @@ ScriteDocument::ScriteDocument(QObject *parent)
 
     m_autoSaveTimer.setRepeat(true);
     this->prepareAutoSave();
-
-    QSettings *settings = Application::instance()->settings();
-    const QVariant mbc = settings->value(QStringLiteral("Installation/maxBackupCount"));
-    if (!mbc.isNull())
-        m_maxBackupCount = mbc.toInt();
 
     connect(this, &ScriteDocument::collaboratorsChanged, this,
             &ScriteDocument::canModifyCollaboratorsChanged);
@@ -1297,16 +1306,45 @@ void ScriteDocument::setBookmarkedNotes(const QJsonArray &val)
     emit bookmarkedNotesChanged();
 }
 
-void ScriteDocument::setMaxBackupCount(int val)
+void ScriteDocument::deleteBackupsOfThisDocument()
 {
-    if (m_maxBackupCount == val)
+    const QString folder = m_documentBackupsModel.backupsFolder();
+    if (folder.isEmpty())
         return;
 
-    m_maxBackupCount = val;
-    emit maxBackupCountChanged();
+    const QFileInfoList backups = DocumentBackupStorage::backupFiles(folder);
+    for (const QFileInfo &backup : backups)
+        DocumentBackupStorage::removeFile(backup.absoluteFilePath());
+    DocumentBackupStorage::removeFolderIfEmpty(folder);
 
-    QSettings *settings = Application::instance()->settings();
-    settings->setValue(QStringLiteral("Installation/maxBackupCount"), m_maxBackupCount);
+    m_documentBackupsModel.loadBackupFileInformation();
+}
+
+void ScriteDocument::reconfigureBackups()
+{
+    this->updateBackupsModel();
+    this->migrateBackups();
+}
+
+void ScriteDocument::updateBackupsModel()
+{
+    const QString folder = m_fileName.isEmpty()
+            ? QString()
+            : BackupStrategy::instance()->storage().folderFor(m_documentId, m_fileName);
+    m_documentBackupsModel.setDocumentFilePath(m_fileName, folder);
+}
+
+void ScriteDocument::migrateBackups()
+{
+    if (m_fileName.isEmpty() || !QFileInfo::exists(m_fileName))
+        return;
+
+    BackupStrategy *strategy = BackupStrategy::instance();
+    const DocumentBackupStorage storage = strategy->storage();
+    if (strategy->migration()->start(storage, strategy->retentionDays(), m_documentId, m_fileName))
+        return;
+
+    storage.prune(storage.folderFor(m_documentId, m_fileName));
 }
 
 bool ScriteDocument::canImportFromClipboard() const
@@ -1473,10 +1511,17 @@ bool ScriteDocument::canBeBackupFileName(const QString &fileName)
     const QFileInfo fi(fileName);
     const QString resolvedAbsFileName = fi.absoluteFilePath();
 
-    static QRegularExpression re(R"(.*[/\\](.+) Backups[/\\]\1 \[(\d+)\]\.([a-zA-Z0-9]+)$)");
-    const QRegularExpressionMatch match = re.match(resolvedAbsFileName);
+    static const QList<QRegularExpression> expressions = {
+        QRegularExpression(R"(.*[/\\](.+) Backups[/\\]\1 \[(\d+)\]\.([a-zA-Z0-9]+)$)"),
+        QRegularExpression(R"(.*[/\\]Scrite Backups[/\\](.+)[/\\]\1 \[(\d+)\]\.([a-zA-Z0-9]+)$)"),
+        QRegularExpression(R"(.*[/\\](.+) \([0-9a-fA-F]{8}\)[/\\]\1 \[(\d+)\]\.([a-zA-Z0-9]+)$)")
+    };
 
-    if (match.hasMatch()) {
+    for (const QRegularExpression &re : expressions) {
+        const QRegularExpressionMatch match = re.match(resolvedAbsFileName);
+        if (!match.hasMatch())
+            continue;
+
         const qint64 timestamp = match.captured(2).toLong();
         const QString extension = match.captured(3).toLower();
 
@@ -1562,8 +1607,10 @@ bool ScriteDocument::open(const QString &fileName)
     this->setBusyMessage("Loading " + QFileInfo(fileName).completeBaseName() + " ...");
     this->reset();
     const bool ret = this->load(fileName);
-    if (ret)
+    if (ret) {
         this->setFileName(fileName);
+        QTimer::singleShot(0, this, &ScriteDocument::migrateBackups);
+    }
     this->setModified(false);
     this->clearModifiedLater();
     this->clearBusyMessage();
@@ -1621,6 +1668,10 @@ void ScriteDocument::saveAs(const QString &givenFileName)
         }
     }
 
+    const QString previousDocumentId = m_documentId;
+    if (fileName != m_fileName && !QFile::exists(fileName))
+        this->setDocumentId(QUuid::createUuid().toString());
+
     if (!m_autoSaveMode)
         this->setBusyMessage("Saving to " + QFileInfo(fileName).completeBaseName() + " ...");
 
@@ -1670,6 +1721,7 @@ void ScriteDocument::saveAs(const QString &givenFileName)
         const bool success = m_docFileSystem.save(fileName, !m_collaborators.isEmpty());
 
         if (!success) {
+            this->setDocumentId(previousDocumentId);
             m_errorReport->setErrorMessage(QStringLiteral("Couldn't save document \"") + fileName
                                            + QStringLiteral("\""));
             emit justSaved();
@@ -1704,47 +1756,11 @@ void ScriteDocument::save()
     if (!this->runSaveSanityChecks(m_fileName))
         return;
 
-    QFileInfo fi(m_fileName);
-    if (fi.exists()) {
-        const QString backupDirPath(fi.absolutePath() + "/" + fi.completeBaseName() + " Backups");
-        QDir().mkpath(backupDirPath);
-
-        const qint64 now = QDateTime::currentSecsSinceEpoch();
-
-        auto timeGapInSeconds = [now](const QFileInfo &fi) {
-            const QString baseName = fi.completeBaseName();
-            const QString thenStr = baseName.section('[', 1).section(']', 0, 0);
-            const qint64 then = thenStr.toLongLong();
-            return now - then;
-        };
-
-        const QDir backupDir(backupDirPath);
-        QFileInfoList backupEntries = backupDir.entryInfoList(
-                QStringList() << QStringLiteral("*.scrite"), QDir::Files, QDir::Name);
-        const bool firstBackup = backupEntries.isEmpty();
-        if (!backupEntries.isEmpty()) {
-            const int maxBackups = m_maxBackupCount;
-            if (maxBackups > 0) {
-                while (backupEntries.size() > maxBackups - 1) {
-                    const QFileInfo oldestEntry = backupEntries.takeFirst();
-                    QFile::remove(oldestEntry.absoluteFilePath());
-                }
-            }
-
-            const QFileInfo latestEntry = backupEntries.takeLast();
-            if (latestEntry.suffix() == QStringLiteral("scrite")) {
-                if (timeGapInSeconds(latestEntry) < 60)
-                    QFile::remove(latestEntry.absoluteFilePath());
-            }
-        }
-
-        const QString backupFileName = backupDirPath + "/" + fi.completeBaseName() + " ["
-                + QString::number(now) + "].scrite";
-        const bool backupSuccessful = QFile::copy(m_fileName, backupFileName);
-        if (backupSuccessful)
-            QFile::setPermissions(backupFileName, QFileDevice::ReadOwner | QFileDevice::ReadUser);
-
-        if (firstBackup && backupSuccessful)
+    BackupStrategy *backupStrategy = BackupStrategy::instance();
+    if (QFileInfo::exists(m_fileName) && !backupStrategy->migration()->isRunning()) {
+        const bool backupSuccessful =
+                backupStrategy->storage().createBackup(m_documentId, m_fileName);
+        if (backupSuccessful && m_documentBackupsModel.count() == 0)
             m_documentBackupsModel.loadBackupFileInformation();
     }
 
