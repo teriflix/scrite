@@ -183,7 +183,7 @@ Item {
 
                     function applyCustomFontSize() {
                         if(length > 0)
-                            Scrite.app.customFontPointSize = parseInt(text)
+                            Scrite.app.customFontPointSize = Math.max(9, Math.min(25, parseInt(text)))
                         else
                             Scrite.app.customFontPointSize = 0
                     }
@@ -194,7 +194,7 @@ Item {
                     onEditingComplete: applyCustomFontSize()
 
                     validator: IntValidator {
-                        bottom: 0; top: 100
+                        bottom: 9; top: 25
                     }
                 }
             }
