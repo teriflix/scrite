@@ -406,6 +406,12 @@ QVersionNumber Application::prepare()
     Application::setApplicationVersion(applicationVersionString + " (Windows 64-bit)");
 #endif
 
+#ifdef Q_OS_LINUX
+    const char *qpaEnv = "QT_QPA_PLATFORMTHEME";
+    if (!qEnvironmentVariableIsSet(qpaEnv))
+        qputenv(qpaEnv, "xdgdesktopportal");
+#endif
+
     if (legacyDataMigrated) {
         auto ret = QFile(targetAppDataPath + QLatin1String("/migration_acknowledgement_pending"))
                            .open(QFile::WriteOnly);
