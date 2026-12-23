@@ -51,6 +51,10 @@ Rectangle {
         return _zoomSlider.zoomLevelModifierToApply()
     }
 
+    function applyZoomLevelModifier(modifier) {
+        _zoomSlider.applyZoomLevelModifier(modifier)
+    }
+
     height: Math.max(_metricsDisplay.height, _taggingOptions.height, _zoomSlider.height) + 8
 
     color: Runtime.colors.primary.windowColor
@@ -404,9 +408,20 @@ Rectangle {
             }
         }
 
+        function applyZoomLevelModifier(modifier) {
+            const zls = zoomLevels
+            let oneLevel = value
+            for(let i=0; i<zls.length; i++) {
+                if(zls[i] === 1) {
+                    oneLevel = i
+                    break
+                }
+            }
+            value = Math.max(from, Math.min(to, oneLevel + modifier))
+        }
+
         Component.onCompleted: {
-            reset()
-            value = value + root.zoomLevelModifier
+            applyZoomLevelModifier(root.zoomLevelModifier)
             zoomLevel = zoomLevels[value]
             root.screenplayFormat.fontZoomLevelIndex = value
         }

@@ -415,7 +415,33 @@ Rectangle {
             function onAboutToSave() { _private.saveLayoutDetails() }            
         }
 
-        function initZoomLevelModifier() {
+        readonly property Connections scriteWindowConnections : Connections {
+            target: Scrite.window
+
+            function onScreenChanged() {
+                _private.scheduleAutoAdjustZoomLevelModifier()
+            }
+
+            function onWidthChanged() {
+                _private.scheduleAutoAdjustZoomLevelModifier()
+            }
+        }
+
+        property Timer autoAdjustZoomLevelModifierTimer
+
+        function scheduleAutoAdjustZoomLevelModifier() {
+            if(!Runtime.screenplayEditorSettings.autoAdjustEditorWidthInScreenplayEditor)
+                return
+
+            if(autoAdjustZoomLevelModifierTimer)
+                autoAdjustZoomLevelModifierTimer.restart()
+            else
+                autoAdjustZoomLevelModifierTimer = Runtime.execLater(_private, 300, autoAdjustZoomLevelModifier)
+        }
+
+        function autoAdjustZoomLevelModifier() {
+            screenplayFormat.pageLayout.evaluateRectsNow()
+
             const evalFn = () => {
                 const pageLayout = screenplayFormat.pageLayout
                 const zoomLevels = screenplayFormat.fontZoomLevels
@@ -458,10 +484,16 @@ Rectangle {
                 return zoomValue - zoomOneValue
             }
 
+            const modifier = evalFn()
+            _statusBar.zoomLevelModifier = modifier
+            _statusBar.applyZoomLevelModifier(modifier)
+        }
+
+        function initZoomLevelModifier() {
             screenplayFormat.pageLayout.evaluateRectsNow()
 
             if(Runtime.screenplayEditorSettings.autoAdjustEditorWidthInScreenplayEditor)
-                _statusBar.zoomLevelModifier = evalFn()
+                autoAdjustZoomLevelModifier()
             else {
                 const tabWiseZoomLevelModifiers = Runtime.screenplayEditorSettings.zoomLevelModifiers
                 const currentTabZoomLevelModifier = tabWiseZoomLevelModifiers["tab"+Runtime.mainWindowTab]
