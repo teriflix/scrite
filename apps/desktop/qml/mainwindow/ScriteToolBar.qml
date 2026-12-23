@@ -156,6 +156,17 @@ Rectangle {
     }
 
     ToolBarGroup {
+        uri: "Scrite.ToolBar.AppOptions"
+        hostUri: root.uri
+        order: 25
+        priority: 80
+        visible: !root.inScrited
+        entries: [ActionHub.appOptions]
+    }
+
+    ToolBarGroup {
+        id: _themeGroup
+
         uri: "Scrite.ToolBar.Theme"
         hostUri: root.uri
         order: 30
@@ -335,13 +346,4 @@ Rectangle {
         actionManager: ActionHub.scritedOptions
     }
 
-    ToolBarGroup {
-        uri: "Scrite.ToolBar.AppOptions"
-        hostUri: root.uri
-        order: 90
-        priority: 80
-        visible: !root.inScrited
-        separator: false
-        entries: [ActionHub.appOptions]
-    }
 }
