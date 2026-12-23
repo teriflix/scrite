@@ -220,8 +220,10 @@ TextField {
 
         x: 0
         y: parent.height
-        width: parent.width
-        height: visible ? _completionView.height + topInset + bottomInset + topPadding + bottomPadding : 100
+        width: Math.max(parent.width,
+                        Math.min(Math.min(Scrite.window.width * 0.5, Scrite.window.width - root.mapToItem(null, 0, 0).x),
+                                 GMath.largestBoundingRect(root.completionStrings, root.font).width + 2*10 + 20 + leftPadding + rightPadding + leftInset + rightInset))
+        height: visible ? _completionView.implicitHeight + topInset + bottomInset + topPadding + bottomPadding : 100
 
         focus: false
         closePolicy: root.length === 0 ? Popup.CloseOnPressOutside : Popup.NoAutoClose
@@ -235,7 +237,7 @@ TextField {
 
             FlickScrollSpeedControl.factor: Runtime.workspaceSettings.flickScrollSpeedFactor
 
-            height: Math.min( Scrite.window.height*0.3, Math.min(contentHeight, root.maxVisibleItems > 0 ? delegateHeight*root.maxVisibleItems : contentHeight) )
+            implicitHeight: Math.min( Scrite.window.height*0.3, Math.min(contentHeight, root.maxVisibleItems > 0 ? delegateHeight*root.maxVisibleItems : contentHeight) )
 
             clip: true
             model: _completionModel
