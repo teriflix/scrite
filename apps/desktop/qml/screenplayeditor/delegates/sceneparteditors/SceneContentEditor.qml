@@ -1089,6 +1089,9 @@ AbstractScenePartEditor {
         }
 
         function restoreCursorOffset() {
+            if(localCursorRect.height <= 0)
+                return
+
             let localCursorYDelta = _sceneTextEditor.cursorRectangle.y - localCursorRect.y
             let expectedGlobalCursorY = globalCursorY + localCursorYDelta
 

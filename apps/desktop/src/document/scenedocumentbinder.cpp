@@ -3358,10 +3358,26 @@ void SceneDocumentBinder::syncDocumentFromScene()
     // Pass 1: remove blocks whose scene element is no longer present in the scene.
     const QSet<SceneElement *> sceneElementSet(sceneElements.begin(), sceneElements.end());
 
+    const auto isStaleBlock = [&](const QTextBlock &b) {
+        SceneDocumentBlockUserData *ud = SceneDocumentBlockUserData::get(b);
+        return ud != nullptr && !sceneElementSet.contains(ud->sceneElement());
+    };
+
+    int cursorPositionAfterRemoval = -1;
+    if (m_cursorPosition >= 0) {
+        const QTextBlock cursorBlock = document->findBlock(m_cursorPosition);
+        if (cursorBlock.isValid() && isStaleBlock(cursorBlock)) {
+            QTextBlock keptBlock = cursorBlock.previous();
+            while (keptBlock.isValid() && isStaleBlock(keptBlock))
+                keptBlock = keptBlock.previous();
+            cursorPositionAfterRemoval =
+                    keptBlock.isValid() ? keptBlock.position() + keptBlock.length() - 1 : 0;
+        }
+    }
+
     QList<QTextBlock> staleBlocks;
     for (QTextBlock b = document->begin(); b.isValid(); b = b.next()) {
-        SceneDocumentBlockUserData *ud = SceneDocumentBlockUserData::get(b);
-        if (ud != nullptr && !sceneElementSet.contains(ud->sceneElement()))
+        if (isStaleBlock(b))
             staleBlocks.prepend(b); // reverse order: delete last-first
     }
 
@@ -3430,6 +3446,10 @@ void SceneDocumentBinder::syncDocumentFromScene()
     }
 
     this->rehighlightLater();
+
+    if (cursorPositionAfterRemoval >= 0)
+        QTimer::singleShot(0, this,
+                           [=]() { emit requestCursorPosition(cursorPositionAfterRemoval); });
 }
 
 bool SceneDocumentBinder::toggleDualDialogue()
@@ -3692,6 +3712,9 @@ void SceneDocumentBinder::onSceneReset(int position, SceneElement *inElement)
             cursor.movePosition(QTextCursor::End);
             position = qBound(0, position, cursor.position());
         } else {
+            if (!this->findElementBlock(inElement).isValid())
+                return;
+
             position = this->resolvedCursorPosition(inElement, position);
         }
     }
