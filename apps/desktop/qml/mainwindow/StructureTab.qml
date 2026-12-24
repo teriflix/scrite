@@ -104,6 +104,11 @@ Item {
                         anchors.fill: parent
                     }
                 }
+
+                onResizingChanged: {
+                    if(!resizing)
+                        _private.saveLayoutDetails()
+                }
             }
         }
 
@@ -148,6 +153,11 @@ Item {
                 featureName: "Structure"
             }
         }
+
+        onResizingChanged: {
+            if(!resizing)
+                _private.saveLayoutDetails()
+        }
     }
 
     QtObject {
@@ -160,7 +170,6 @@ Item {
         property color splitViewBackgroundColor: Qt.darker(Runtime.colors.primary.windowColor, 1.1)
 
         Component.onCompleted: restoreLayoutDetails()
-        Component.onDestruction: saveLayoutDetails()
 
         property Connections documentConnections: Connections {
             target: Scrite.document
@@ -251,21 +260,30 @@ Item {
         }
 
         function saveLayoutDetails() {
+            if(Scrite.document.readOnly || _editorSplit.width <= 0 || _mainSplit.height <= 0)
+                return
+
             var userData = Scrite.document.userData
             userData["structureTab"] = {
-                "version": 0,
+                "version": 1,
                 "screenplayEditorWidth": _col2.width/_editorSplit.width,
-                "timelineViewHeight": _row2.height
+                "timelineViewHeight": _row2.height/_mainSplit.height
             }
             Scrite.document.userData = userData
         }
 
         function restoreLayoutDetails() {
-            const userData = Scrite.document.userData
-            if(userData.structureTab && userData.structureTab.version === 0) {
-                _row2.SplitView.preferredHeight = userData.structureTab.timelineViewHeight
-                _col2.SplitView.preferredWidth = _editorSplit.width * userData.structureTab.screenplayEditorWidth
-            }
+            const structureTab = Scrite.document.userData["structureTab"]
+            if(!structureTab || structureTab.version !== 1 || _editorSplit.width <= 0 || _mainSplit.height <= 0)
+                return
+
+            const editorWidth = structureTab.screenplayEditorWidth
+            const timelineHeight = structureTab.timelineViewHeight
+            if(!(editorWidth > 0 && editorWidth < 1) || !(timelineHeight > 0 && timelineHeight < 1))
+                return
+
+            _row2.SplitView.preferredHeight = _mainSplit.height * timelineHeight
+            _col2.SplitView.preferredWidth = _editorSplit.width * editorWidth
         }
     }
 }

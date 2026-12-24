@@ -57,7 +57,7 @@ QtObject {
 
         ScriptAction {
             script: {
-                Runtime.activateMainWindowTab(Runtime.MainWindowTab.ScreenplayTab)
+                Runtime.activateMainWindowTab(Runtime.MainWindowTab.ScreenplayTab, true)
                 _theTaskInstance.waitDialog = WaitDialog.launch()
             }
         }

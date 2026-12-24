@@ -184,6 +184,13 @@ Item {
         sceneGroup: _sceneGroup
     }
 
+    Connections {
+        target: Scrite.document
+
+        function onAboutToSave() { _private.saveZoomLevel() }
+        function onJustLoaded() { _private.restoreZoomLevel() }
+    }
+
     // Private Section
     QtObject {
         id: _private
@@ -228,7 +235,6 @@ Item {
             restoreZoomLevel()
             _sceneGroup.refresh()
         }
-        Component.onDestruction: saveZoomLevel()
     }
 
     Component {

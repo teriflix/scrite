@@ -157,6 +157,12 @@ ScrollArea {
         onEnsureAreaVisibleRequest: (area) => { root.ensureAreaVisible(area, root.suggestedScale, 0) }
     }
 
+    Connections {
+        target: Scrite.document
+
+        function onAboutToSave() { _private.saveViewport() }
+    }
+
     QtObject {
         id: _private
 
@@ -213,17 +219,61 @@ ScrollArea {
             _canvas.itemsBoundingBox.markPreviewDirty()
             _canvas.itemsBoundingBox.recomputeBoundingBox()
 
-            if(Scrite.document.structure.elementCount > 0) {
-                _private.zoomOneToCurrentItem()
-            } else {
-                root.zoomOne()
-                root.ensureAreaVisible(Qt.rect(4950, 4950, root.width, root.height))
+            if(!restoreViewport()) {
+                if(Scrite.document.structure.elementCount > 0) {
+                    _private.zoomOneToCurrentItem()
+                } else {
+                    root.zoomOne()
+                    root.ensureAreaVisible(Qt.rect(4950, 4950, root.width, root.height))
+                }
             }
             root.animatePanAndZoom = true
 
             if(FocusInspector.hasFocus(root)) {
                 Scrite.window.activeFocusItem.focus = false
             }
+        }
+
+        function saveViewport() {
+            if(!initialized || Scrite.document.readOnly || root.animatingPanOrZoom)
+                return
+
+            const zoomScale = root.zoomScale
+            const area = Qt.rect(root.contentX / zoomScale, root.contentY / zoomScale,
+                                 root.width / zoomScale, root.height / zoomScale)
+            const bbox = _canvas.itemsBoundingBox.boundingBox
+            const showsAllItems = _canvas.itemsBoundingBox.itemCount > 0 &&
+                                bbox.left >= area.left && bbox.right <= area.right &&
+                                bbox.top >= area.top && bbox.bottom <= area.bottom
+
+            let userData = Scrite.document.userData
+            userData["StructureCanvasScrollArea"] = {
+                "version": 1,
+                "centerX": area.x + area.width / 2,
+                "centerY": area.y + area.height / 2,
+                "zoomScale": zoomScale,
+                "showsAllItems": showsAllItems
+            }
+            Scrite.document.userData = userData
+        }
+
+        function restoreViewport() {
+            const data = Scrite.document.userData["StructureCanvasScrollArea"]
+            if(!data || data.version !== 1)
+                return false
+
+            if(data.showsAllItems === true && _canvas.itemsBoundingBox.itemCount > 0) {
+                root.zoomFit(_canvas.itemsBoundingBox.boundingBox)
+                return true
+            }
+
+            if(!Number.isFinite(data.centerX) || !Number.isFinite(data.centerY) || !(data.zoomScale > 0))
+                return false
+
+            const width = root.width / data.zoomScale
+            const height = root.height / data.zoomScale
+            root.zoomFit(Qt.rect(data.centerX - width / 2, data.centerY - height / 2, width, height))
+            return true
         }
 
         function zoomSanityCheck() {

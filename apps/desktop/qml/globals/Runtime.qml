@@ -51,6 +51,8 @@ Item {
     readonly property int fileDialogOptions: workspaceSettings.useNativeFileDialog ? 0 : FileDialog.DontUseNativeDialog
 
     property int mainWindowTab: Runtime.MainWindowTab.ScreenplayTab
+    property int mainWindowTabToRestore: -1
+    property int mainWindowTabToSave: Runtime.MainWindowTab.ScreenplayTab
     property int placeholderInterval: bounded(50, Runtime.screenplayEditorSettings.placeholderInterval, 1000)
     property int visibleTooltipCount: 0
 
@@ -302,7 +304,10 @@ Item {
         return instanceSize
     }
 
-    function activateMainWindowTab(tab) {
+    function activateMainWindowTab(tab, temporary) {
+        if(temporary !== true)
+            mainWindowTabToSave = tab
+
         if(mainWindowTab !== tab) {
             _mainWindowTabSwitchTask.targetTab = tab
             _mainWindowTabSwitchTask.start()
@@ -553,8 +558,10 @@ Item {
         target: Scrite.document
 
         function onJustReset() {
+            Runtime.mainWindowTabToRestore = -1
             Runtime.resetMainWindowUi( () => {
-                                          Runtime.activateMainWindowTab(Runtime.MainWindowTab.ScreenplayTab)
+                                          const tab = Runtime.mainWindowTabToRestore
+                                          Runtime.activateMainWindowTab(tab >= 0 ? tab : Runtime.MainWindowTab.ScreenplayTab)
                                       })
 
             Runtime.notebookSettings.breakPageTab = 0
@@ -575,8 +582,26 @@ Item {
             Scrite.document.displayFormat.activeLanguageCode = Runtime.language.activeCode
         }
 
+        function onAboutToSave() {
+            let userData = Scrite.document.userData
+            userData["mainTabBar"] = {
+                "version": 0,
+                "currentIndex": Runtime.mainWindowTabToSave
+            }
+            Scrite.document.userData = userData
+        }
+
         function onJustLoaded() {
             Runtime.screenplayAdapter.sessionId = Scrite.document.sessionId
+
+            const mainTabBar = Scrite.document.userData["mainTabBar"]
+            if(mainTabBar && mainTabBar.version === 0) {
+                const tab = mainTabBar.currentIndex
+                if(Number.isInteger(tab) && tab >= Runtime.MainWindowTab.ScreenplayTab && tab <= Runtime.MainWindowTab.ScritedTab) {
+                    Runtime.mainWindowTabToRestore = tab
+                    Runtime.activateMainWindowTab(tab)
+                }
+            }
         }
     }
 }
