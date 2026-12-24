@@ -204,28 +204,9 @@ Item {
     QtObject {
         id: _private
 
-        readonly property SequentialAnimation initSequence: SequentialAnimation {
-            PauseAnimation { duration: 50 }
-
-            ScriptAction {
-                script: _canvasScroll.zoomOne()
-            }
-
-            PauseAnimation { duration: 10 }
-
-            ScriptAction {
-                script: {
-                    const item = _canvasScroll.currentElementItem
-                    _canvasScroll.contentX = item ? item.x - 50 : 4950
-                    _canvasScroll.contentY = item ? item.y - 100 : 4950
-                }
-            }
-        }
-
         Component.onCompleted: {
             Runtime.structureView = root
             Scrite.user.logActivity1("structure")
-            initSequence.start()
         }
 
         Component.onDestruction: {

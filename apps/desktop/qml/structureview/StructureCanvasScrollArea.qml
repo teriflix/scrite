@@ -109,8 +109,6 @@ ScrollArea {
         _private.zoomOneToItem(item)
     }
 
-    Component.onCompleted: Runtime.execLater(_private, Runtime.stdAnimationDuration, _private.initialize)
-
     clip: true
 
     contentWidth: _canvas.width * _canvas.scale
@@ -162,6 +160,11 @@ ScrollArea {
     QtObject {
         id: _private
 
+        readonly property bool ready: root.width > 0 && root.height > 0 &&
+                                      _canvas.width >= _canvas.itemsBoundingBox.right + root.width &&
+                                      _canvas.height >= _canvas.itemsBoundingBox.bottom + root.height &&
+                                      (Scrite.document.structure.elementCount === 0 || _canvas.itemsBoundingBox.itemCount > 0)
+
         readonly property Action releaseFocusAction: Action {
             shortcut: Gui.shortcut(Qt.Key_Escape)
             enabled: _canvas.editElementItem !== null
@@ -170,6 +173,8 @@ ScrollArea {
                              _canvas.tabSequence.releaseFocus()
                          }
         }
+
+        property bool initialized: false
 
         property bool interactive: {
             const canvasInteractionGoingOn =  (_canvas.rubberband.active ||
@@ -193,13 +198,27 @@ ScrollArea {
                 Runtime.execLater(root, delay, () => { root.animatePanAndZoom = true })
         }
 
+        onReadyChanged: Qt.callLater(initialize)
+
+        Component.onCompleted: Qt.callLater(initialize)
+
         function initialize() {
+            if(initialized || !ready)
+                return
+
+            initialized = true
+
             if(Scrite.document.structure.forceBeatBoardLayout)
                 Scrite.document.structure.placeElementsInBeatBoardLayout(Scrite.document.screenplay)
             _canvas.itemsBoundingBox.markPreviewDirty()
             _canvas.itemsBoundingBox.recomputeBoundingBox()
 
-            _private.zoomOneToCurrentItem()
+            if(Scrite.document.structure.elementCount > 0) {
+                _private.zoomOneToCurrentItem()
+            } else {
+                root.zoomOne()
+                root.ensureAreaVisible(Qt.rect(4950, 4950, root.width, root.height))
+            }
             root.animatePanAndZoom = true
 
             if(FocusInspector.hasFocus(root)) {
