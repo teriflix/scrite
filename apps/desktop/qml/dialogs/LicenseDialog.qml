@@ -40,11 +40,13 @@ DialogLauncher {
         readonly property string _versionString: Scrite.app.versionAsString +
             (Scrite.app.versionType !== "" ? "-" + Scrite.app.versionType : "")
 
+        readonly property bool _hasAdditionalLicense: Scrite.hasAdditionalLicense()
+
         title: ""
         titleBarCloseButtonVisible: false
 
         width: Math.min(880, Scrite.window.width * 0.85)
-        height: Math.min(680, Scrite.window.height * 0.85)
+        height: Math.min(680,Scrite.window.height * 0.85)
 
         content: Item {
             ColumnLayout {
@@ -110,24 +112,96 @@ DialogLauncher {
 
                     SctLabel {
                         Layout.fillWidth: true
-                        text: "Please read and accept the following license agreement to use Scrite:"
+                        text: _dialog._hasAdditionalLicense
+                              ? "Please read and accept both of the following license agreements to use Scrite:"
+                              : "Please read and accept the following license agreement to use Scrite:"
                         wrapMode: Text.WordWrap
                     }
 
-                    ScrollView {
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 2 * 32 + 2
+                        visible: _dialog._hasAdditionalLicense
+
+                        color: "transparent"
+                        border.width: 1
+                        border.color: Runtime.colors.primary.borderColor
+
+                        ListView {
+                            id: _licenseList
+
+                            anchors.fill: parent
+                            anchors.margins: 1
+
+                            interactive: false
+                            currentIndex: 0
+                            model: ["Scrite Core", "Additional Components"]
+
+                            delegate: Rectangle {
+                                id: _licenseDelegate
+
+                                required property int index
+                                required property string modelData
+
+                                width: ListView.view.width
+                                height: 32
+                                color: ListView.isCurrentItem ? Runtime.colors.primary.highlight.background : "transparent"
+
+                                SctLabel {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 10
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: _licenseDelegate.modelData
+                                    font.bold: _licenseDelegate.ListView.isCurrentItem
+                                    color: _licenseDelegate.ListView.isCurrentItem ? Runtime.colors.primary.highlight.text : Runtime.colors.primary.c300.text
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: _licenseList.currentIndex = _licenseDelegate.index
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
-                        TextArea {
-                            text: Scrite.licenseText()
-                            readOnly: true
-                            selectByMouse: true
-                            wrapMode: TextEdit.NoWrap
-                            verticalAlignment: Text.AlignTop
-                            font.family: "Courier Prime"
-                            font.pointSize: Runtime.idealFontMetrics.font.pointSize
-                            background: Item { }
+                        color: "transparent"
+                        border.width: 1
+                        border.color: Runtime.colors.primary.borderColor
+
+                        Flickable {
+                            id: _licenseFlick
+
+                            anchors.fill: parent
+                            anchors.margins: 1
+
+                            clip: true
+                            contentWidth: width
+                            contentHeight: _licenseText.height
+                            boundsBehavior: Flickable.StopAtBounds
+
+                            FlickScrollSpeedControl.factor: Runtime.workspaceSettings.flickScrollSpeedFactor
+
+                            ScrollBar.vertical: SctScrollBar { flickable: _licenseFlick }
+
+                            TextArea {
+                                id: _licenseText
+
+                                width: _licenseFlick.width
+                                text: _licenseList.currentIndex === 1 ? Scrite.additionalLicenseText() : Scrite.licenseText()
+                                readOnly: true
+                                selectByMouse: true
+                                wrapMode: TextEdit.NoWrap
+                                verticalAlignment: Text.AlignTop
+                                font.family: "Courier Prime"
+                                font.pointSize: Runtime.idealFontMetrics.font.pointSize
+                                background: Item { }
+
+                                onTextChanged: _licenseFlick.contentY = 0
+                            }
                         }
                     }
                 }

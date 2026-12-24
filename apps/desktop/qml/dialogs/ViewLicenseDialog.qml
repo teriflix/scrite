@@ -43,20 +43,96 @@ DialogLauncher {
         height: Math.min(680, Scrite.window.height * 0.85)
 
         content: Item {
-            ScrollView {
+            ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 16
-                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                spacing: 8
 
-                TextArea {
-                    text: Scrite.licenseText()
-                    readOnly: true
-                    selectByMouse: true
-                    wrapMode: TextEdit.NoWrap
-                    verticalAlignment: Text.AlignTop
-                    font.family: "Courier Prime"
-                    font.pointSize: Runtime.idealFontMetrics.font.pointSize
-                    background: Item { }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 2 * 32 + 2
+                    visible: Scrite.hasAdditionalLicense()
+
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Runtime.colors.primary.borderColor
+
+                    ListView {
+                        id: _licenseList
+
+                        anchors.fill: parent
+                        anchors.margins: 1
+
+                        interactive: false
+                        currentIndex: 0
+                        model: ["Scrite Core", "Additional Components"]
+
+                        delegate: Rectangle {
+                            id: _licenseDelegate
+
+                            required property int index
+                            required property string modelData
+
+                            width: ListView.view.width
+                            height: 32
+                            color: ListView.isCurrentItem ? Runtime.colors.primary.highlight.background : "transparent"
+
+                            SctLabel {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: _licenseDelegate.modelData
+                                font.bold: _licenseDelegate.ListView.isCurrentItem
+                                color: _licenseDelegate.ListView.isCurrentItem ? Runtime.colors.primary.highlight.text : Runtime.colors.primary.c300.text
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: _licenseList.currentIndex = _licenseDelegate.index
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Runtime.colors.primary.borderColor
+
+                    Flickable {
+                        id: _licenseFlick
+
+                        anchors.fill: parent
+                        anchors.margins: 1
+
+                        clip: true
+                        contentWidth: width
+                        contentHeight: _licenseText.height
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        FlickScrollSpeedControl.factor: Runtime.workspaceSettings.flickScrollSpeedFactor
+
+                        ScrollBar.vertical: SctScrollBar { flickable: _licenseFlick }
+
+                        TextArea {
+                            id: _licenseText
+
+                            width: _licenseFlick.width
+                            text: _licenseList.visible && _licenseList.currentIndex === 1 ? Scrite.additionalLicenseText() : Scrite.licenseText()
+                            readOnly: true
+                            selectByMouse: true
+                            wrapMode: TextEdit.NoWrap
+                            verticalAlignment: Text.AlignTop
+                            font.family: "Courier Prime"
+                            font.pointSize: Runtime.idealFontMetrics.font.pointSize
+                            background: Item { }
+
+                            onTextChanged: _licenseFlick.contentY = 0
+                        }
+                    }
                 }
             }
         }

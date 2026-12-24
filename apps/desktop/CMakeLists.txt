@@ -122,10 +122,19 @@ target_compile_definitions(Scrite PRIVATE
 )
 
 # LICENSE.txt is embedded for the pre-launch license dialog in all builds.
+set(SCRITE_PRELAUNCH_LICENSE_FILES "${CMAKE_SOURCE_DIR}/LICENSE.txt")
+
+if(SCRITE_EXTRA AND EXISTS "${CMAKE_SOURCE_DIR}/extra/LICENSE.txt")
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/extra/LICENSE.txt"
+    PROPERTIES QT_RESOURCE_ALIAS "ADDITIONAL_LICENSE.txt"
+  )
+  list(APPEND SCRITE_PRELAUNCH_LICENSE_FILES "${CMAKE_SOURCE_DIR}/extra/LICENSE.txt")
+endif()
+
 qt_add_resources(Scrite "prelaunch_resources"
   PREFIX "/"
   BASE "${CMAKE_SOURCE_DIR}"
-  FILES "${CMAKE_SOURCE_DIR}/LICENSE.txt"
+  FILES ${SCRITE_PRELAUNCH_LICENSE_FILES}
 )
 
 target_include_directories(Scrite PRIVATE

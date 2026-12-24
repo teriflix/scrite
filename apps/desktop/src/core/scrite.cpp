@@ -208,6 +208,19 @@ QString Scrite::licenseText()
     return QString();
 }
 
+bool Scrite::hasAdditionalLicense()
+{
+    return QFile::exists(QStringLiteral(":/ADDITIONAL_LICENSE.txt"));
+}
+
+QString Scrite::additionalLicenseText()
+{
+    QFile file(QStringLiteral(":/ADDITIONAL_LICENSE.txt"));
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return QString::fromUtf8(file.readAll());
+    return QString();
+}
+
 QString Scrite::currencySymbol(const QString &code)
 {
     const QString code2 = code.toLower();

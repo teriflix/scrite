@@ -295,6 +295,8 @@ public:
     Q_INVOKABLE static bool isLicenseAccepted();
     Q_INVOKABLE static void acceptLicense();
     Q_INVOKABLE static QString licenseText();
+    Q_INVOKABLE static bool hasAdditionalLicense();
+    Q_INVOKABLE static QString additionalLicenseText();
 
     Q_INVOKABLE static QString currencySymbol(const QString &code);
 
