@@ -83,9 +83,9 @@ ListView {
     EventFilter.events: [EventFilter.Wheel]
     EventFilter.onFilter: (watched, event, result) => {
         if(event.delta < 0)
-            contentX = Math.min(contentX+20, contentWidth-width)
+            contentX = Math.min(contentX+Runtime.workspaceSettings.wheelScrollLines*24, contentWidth-width)
         else
-            contentX = Math.max(contentX-20, 0)
+            contentX = Math.max(contentX-Runtime.workspaceSettings.wheelScrollLines*24, 0)
         result.acceptEvent = true
         result.filter = true
     }
