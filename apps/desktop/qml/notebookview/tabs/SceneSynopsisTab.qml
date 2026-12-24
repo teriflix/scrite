@@ -332,6 +332,16 @@ Item {
         }
     }
 
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("editSceneSynopsis")
+
+        enabled: root.visible && _synopsisContentTabView.currentTabIndex === 0 && _private.sceneSynopsisField !== null && !Scrite.document.readOnly
+
+        onTriggered: () => {
+                         _private.sceneSynopsisField.textArea.forceActiveFocus()
+                     }
+    }
+
     QtObject {
         id: _private
 

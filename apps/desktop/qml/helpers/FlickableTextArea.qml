@@ -127,6 +127,10 @@ Flickable {
 
         persistentSelection: _contextMenu.visible || _spellCheckMenu.active
 
+        cursorDelegate: TextEditCursorDelegate {
+            textEdit: _textArea
+        }
+
         onLinkActivated: (link) => root.linkActivated(link)
 
         // Links can be clicked only when the text is read-only.

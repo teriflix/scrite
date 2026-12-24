@@ -81,4 +81,14 @@ Item {
         orientation: Qt.Vertical
         flickable: _textArea
     }
+
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("editSceneSynopsis")
+
+        enabled: root.visible && !Scrite.document.readOnly
+
+        onTriggered: () => {
+                         _textArea.textArea.forceActiveFocus()
+                     }
+    }
 }
