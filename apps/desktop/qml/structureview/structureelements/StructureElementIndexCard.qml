@@ -282,7 +282,7 @@ AbstractStructureElementUI {
             onFocusChanged: Qt.callLater(maybeAssumeFocus)
 
             function maybeAssumeFocus() {
-                if(focus && lod === LodLoader.LOD.High && item) {
+                if(focus && lod === LodLoader.LOD.High && item && FocusInspector.hasFocus(Runtime.structureView)) {
                     item.selectAll()
                     item.forceActiveFocus()
                 }
@@ -576,7 +576,7 @@ AbstractStructureElementUI {
                     onItemChanged: Qt.callLater(maybeAssumeFocus)
 
                     function maybeAssumeFocus() {
-                        if(focus && lod === LodLoader.LOD.High && item)
+                        if(focus && lod === LodLoader.LOD.High && item && FocusInspector.hasFocus(Runtime.structureView))
                             item.assumeFocus()
                     }
                 }
@@ -912,6 +912,18 @@ AbstractStructureElementUI {
         }
     }
 
+    ActionHandler {
+        action: ActionHub.sceneListPanelOptions.find("editSceneSynopsis")
+
+        enabled: _private.isSelected && Scrite.document.structure.canvasUIMode === Structure.IndexCardUI && Scrite.document.structure.indexCardContent === Structure.Synopsis && !Scrite.document.readOnly
+
+        onTriggered: () => {
+                         root.zoomOneForFocus()
+                         _synopsisFieldLoader.forceActiveFocus()
+                         _synopsisFieldLoader.maybeAssumeFocus()
+                     }
+    }
+
     onVisibleChanged: {
         if(!visible) {
             if(Scrite.app.hasActiveFocus(Scrite.window,_indexCardLayout))
@@ -949,7 +961,7 @@ AbstractStructureElementUI {
         onIsSelectedChanged: {
             if(_private.isSelected && (FocusInspector.hasFocus(Runtime.structureView) || Scrite.document.structure.elementCount === 1))
                 _synopsisFieldLoader.forceActiveFocus()
-            else
+            else if(FocusInspector.hasFocus(Runtime.structureView))
                 root.canvasTabSequence.releaseFocus()
         }
     }
