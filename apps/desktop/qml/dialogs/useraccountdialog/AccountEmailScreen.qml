@@ -133,6 +133,41 @@ Item {
                 }
             }
 
+            RowLayout {
+                Layout.fillWidth: true
+
+                SctCheckBox {
+                    id: _termsConsent
+
+                    TabSequenceItem.manager: _userInfoFields
+                    TabSequenceItem.sequence: 2
+
+                    text: "I agree to the Terms of Use, Privacy Policy and other conditions."
+                    topPadding: 0; bottomPadding: 0
+
+                    onToggled: Qt.callLater(_submit.determineEnabled)
+                }
+
+                SctLabel {
+                    text: "ⓘ" + (_termsConsentHelp.containsMouse ? " Policies" : "")
+
+                    MouseArea {
+                        id: _termsConsentHelp
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Qt.openUrlExternally("https://www.scrite.io/policies/")
+                    }
+
+                    ToolTipPopup {
+                        container: _termsConsentHelp
+                        text: "Read our Terms of Use, Privacy Policy and other policies."
+                        visible: _termsConsentHelp.containsMouse
+                    }
+                }
+            }
+
             Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 20
@@ -145,7 +180,7 @@ Item {
                 Layout.alignment: Qt.AlignRight
 
                 function determineEnabled() {
-                    enabled = Runtime.validateEmail(_emailField.text.trim()) && _userInfoConsent.checked
+                    enabled = Runtime.validateEmail(_emailField.text.trim()) && _userInfoConsent.checked && _termsConsent.checked
                 }
 
                 text: "Continue »"
