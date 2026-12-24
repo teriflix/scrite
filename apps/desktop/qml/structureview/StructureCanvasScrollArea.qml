@@ -169,7 +169,8 @@ ScrollArea {
         readonly property bool ready: root.width > 0 && root.height > 0 &&
                                       _canvas.width >= _canvas.itemsBoundingBox.right + root.width &&
                                       _canvas.height >= _canvas.itemsBoundingBox.bottom + root.height &&
-                                      (Scrite.document.structure.elementCount === 0 || _canvas.itemsBoundingBox.itemCount > 0)
+                                      (Scrite.document.structure.elementCount === 0 ||
+                                       (_canvas.itemsBoundingBox.itemCount > 0 && _canvas.itemsBoundingBox.width > 0))
 
         readonly property Action releaseFocusAction: Action {
             shortcut: Gui.shortcut(Qt.Key_Escape)
@@ -241,6 +242,9 @@ ScrollArea {
             const zoomScale = root.zoomScale
             const area = Qt.rect(root.contentX / zoomScale, root.contentY / zoomScale,
                                  root.width / zoomScale, root.height / zoomScale)
+            if(!showsAnyCard(area))
+                return
+
             const bbox = _canvas.itemsBoundingBox.boundingBox
             const showsAllItems = _canvas.itemsBoundingBox.itemCount > 0 &&
                                 bbox.left >= area.left && bbox.right <= area.right &&
@@ -272,8 +276,19 @@ ScrollArea {
 
             const width = root.width / data.zoomScale
             const height = root.height / data.zoomScale
-            root.zoomFit(Qt.rect(data.centerX - width / 2, data.centerY - height / 2, width, height))
+            const area = Qt.rect(data.centerX - width / 2, data.centerY - height / 2, width, height)
+            if(!showsAnyCard(area))
+                return false
+
+            root.zoomFit(area)
             return true
+        }
+
+        function showsAnyCard(area) {
+            if(Scrite.document.structure.elementCount === 0)
+                return true
+
+            return GMath.doRectanglesIntersect(Scrite.document.structure.elementsBoundingBox, area)
         }
 
         function zoomSanityCheck() {
