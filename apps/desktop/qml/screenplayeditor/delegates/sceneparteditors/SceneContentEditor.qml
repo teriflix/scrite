@@ -832,6 +832,7 @@ AbstractScenePartEditor {
         property SceneElement cursorElementBeforeFocusLoss: null
 
         property int editableCursorPosition: -1
+        property bool placingCursor: false
         property bool restoreEditableCursorPositionPending: false
         property bool scrollingBetweenScenes: false
         property bool firstInitializationDone: false
@@ -981,7 +982,7 @@ AbstractScenePartEditor {
         }
 
         function ensureSceneTextEditorCursorIsVisible() {
-            if(_sceneTextEditor.activeFocus) {
+            if(_sceneTextEditor.activeFocus && !placingCursor) {
                 root.ensureVisible(_sceneTextEditor, _sceneTextEditor.cursorRectangle)
             }
         }
@@ -1069,8 +1070,10 @@ AbstractScenePartEditor {
 
         function placeCursorAt(position) {
             if(_sceneTextEditor.activeFocus) {
+                placingCursor = true
                 _sceneTextEditor.cursorPosition = position > 0 ? 0 : _sceneTextEditor.length
                 Qt.callLater( () => {
+                                 placingCursor = false
                                  _sceneTextEditor.cursorPosition = position
                                  _sceneTextEditor.highlightCursor()
                              })
