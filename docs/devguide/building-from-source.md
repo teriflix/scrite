@@ -34,7 +34,7 @@ In the installer, select the open-source option and choose the latest Qt 6 relea
    - **Debian/Ubuntu:**
      ```bash
      sudo apt-get install \
-       build-essential git \
+       build-essential git pkg-config \
        libgl1-mesa-dev libgl1 libxcb-glx0 \
        libx11-xcb1 \
        libxcb-cursor0 libxcb-cursor-dev libxcb-keysyms1 libxcb-xkb1 libxkbcommon-x11-0 \
@@ -47,7 +47,7 @@ In the installer, select the open-source option and choose the latest Qt 6 relea
        libsecret-1-dev
      ```
    - **Packages by category:**
-     - **Build Essentials:** `build-essential`, `git`
+     - **Build Essentials:** `build-essential`, `git`, `pkg-config`
      - **OpenGL & Graphics:** `libgl1-mesa-dev`, `libgl1`, `libxcb-glx0`
      - **X11 Bridge:** `libx11-xcb1`
      - **Input & Keyboard:** `libxcb-cursor0`, `libxcb-cursor-dev`,
