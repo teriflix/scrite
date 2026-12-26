@@ -139,7 +139,9 @@ Always use Qt 6 QML APIs — avoid any Qt 5-era deprecated APIs. `SystemPalette`
 - File order: `id: root`; properties (required, then readonly, then editable; grouped by type); signals;
   functions; key UI; Actions/ActionHandler/Connections; root signal handlers; `QtObject { id: _private }` last.
   One blank line between sections and between property groups. Functions only used within the file live in
-  `_private`.
+  `_private`. Attached properties (`Layout.*`, `FlickScrollSpeedControl.factor`, `ScrollBar.vertical`,
+  `TabSequenceItem.*`, `DelayedProperty.*`, …) form one bunch, placed right after the `id` — after newly
+  declared properties, before built-in property assignments.
 - Use the `Sct*` controls (SctLabel, SctButton, SctCheckBox, SctComboBox, SctTextField, SctScrollBar, SctMenu,
   SctDialog, ...). Icon buttons are `FlatToolButton` with `Runtime.themedIcon("qrc:/icons/...")` and a tooltip;
   file-type icons come from the `image://fileIcon/<path>` provider. Never use `Shortcut {}` (use `Action` with
@@ -147,6 +149,22 @@ Always use Qt 6 QML APIs — avoid any Qt 5-era deprecated APIs. `SystemPalette`
 - List/tree delegates declare `required property` for every model role, `index` and `modelData` they use; they
   use `Abstract*Delegate` bases with file names ending in `Delegate`, are picked via `DelegateChooser` on
   `kind`, and shrink their width by the scrollbar's width whenever the scrollbar is visible.
+- Every `Flickable` — and every other item that flicks, such as `ListView` — sets the attached
+  property `FlickScrollSpeedControl.factor: Runtime.workspaceSettings.flickScrollSpeedFactor`, and
+  `boundsBehavior: Flickable.StopAtBounds` with `boundsMovement: Flickable.StopAtBounds`, as the
+  dialogs, lists and views all over `apps/desktop/qml/` and `extra/extensions/` do. A new scrolling
+  view is never written without these. Bouncing is never wanted anywhere: `ScrollView` (whose inner
+  flickable cannot be addressed from QML without these) is not used for scrollable content — text
+  is scrolled by a `Flickable` carrying its editor (see `FlickableTextArea`, `LLMPromptEdit`), and
+  other content by a `Flickable` carrying it, always with the three lines above. Never nest a
+  Flickable inside another: `SctDialog` already scrolls its content in a no-bounce, speed-controlled
+  Flickable of its own (apps/desktop/qml/controls/SctDialog.qml), so a dialog's `content:` is a
+  plain layout, never a Flickable wrapping the whole dialog. A `Flickable` never brings a scroll bar
+  of its own: wherever a `ScrollView` was replaced by one, attach `ScrollBar.vertical: SctScrollBar { }`.
+  A child of a `Flickable` is sized from the Flickable's `id`, never `parent.*`: the child's `parent`
+  is the Flickable's content item, whose width/height track `contentWidth`/`contentHeight`, so
+  `height: Math.max(parent.height, contentHeight …)` against `contentHeight: child.height` is a
+  binding loop that leaves the child blank. (See `FlickableTextArea`, `LLMPromptEdit`.)
 - Never hardcode keyboard shortcuts in tooltips or labels; take them from the resolved `Action`
   (`action.shortcut`), resolved once at the owning view and passed down.
 - An `SctTextField` with a placeholder but no label clears the placeholder once text is typed:

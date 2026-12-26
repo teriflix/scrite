@@ -166,12 +166,15 @@ Dialog {
 
             ScrollBar.vertical: SctScrollBar { }
             ScrollBar.horizontal: SctScrollBar { }
+            FlickScrollSpeedControl.factor: Runtime.workspaceSettings.flickScrollSpeedFactor
 
             anchors.fill: parent
 
             clip: true
             contentWidth: _contentItemLoader.width
             contentHeight: _contentItemLoader.height
+            boundsBehavior: Flickable.StopAtBounds
+            boundsMovement: Flickable.StopAtBounds
 
             Loader {
                 id: _contentItemLoader
