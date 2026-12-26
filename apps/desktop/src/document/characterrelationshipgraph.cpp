@@ -42,15 +42,6 @@ CharacterRelationshipGraphNode::CharacterRelationshipGraphNode(QObject *parent)
 
 CharacterRelationshipGraphNode::~CharacterRelationshipGraphNode() { }
 
-void CharacterRelationshipGraphNode::setMarked(bool val)
-{
-    if (m_marked == val)
-        return;
-
-    m_marked = val;
-    emit markedChanged();
-}
-
 void CharacterRelationshipGraphNode::setItem(QQuickItem *val)
 {
     if (m_item == val)
@@ -247,15 +238,29 @@ void CharacterRelationshipGraphEdge::setPath(const QPainterPath &val)
 
     m_path = val;
 
-    if (m_path.isEmpty()) {
-        m_labelPos = QPointF(0, 0);
-        m_labelAngle = 0;
-    } else {
-        m_labelPos = m_path.pointAtPercent(0.5);
-        m_labelAngle = 0; // qRadiansToDegrees( qAtan(m_path.slopeAtPercent(0.5)) );
-    }
+    m_labelAngle = 0; // qRadiansToDegrees( qAtan(m_path.slopeAtPercent(0.5)) );
+    this->updateLabelPosition();
 
     emit pathChanged();
+}
+
+void CharacterRelationshipGraphEdge::setLabelPercent(qreal val)
+{
+    if (qFuzzyCompare(m_labelPercent, val))
+        return;
+
+    m_labelPercent = val;
+    this->updateLabelPosition();
+}
+
+void CharacterRelationshipGraphEdge::updateLabelPosition()
+{
+    const QPointF pos = m_path.isEmpty() ? QPointF(0, 0) : m_path.pointAtPercent(m_labelPercent);
+    if (m_labelPos == pos)
+        return;
+
+    m_labelPos = pos;
+    emit labelPositionChanged();
 }
 
 void CharacterRelationshipGraphEdge::setForwardLabel(const QString &val)
@@ -294,11 +299,7 @@ CharacterRelationshipGraph::CharacterRelationshipGraph(QObject *parent)
             &CharacterRelationshipGraph::emptyChanged);
 }
 
-CharacterRelationshipGraph::~CharacterRelationshipGraph()
-{
-    if (m_loadTimer.isActive())
-        this->load();
-}
+CharacterRelationshipGraph::~CharacterRelationshipGraph() { }
 
 bool CharacterRelationshipGraph::isEmpty() const
 {
@@ -520,6 +521,9 @@ void CharacterRelationshipGraph::timerEvent(QTimerEvent *te)
     if (te->timerId() == m_loadTimer.timerId()) {
         m_loadTimer.stop();
         this->load();
+    } else if (te->timerId() == m_placeLabelsTimer.timerId()) {
+        m_placeLabelsTimer.stop();
+        this->placeLabels();
     }
 }
 
@@ -586,13 +590,20 @@ void CharacterRelationshipGraph::load()
         return;
     }
 
-    // If the graph is being requested for a specific scene, then we will have
-    // to consider this character, only and only if it shows up in the scene
-    // or is related to one of the characters in the scene.
-    const QStringList sceneCharacterNames = m_character.isNull()
-            ? (m_scene.isNull() ? QStringList() : m_scene->characterNames())
-            : QStringList() << m_character->name();
-    const QList<Character *> sceneCharacters = m_structure->findCharacters(sceneCharacterNames);
+    const QStringList sceneCharacterNames =
+            m_scene.isNull() ? QStringList() : m_scene->characterNames();
+    auto isInScene = [&sceneCharacterNames](const Character *character) {
+        if (sceneCharacterNames.contains(character->name(), Qt::CaseInsensitive))
+            return true;
+
+        const QStringList aliases = character->aliases();
+        for (const QString &alias : aliases) {
+            if (sceneCharacterNames.contains(alias.trimmed(), Qt::CaseInsensitive))
+                return true;
+        }
+
+        return false;
+    };
 
     // Lets fetch information about the graph as previously placed by the user.
     const QJsonObject previousGraphJson =
@@ -608,24 +619,14 @@ void CharacterRelationshipGraph::load()
     // dont have any relationship with anybody else in the screenplay.
     graphs.append(GraphLayout::Graph());
 
+    QRectF boundingRect(m_leftMargin, m_topMargin, 0, 0);
+
     const QList<Character *> characters = m_structure->charactersModel()->list();
     for (Character *character : characters) {
         // If the graph is being requested for a specific scene, then we will have
-        // to consider this character, only and only if it shows up in the scene
-        // or is related to one of the characters in the scene.
-        if (!m_scene.isNull()) {
-            bool include = sceneCharacters.contains(character);
-            if (!include) {
-                for (Character *sceneCharacter : sceneCharacters) {
-                    include = character->isRelatedTo(sceneCharacter);
-                    if (include)
-                        break;
-                }
-            }
-
-            if (!include)
-                continue;
-        }
+        // to consider this character, only and only if it shows up in the scene.
+        if (!m_scene.isNull() && !isInScene(character))
+            continue;
 
         // If graph is being requested for a specific character, then we have to
         // consider only those characters with whom it has a direct relationship.
@@ -638,9 +639,19 @@ void CharacterRelationshipGraph::load()
 
         CharacterRelationshipGraphNode *node = new CharacterRelationshipGraphNode(this);
         node->setCharacter(character);
-        node->setRect(QRectF(QPointF(0, 0), m_nodeSize));
-        if (!m_scene.isNull())
-            node->setMarked(sceneCharacters.contains(node->character()));
+        node->setRect(
+                QRectF(QPointF(-m_nodeSize.width() / 2, -m_nodeSize.height() / 2), m_nodeSize));
+
+        const QJsonObject rectJson = previousGraphJson.value(character->name()).toObject();
+        const QRectF rect(rectJson.value("x").toDouble(), rectJson.value("y").toDouble(),
+                          rectJson.value("width").toDouble(), rectJson.value("height").toDouble());
+        if (rect.isValid()) {
+            node->setRect(rect);
+            node->setPosition(rect.center());
+            node->m_placedByUser = true;
+            boundingRect |= rect;
+        }
+
         nodes.append(node);
         nodeMap[character] = node;
     }
@@ -704,6 +715,9 @@ void CharacterRelationshipGraph::load()
         int col = 0;
         QPointF pos;
         for (GraphLayout::AbstractNode *agnode : std::as_const(graph.nodes)) {
+            if (!agnode->canBeMoved())
+                continue;
+
             CharacterRelationshipGraphNode *node =
                     qobject_cast<CharacterRelationshipGraphNode *>(agnode->containerObject());
             node->move(pos);
@@ -754,7 +768,6 @@ void CharacterRelationshipGraph::load()
     auto longerText = [](const QString &s1, const QString &s2) {
         return s1.length() > s2.length() ? s1 : s2;
     };
-    QRectF boundingRect(m_leftMargin, m_topMargin, 0, 0);
     int graphIndex = 0;
     for (const GraphLayout::Graph &graph : std::as_const(graphs)) {
         const int i = graphIndex++;
@@ -783,29 +796,27 @@ void CharacterRelationshipGraph::load()
 
         // Compute bounding rect of the nodes.
         QRectF graphRect;
+        bool anchored = false;
         for (GraphLayout::AbstractNode *agnode : std::as_const(graph.nodes)) {
             CharacterRelationshipGraphNode *gnode =
                     qobject_cast<CharacterRelationshipGraphNode *>(agnode->containerObject());
+            if (gnode->m_placedByUser)
+                anchored = i >= 1;
+            else
+                graphRect |= gnode->rect();
+        }
 
-            const Character *character = gnode->character();
+        if (graphRect.isNull())
+            continue;
 
-            const QJsonValue rectJsonValue = previousGraphJson.value(character->name());
-            if (!rectJsonValue.isUndefined() && rectJsonValue.isObject()) {
-                const QJsonObject rectJson = rectJsonValue.toObject();
-                const QRectF rect(rectJson.value("x").toDouble(), rectJson.value("y").toDouble(),
-                                  rectJson.value("width").toDouble(),
-                                  rectJson.value("height").toDouble());
-                if (rect.isValid()) {
-                    gnode->setRect(rect);
-                    gnode->m_placedByUser = true;
-                }
-            }
-
-            graphRect |= gnode->rect();
+        if (anchored) {
+            boundingRect |= graphRect;
+            continue;
         }
 
         // Move the nodes such that they are layed out in a row.
-        const QPointF dp = -graphRect.topLeft() + boundingRect.topRight();
+        const qreal gap = boundingRect.isNull() ? 0 : 100;
+        const QPointF dp = -graphRect.topLeft() + boundingRect.topRight() + QPointF(gap, 0);
         for (GraphLayout::AbstractNode *agnode : std::as_const(graph.nodes)) {
             CharacterRelationshipGraphNode *gnode =
                     qobject_cast<CharacterRelationshipGraphNode *>(agnode->containerObject());
@@ -819,8 +830,6 @@ void CharacterRelationshipGraph::load()
         graphRect.moveTopLeft(graphRect.topLeft() + dp);
 
         boundingRect |= graphRect;
-        if (i < graphs.size() - 1)
-            boundingRect.setRight(boundingRect.right() + 100);
     }
 
     for (CharacterRelationshipGraphNode *node : std::as_const(nodes))
@@ -830,6 +839,8 @@ void CharacterRelationshipGraph::load()
     for (CharacterRelationshipGraphEdge *edge : std::as_const(edges)) {
         connect(edge->relationship(), &Relationship::aboutToDelete, this,
                 &CharacterRelationshipGraph::loadLater, Qt::UniqueConnection);
+        connect(edge, &CharacterRelationshipGraphEdge::pathChanged, this,
+                &CharacterRelationshipGraph::placeLabelsLater);
         edge->setEvaluatePathAllowed(true);
     }
 
@@ -850,6 +861,57 @@ void CharacterRelationshipGraph::load()
 void CharacterRelationshipGraph::loadLater()
 {
     m_loadTimer.start(0, this);
+}
+
+void CharacterRelationshipGraph::placeLabels()
+{
+    const QFontMetricsF fm(qApp->font());
+    const int nrCandidates = 11;
+
+    QList<QRectF> obstacles;
+    const QList<CharacterRelationshipGraphNode *> nodes = m_nodes.list();
+    for (const CharacterRelationshipGraphNode *node : nodes)
+        obstacles.append(node->rect());
+
+    const QList<CharacterRelationshipGraphEdge *> edges = m_edges.list();
+    for (CharacterRelationshipGraphEdge *edge : edges) {
+        const QPainterPath path = edge->path();
+        if (path.isEmpty() || edge->relationship() == nullptr)
+            continue;
+
+        QRectF labelRect(0, 0, fm.horizontalAdvance(edge->relationship()->name()) + 10,
+                         fm.height() + 4);
+        QRectF bestRect;
+        qreal bestPercent = 0.5;
+        qreal bestOverlap = -1;
+        for (int i = 0; i < nrCandidates; i++) {
+            const qreal percent = 0.5 + (i % 2 ? 0.06 : -0.06) * ((i + 1) / 2);
+            labelRect.moveCenter(path.pointAtPercent(percent));
+
+            qreal overlap = 0;
+            for (const QRectF &obstacle : std::as_const(obstacles)) {
+                const QRectF common = labelRect.intersected(obstacle);
+                overlap += common.width() * common.height();
+            }
+
+            if (bestOverlap < 0 || overlap < bestOverlap) {
+                bestRect = labelRect;
+                bestPercent = percent;
+                bestOverlap = overlap;
+            }
+
+            if (qFuzzyIsNull(bestOverlap))
+                break;
+        }
+
+        edge->setLabelPercent(bestPercent);
+        obstacles.append(bestRect);
+    }
+}
+
+void CharacterRelationshipGraph::placeLabelsLater()
+{
+    m_placeLabelsTimer.start(50, this);
 }
 
 void CharacterRelationshipGraph::evaluateTitle()

@@ -196,9 +196,22 @@ Rectangle {
                 }
 
                 Item {
+                    id: _edgeLabelItems
+
+                    z: _canvas.activeCharacter ? 2 : -1
+
+                    Repeater {
+                        id: _edgeLabelItemsRepeater
+                        model: _graph.edges
+                        delegate: _crGraphEdgeLabelDelegate
+                    }
+                }
+
+                Item {
                     anchors.fill: _canvas.selectedNodeItem
 
                     visible: _canvas.selectedNodeItem
+                    z: 3
 
                     BoxShadow {
                         anchors.fill: _floatingToolBarArea
@@ -574,7 +587,7 @@ Rectangle {
                     anchors.fill: _infoLabel
                     anchors.margins: -4
 
-                    color: _nodeItem.node.marked ? Runtime.colors.accent.a700.background : Runtime.colors.tintTx(_nodeItem.character.color, Runtime.colors.sceneControlTint)
+                    color: Runtime.colors.tintTx(_nodeItem.character.color, Runtime.colors.sceneControlTint)
                     opacity: _nodeItem.character.photos.length === 0 ? 1 : 0.8
                     radius: 4
 
@@ -685,41 +698,62 @@ Rectangle {
                 return 1
             }
 
-            Rectangle {
-                x: _crGraphEdge.modelData.labelPosition.x - width/2
-                y: _crGraphEdge.modelData.labelPosition.y - height/2
-                width: _nameLabel.width + 10
-                height: _nameLabel.height + 4
+            onPathStringChanged: setPathFromString(pathString)
+        }
+    }
 
-                color: _nameLabelMouseArea.containsMouse ? Runtime.colors.accent.c700.background : Runtime.colors.primary.c700.background
-                rotation: _crGraphEdge.modelData.labelAngle
+    Component {
+        id: _crGraphEdgeLabelDelegate
 
-                SctLabel {
-                    id: _nameLabel
+        Rectangle {
+            id: _crGraphEdgeLabel
 
-                    anchors.centerIn: parent
+            required property int index
+            required property var modelData
 
-                    color: _nameLabelMouseArea.containsMouse ? Runtime.colors.accent.c700.text : Runtime.colors.primary.c700.text
-                    horizontalAlignment: Text.AlignHCenter
-                    text: _crGraphEdge.modelData.relationship.name
-
-                    font.pointSize: Math.floor(Runtime.notebookFontPointSize*0.75)
-                }
-
-                MouseArea {
-                    id: _nameLabelMouseArea
-
-                    anchors.fill: parent
-
-                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    enabled: !Scrite.document.readOnly
-                    hoverEnabled: enabled
-
-                    onClicked: RelationshipNameEditorDialog.launch(_crGraphEdge.modelData.relationship)
-                }
+            Behavior on opacity {
+                enabled: Runtime.applicationSettings.enableAnimations
+                NumberAnimation { duration: Runtime.stdAnimationDuration }
             }
 
-            onPathStringChanged: setPathFromString(pathString)
+            x: modelData.labelPosition.x - width/2
+            y: modelData.labelPosition.y - height/2
+            width: _nameLabel.width + 10
+            height: _nameLabel.height + 4
+
+            color: _nameLabelMouseArea.containsMouse ? Runtime.colors.accent.c700.background : Runtime.colors.primary.c700.background
+            rotation: modelData.labelAngle
+            visible: opacity > 0
+
+            opacity: {
+                if(_canvas.activeCharacter)
+                    return (modelData.relationship.of === _canvas.activeCharacter || modelData.relationship.withCharacter === _canvas.activeCharacter) ? 1 : 0
+                return 1
+            }
+
+            SctLabel {
+                id: _nameLabel
+
+                anchors.centerIn: parent
+
+                color: _nameLabelMouseArea.containsMouse ? Runtime.colors.accent.c700.text : Runtime.colors.primary.c700.text
+                horizontalAlignment: Text.AlignHCenter
+                text: _crGraphEdgeLabel.modelData.relationship.name
+
+                font.pointSize: Math.floor(Runtime.notebookFontPointSize*0.75)
+            }
+
+            MouseArea {
+                id: _nameLabelMouseArea
+
+                anchors.fill: parent
+
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                enabled: !Scrite.document.readOnly
+                hoverEnabled: enabled
+
+                onClicked: RelationshipNameEditorDialog.launch(_crGraphEdgeLabel.modelData.relationship)
+            }
         }
     }
 

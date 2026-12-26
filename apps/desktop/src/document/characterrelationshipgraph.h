@@ -46,16 +46,6 @@ public:
     Q_SIGNAL void characterChanged();
 
     // clang-format off
-    Q_PROPERTY(bool marked
-               READ isMarked
-               WRITE setMarked
-               NOTIFY markedChanged)
-    // clang-format on
-    void setMarked(bool val);
-    bool isMarked() const { return m_marked; }
-    Q_SIGNAL void markedChanged();
-
-    // clang-format off
     Q_PROPERTY(QRectF rect
                READ rect
                NOTIFY rectChanged)
@@ -101,7 +91,6 @@ protected:
 
 private:
     QRectF m_rect;
-    bool m_marked = false;
     bool m_placedByUser = false;
     ExecLaterTimer m_updateRectTimer;
     QObjectProperty<QQuickItem> m_item;
@@ -160,9 +149,10 @@ public:
     // clang-format off
     Q_PROPERTY(QPointF labelPosition
                READ labelPosition
-               NOTIFY pathChanged)
+               NOTIFY labelPositionChanged)
     // clang-format on
     QPointF labelPosition() const { return m_labelPos; }
+    Q_SIGNAL void labelPositionChanged();
 
     // clang-format off
     Q_PROPERTY(qreal labelAngle
@@ -190,12 +180,15 @@ protected:
     void setRelationship(Relationship *val);
     void resetRelationship();
     void setPath(const QPainterPath &val);
+    void setLabelPercent(qreal val);
+    void updateLabelPosition();
     void setForwardLabel(const QString &val);
     void setReverseLabel(const QString &val);
 
 private:
     QPointF m_labelPos;
     qreal m_labelAngle = 0;
+    qreal m_labelPercent = 0.5;
     QPainterPath m_path;
     QString m_forwardLabel;
     QString m_reverseLabel;
@@ -406,6 +399,8 @@ private:
     void resetCharacter();
     void load();
     void loadLater();
+    void placeLabels();
+    void placeLabelsLater();
     void evaluateTitle();
     void markDirty() { this->setDirty(true); }
     void setDirty(bool val);
@@ -426,6 +421,7 @@ private:
     bool m_componentLoaded = false;
     QRectF m_graphBoundingRect = QRectF(0, 0, 500, 500);
     ExecLaterTimer m_loadTimer;
+    ExecLaterTimer m_placeLabelsTimer;
     ErrorReport *m_errorReport = new ErrorReport(this);
     QObjectProperty<Character> m_character;
     QObjectProperty<Structure> m_structure;

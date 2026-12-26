@@ -1307,10 +1307,14 @@ bool Character::rename(const QString &givenName)
                 // Create relationships in the merged character, that mimic those in this one.
                 for (int i = 0; i < m_relationships.objectCount(); i++) {
                     Relationship *relationship = m_relationships.at(i);
-                    if (relationship->of() == this)
-                        mergeWith->addRelationship(relationship->name(), relationship->with());
+                    Character *with = relationship->with();
+                    if (with == nullptr)
+                        continue;
+
+                    if (relationship->direction() == Relationship::OfWith)
+                        mergeWith->addRelationship(relationship->name(), with);
                     else
-                        relationship->with()->addRelationship(relationship->name(), mergeWith);
+                        with->addRelationship(relationship->name(), mergeWith);
                 }
             }
 
@@ -2020,8 +2024,6 @@ bool Character::isRelatedToImpl(Character *with, QStack<Character *> &stack) con
 
         stack.push(rwith);
         const bool flag = rwith->isRelatedToImpl(with, stack);
-        stack.pop();
-
         if (flag)
             return flag;
     }

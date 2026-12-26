@@ -40,6 +40,7 @@ struct LayoutState
     qreal maxDimension = 0; // largest width or height among all nodes
     qreal padding = 0; // breathing space around nodes
     qreal idealLength = 0; // ideal centre-to-centre distance between connected nodes
+    QSizeF spacing;
 };
 
 qreal vectorLength(const QPointF &p)
@@ -284,9 +285,10 @@ void runStressMajorization(const LayoutState &state, const QVector<QVector<int>>
 void removeOverlaps(const LayoutState &state, QVector<QPointF> &positions)
 {
     const int n = state.nrNodes;
-    const qreal margin = state.padding / 2;
+    const qreal xMargin = state.spacing.width() / 2;
+    const qreal yMargin = state.spacing.height() / 2;
 
-    for (int pass = 0; pass < 100; pass++) {
+    for (int pass = 0; pass < 500; pass++) {
         bool overlapped = false;
 
         for (int i = 0; i < n - 1; i++) {
@@ -297,15 +299,15 @@ void removeOverlaps(const LayoutState &state, QVector<QPointF> &positions)
                     continue;
 
                 const QRectF r1 = boxAt(positions.at(i), state.sizes.at(i))
-                                          .adjusted(-margin, -margin, margin, margin);
+                                          .adjusted(-xMargin, -yMargin, xMargin, yMargin);
                 const QRectF r2 = boxAt(positions.at(j), state.sizes.at(j))
-                                          .adjusted(-margin, -margin, margin, margin);
-                if (!r1.intersects(r2))
+                                          .adjusted(-xMargin, -yMargin, xMargin, yMargin);
+                const QRectF overlap = r1.intersected(r2);
+                if (qMin(overlap.width(), overlap.height()) < 0.5)
                     continue;
 
                 overlapped = true;
 
-                const QRectF overlap = r1.intersected(r2);
                 QPointF shift; // how much to move node i away from node j
                 if (overlap.width() < overlap.height())
                     shift = QPointF(positions.at(i).x() < positions.at(j).x() ? -overlap.width()
@@ -328,6 +330,37 @@ void removeOverlaps(const LayoutState &state, QVector<QPointF> &positions)
 
         if (!overlapped)
             break;
+    }
+}
+
+void moveToFreeSpots(const LayoutState &state, QVector<QPointF> &positions)
+{
+    const qreal margin = state.padding / 2;
+    const qreal step = qMax(state.maxDimension / 2, state.padding);
+    const int nrDirections = 16;
+
+    auto isFree = [&](int index, const QPointF &centre) {
+        const QRectF box = boxAt(centre, state.sizes.at(index))
+                                   .adjusted(-margin, -margin, margin, margin);
+        for (int i = 0; i < state.nrNodes; i++) {
+            if (i != index && box.intersects(boxAt(positions.at(i), state.sizes.at(i))))
+                return false;
+        }
+        return true;
+    };
+
+    for (int i = 0; i < state.nrNodes; i++) {
+        if (!state.movable.at(i))
+            continue;
+
+        const QPointF centre = positions.at(i);
+        QPointF spot = centre;
+        for (int attempt = 0; !isFree(i, spot); attempt++) {
+            const qreal radius = step * (1 + attempt / nrDirections);
+            const qreal angle = 2 * M_PI * (attempt % nrDirections) / nrDirections;
+            spot = centre + QPointF(radius * qCos(angle), radius * qSin(angle));
+        }
+        positions[i] = spot;
     }
 }
 
@@ -402,6 +435,119 @@ qreal evaluateLayout(const LayoutState &state, const QVector<QPointF> &positions
             + edgeLengthVariation * 5.0 + areaRatio;
 }
 
+qreal nodeClutter(const LayoutState &state, const QVector<QPointF> &positions, int index)
+{
+    const qreal margin = state.padding / 2;
+    auto lineOf = [&](const QPair<int, int> &edge) {
+        return QLineF(positions.at(edge.first), positions.at(edge.second));
+    };
+    auto isOverNode = [&](const QLineF &line, int node) {
+        return segmentIntersectsRect(line,
+                                     boxAt(positions.at(node), state.sizes.at(node))
+                                             .adjusted(-margin, -margin, margin, margin));
+    };
+
+    int nrCrossings = 0;
+    int nrEdgesOverNodes = 0;
+    for (const QPair<int, int> &edge : state.edges) {
+        const QLineF line = lineOf(edge);
+        if (edge.first != index && edge.second != index) {
+            if (isOverNode(line, index))
+                ++nrEdgesOverNodes;
+            continue;
+        }
+
+        for (int k = 0; k < state.nrNodes; k++) {
+            if (k != edge.first && k != edge.second && isOverNode(line, k))
+                ++nrEdgesOverNodes;
+        }
+
+        const int neighbour = edge.first == index ? edge.second : edge.first;
+        for (const QPair<int, int> &other : state.edges) {
+            if (other.first == index || other.second == index || other.first == neighbour
+                || other.second == neighbour)
+                continue;
+            if (line.intersects(lineOf(other)) == QLineF::BoundedIntersection)
+                ++nrCrossings;
+        }
+    }
+
+    return nrCrossings * 10.0 + nrEdgesOverNodes * 15.0;
+}
+
+qreal nodeStretch(const LayoutState &state, const QVector<QPointF> &positions, int index)
+{
+    qreal length = 0;
+    for (int neighbour : state.adjacency.at(index))
+        length += vectorLength(positions.at(index) - positions.at(neighbour));
+    return 2.0 * length / state.idealLength;
+}
+
+void reduceClutter(const LayoutState &state, QVector<QPointF> &positions, qint64 maxTime)
+{
+    const int nrDirections = 16;
+    const int nrRings = 6;
+    const int maxPasses = 10;
+    const qreal step = state.idealLength / 3;
+
+    auto isSpacious = [&](int index) {
+        const QRectF box = boxAt(positions.at(index), state.sizes.at(index))
+                                   .adjusted(-state.spacing.width(), -state.spacing.height(),
+                                             state.spacing.width(), state.spacing.height());
+        for (int i = 0; i < state.nrNodes; i++) {
+            if (i != index && box.intersects(boxAt(positions.at(i), state.sizes.at(i))))
+                return false;
+        }
+        return true;
+    };
+
+    QElapsedTimer timer;
+    timer.start();
+
+    for (int pass = 0; pass < maxPasses; pass++) {
+        bool improved = false;
+
+        for (int i = 0; i < state.nrNodes; i++) {
+            if (timer.elapsed() >= maxTime)
+                return;
+
+            if (!state.movable.at(i))
+                continue;
+
+            const qreal clutter = nodeClutter(state, positions, i);
+            if (qFuzzyIsNull(clutter))
+                continue;
+
+            const QPointF centre = positions.at(i);
+            QPointF bestSpot = centre;
+            qreal bestCost = clutter + nodeStretch(state, positions, i);
+            const qreal currentCost = bestCost;
+
+            for (int candidate = 0; candidate < nrRings * nrDirections; candidate++) {
+                const qreal radius = step * (1 + candidate / nrDirections);
+                const qreal angle = 2 * M_PI * (candidate % nrDirections) / nrDirections;
+                positions[i] = centre + QPointF(radius * qCos(angle), radius * qSin(angle));
+                if (!isSpacious(i))
+                    continue;
+
+                const qreal cost =
+                        nodeClutter(state, positions, i) + nodeStretch(state, positions, i);
+                if (cost < bestCost) {
+                    bestCost = cost;
+                    bestSpot = positions.at(i);
+                }
+            }
+
+            positions[i] = bestSpot;
+            if (currentCost - bestCost > 0.01)
+                improved = true;
+        }
+
+        if (!improved)
+            break;
+    }
+}
+
 }
 
 ForceDirectedLayout::ForceDirectedLayout() { }
@@ -471,7 +617,9 @@ bool ForceDirectedLayout::layout(const Graph &graph)
 
     state.padding = qMax(state.maxDimension * 0.1, 10.0);
     state.idealLength =
-            state.maxDimension + qMax(this->minimumEdgeLength(), 0.0) + 2 * state.padding;
+            state.maxDimension + qMax(this->minimumEdgeLength(), 0.0) + 4 * state.padding;
+    state.spacing.setWidth(state.idealLength - state.maxDimension);
+    state.spacing.setHeight(qMin(state.spacing.width(), 6 * state.padding));
 
     // Attempt the layout from several starting positions, and pick the best one. The first
     // attempt always runs to completion; others are attempted only within the time budget.
@@ -502,6 +650,7 @@ bool ForceDirectedLayout::layout(const Graph &graph)
 
         runStressMajorization(state, hops, positions, nrIterationsPerAttempt);
         removeOverlaps(state, positions);
+        moveToFreeSpots(state, positions);
 
         const qreal score = evaluateLayout(state, positions);
         if (score < bestScore) {
@@ -509,6 +658,8 @@ bool ForceDirectedLayout::layout(const Graph &graph)
             bestPositions = positions;
         }
     }
+
+    reduceClutter(state, bestPositions, this->maxTime());
 
     // Apply the best placement
     for (int i = 0; i < state.nrNodes; i++) {
