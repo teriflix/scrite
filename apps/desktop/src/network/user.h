@@ -93,6 +93,12 @@ public:
     QString appVersion;
 
     // clang-format off
+    Q_PROPERTY(QString appVariation
+               MEMBER appVariation)
+    // clang-format on
+    QString appVariation;
+
+    // clang-format off
     Q_PROPERTY(QStringList pastAppVersions
                MEMBER pastAppVersions)
     // clang-format on

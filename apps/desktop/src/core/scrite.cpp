@@ -186,18 +186,23 @@ void Scrite::launchLegacyUninstaller(const QString &path)
 #endif
 }
 
+static QString licenseAcceptedKey()
+{
+    QString key = QStringLiteral("LicenseAccepted/") + QStringLiteral(SCRITE_VERSION);
+#ifdef SCRITE_VARIATION
+    key += QStringLiteral("/") + QStringLiteral(SCRITE_VARIATION);
+#endif
+    return key;
+}
+
 bool Scrite::isLicenseAccepted()
 {
-    return Application::instance()
-            ->settings()
-            ->value(QStringLiteral("LicenseAccepted/") + QStringLiteral(SCRITE_VERSION), false)
-            .toBool();
+    return Application::instance()->settings()->value(licenseAcceptedKey(), false).toBool();
 }
 
 void Scrite::acceptLicense()
 {
-    Application::instance()->settings()->setValue(
-            QStringLiteral("LicenseAccepted/") + QStringLiteral(SCRITE_VERSION), true);
+    Application::instance()->settings()->setValue(licenseAcceptedKey(), true);
 }
 
 QString Scrite::licenseText()

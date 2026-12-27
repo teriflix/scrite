@@ -990,7 +990,12 @@ QJsonObject AppRequestActivationCodeRestApiCall::data() const
              { "platform", Utils::Platform::typeString() },
              { "platformVersion", Utils::Platform::osVersionString() },
              { "platformType", Utils::Platform::architectureString() },
-             { "appVersion", QStringLiteral(SCRITE_VERSION) } };
+             { "appVersion", QStringLiteral(SCRITE_VERSION) }
+#ifdef SCRITE_VARIATION
+             ,
+             { "appVariation", QStringLiteral(SCRITE_VARIATION) }
+#endif
+    };
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1271,7 +1276,12 @@ QJsonObject InstallationUpdateRestApiCall::data() const
              { "platformVersion", Utils::Platform::osVersionString() },
              { "platformType", Utils::Platform::architectureString() },
              { "appVersion", QStringLiteral(SCRITE_VERSION) },
-             { "hostName", Utils::Platform::hostName() } };
+             { "hostName", Utils::Platform::hostName() }
+#ifdef SCRITE_VARIATION
+             ,
+             { "appVariation", QStringLiteral(SCRITE_VARIATION) }
+#endif
+    };
 }
 
 void InstallationUpdateRestApiCall::setResponse(const QJsonObject &val)

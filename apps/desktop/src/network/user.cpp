@@ -77,6 +77,7 @@ UserInstallationInfo::UserInstallationInfo(const QJsonObject &object)
     this->platformVersion = object.value("platformVersion").toString();
     this->platformType = object.value("platformType").toString();
     this->appVersion = object.value("appVersion").toString();
+    this->appVariation = object.value("appVariation").toString();
     this->hostName = object.value("hostName").toString();
     this->pastAppVersions = JsonArrayToStringList(object.value("appVersions").toArray());
     this->creationDate =
@@ -843,6 +844,9 @@ void User::checkIfInstallationInfoNeedsUpdate()
 
         if (deviceInfo.isValid()
             && deviceInfo.appVersion == Application::instance()->versionAsString()
+#ifdef SCRITE_VARIATION
+            && deviceInfo.appVariation == QStringLiteral(SCRITE_VARIATION)
+#endif
             && deviceInfo.hostName == Utils::Platform::hostName()
             && deviceInfo.platform == Utils::Platform::typeString()
             && deviceInfo.platformVersion == Utils::Platform::osVersionString()
