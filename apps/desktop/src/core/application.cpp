@@ -141,8 +141,11 @@ Application::Application(int &argc, char **argv, const QVersionNumber &version)
     this->setFont(QFont(QStringLiteral("Rubik")));
 
     this->setWindowIcon(QIcon(":/images/appicon.png"));
-    this->setBaseWindowTitle(Application::applicationName() + " "
-                             + Application::applicationVersion());
+    this->setBaseWindowTitle(Application::applicationName() +
+#ifdef SCRITE_VARIATION
+                             +"-" + QStringLiteral(SCRITE_VARIATION)
+#endif
+                             + " " + Application::applicationVersion());
 
     const QString settingsFile =
             QDir(Application::appDataLocation()).absoluteFilePath("settings.ini");
