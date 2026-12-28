@@ -21,12 +21,14 @@ for different purposes:
 When you have a screenplay open in Scrite, click on the Export menu to get a
 list of export options.
 
-<img src="../images/exports/001-export-options.jpg" width="60%"/>
+<img src="../images/exports/001-export-options.jpg"
+alt="The Export menu on the toolbar" width="500"/>
 
 Another way to get to export options is by typing `Export` into the [Command
 Center](./user-interface.md#command-center).
 
-<img src="../images/exports/002-export-options.jpg" width="100%"/>
+<img src="../images/exports/002-export-options.jpg"
+alt="Export options in the Command Center" width="800"/>
 
 As you can notice the `Ctrl+P` shortcut is assigned to PDF Export by default.
 You can assign a shortcut of your choice to all other export options.
@@ -43,7 +45,8 @@ Center](./user-interface.md#command-center), or by using the
 [shortcut](./user-interface.md#keyboard-shortcuts) `Ctrl+P`, you will see a
 dialog box like this.
 
-<img src="../images/exports/003-pdf-export.jpg" width="85%"/>
+<img src="../images/exports/003-pdf-export.jpg"
+alt="The Export to PDF dialog" width="700"/>
 
 This dialog box presents several options to customize the way in which you
 generate the PDF export. Listed below are the options
@@ -52,7 +55,7 @@ generate the PDF export. Listed below are the options
 |------|-----------|
 |List characters for each scene|When checked, [character names](./screenplay.md#characters-and-dialogue) are listed below each scene heading in the PDF file.|
 |Include title & synopsis of each scene, if available|When checked, [synopsis and title](./screenplay-advanced.md#scene-meta-data) for each scene is included in a box directly below scene heading of each scene.|
-|Include featured image for scene, if availale|When checked, the [featured image](./screenplay-advanced.md#featured-image) of each scene will be embedded right after the scene heading of each scene.|
+|Include featured image for scene, if available|When checked, the [featured image](./screenplay-advanced.md#featured-image) of each scene will be embedded right after the scene heading of each scene.|
 |Use scene colors as background for scene headings|When checked, [color assigned to the scene](./screenplay-advanced.md#color-coding-scenes) is used as background to the scene heading in PDF.|
 |Include scene comments, if available|When checked, any [comments captured against the scene](./screenplay-advanced.md#comments) will also be included in the PDF file.|
 |Include scene content|This is checked by default, and it ensures that [scene content](./quickstart.md#typing-scene-content) is included in the PDF|
@@ -64,24 +67,29 @@ generate the PDF export. Listed below are the options
 |Use a single font, instead of separate ones for each language|This is checked by default.|
 |Always include original dialogue variation|This is checked by default. When a dialogue is showing another [variation](./screenplay-advanced.md#dialogue-variations), the original is printed too.|
 |Print each scene on a new page|When checked, each scene is generated on a new page. This option is especially useful when you want to print the PDF file and distribute preproduction work for scenes among various AD teams.|
-|Print each act on a new scene|When checked, it ensures that each act is generated on a new page in the PDF.|
+|Print each act on a new page|When checked, it ensures that each act is generated on a new page in the PDF.|
 |Include act breaks|When checked, it ensures that act breaks are clearly stated in the PDF.|
 
 In addition to the checkable options stated above, you can customize the
 [watermark text and comment](./screenplay-advanced.md#page-setup-and-watermark) to
 optionally include in header or footer for this specific PDF file.
 
-<img src="../images/exports/004-pdf-export.jpg" width="85%"/>
+<!-- by hand: 004-pdf-export.jpg is a clean picture. Draw a box around
+Watermark and Comment. -->
+
+<img src="../images/exports/004-pdf-export.jpg"
+alt="Watermark and comment, at the bottom of the Export to PDF dialog" width="700"/>
 
 Upon clicking the `Generate PDF` button in the export dialog box, a PDF file is
-generated and displayed for preview. To save this file, click on the `Save As`
+generated and displayed for preview. To save this file, click on the `Save PDF`
 button along the bottom bar and select a location to save the file.
 
-<img src="../images/exports/005-pdf-export.jpg" width="100%"/>
+<img src="../images/exports/005-pdf-export.jpg"
+alt="The PDF preview, with the Save PDF menu open" width="800"/>
 
 > NOTE: Language fonts are bundled into the PDF so that they render exactly as
 > displayed on your computer anywhere they get opened. We recommend generating
-> PDFs with watermark to make it difficult for anybody to plagarize your work.
+> PDFs with watermark to make it difficult for anybody to plagiarize your work.
 
 ## Final Draft
 
@@ -96,7 +104,11 @@ When you select Final Draft from the [export menu](#export-menu), or [Command
 Center](./user-interface.md#command-center), you will see a dialog box like
 this.
 
-<img src="../images/exports/006-final-draft.jpg" width="85%"/>
+<!-- by hand: 006-final-draft.jpg is a clean picture. Draw an arrow to
+Change path, because the text below refers to it. -->
+
+<img src="../images/exports/006-final-draft.jpg"
+alt="The Export to Final Draft dialog" width="700"/>
 
 By default files exported are stored in the Downloads folder within your HOME
 directory, but you can select any path you like by clicking on the `Change Path`
@@ -110,13 +122,14 @@ configure the following additional options:
 |Option|Description|
 |------|-----------|
 |Explicitly mark text-fragments of different languages|When checked, Scrite will mark text-fragments for each language and assign a font for use while rendering it in Final Draft app. Please note that it is not possible to embed fonts into FDX files, so it is possible that the Final Draft app itself may not use the suggested font. If unchecked, then Final Draft will use a single font for all languages which is typically `Courier Final Draft`.|
-|Include scene synopsis|When checked, Scrite will include scene syposis for each scene whereever available.|
+|Include scene synopsis|When checked, Scrite will include scene synopsis for each scene wherever available.|
 
 Click on the `Export` button in the dialog box to export the FDX file. Typically
 Scrite will launch a `Finder` or `File Explorer` window with the exported file
 selected, so that you can quickly open it in another app.
 
-<img src="../images/exports/007-final-draft.jpg" width="100%"/>
+<img src="../images/exports/007-final-draft.jpg"
+alt="The exported file in Final Draft" width="100%"/>
 
 At any point you can [import the changed Final
 Draft](./imports.md#drag-and-drop) file back into Scrite and continue
@@ -169,14 +182,15 @@ When you select Fountain from the [export menu](#export-menu), or [Command
 Center](./user-interface.md#command-center), you will see a dialog box like
 this.
 
-<img src="../images/exports/008-fountain.jpg" width="85%"/>
+<img src="../images/exports/008-fountain.jpg"
+alt="The Export to Fountain dialog" width="700"/>
 
 You can change the file name in the field provided for that, and optionally
 configure the following additional options:
 
 |Option|Description|
 |------|-----------|
-|Use ., @, !, > to explicitly mark scene heading, character, action and transisitions.|When checked, Scrite ensures the use of property [Fountain syntax](https://fountain.io/syntax/) for marking each paragraph type. This is especially useful if your screenplay uses non-English languages.|
+|Use ., @, !, > to explicitly mark scene heading, character, action and transitions.|When checked, Scrite ensures the use of proper [Fountain syntax](https://fountain.io/syntax/) for marking each paragraph type. This is especially useful if your screenplay uses non-English languages.|
 |Use *, ** and _ to highlight italics, bold and underlined text.|When checked, Scrite marks texts formatted as bold, italics and underline.|
 |Include title page fields|This is checked by default, and it writes your title page details at the top of the Fountain file.|
 |Include act breaks|This is checked by default.|
@@ -190,12 +204,13 @@ This is especially useful if you just want to paste the content to another app.
 When exported, typically Scrite will launch a `Finder` or `File Explorer` window
 with the exported file selected, so that you can quickly open it in another app.
 
-<img src="../images/exports/009-fountain.jpg" width="100%"/>
+<img src="../images/exports/009-fountain.jpg"
+alt="The exported file in a Fountain app" width="100%"/>
 
 At any point you can [import the changed Fountain
-File](./imports.md#drag-and-drop) file back into Scrite and continue
+File](./imports.md#drag-and-drop) back into Scrite and continue
 working on it. Successive export & imports will not result in loss of screenplay
-content, however you may need to reformat in parts occassionally.
+content, however you may need to reformat in parts occasionally.
 
 ## Plain Text
 
@@ -208,7 +223,8 @@ When you select Text File from the [export menu](#export-menu), or [Command
 Center](./user-interface.md#command-center), you will see a dialog box like
 this.
 
-<img src="../images/exports/010-plain-text.jpg" width="85%"/>
+<img src="../images/exports/010-plain-text.jpg"
+alt="The Export to Text File dialog" width="700"/>
 
 You can change the file name in the field provided for that, and optionally
 configure the following additional options:
@@ -218,7 +234,7 @@ configure the following additional options:
 |Number of characters per line|The column width to use while generating text files. Scrite wraps texts to the next line once this character limit is reached.|
 |Include scene numbers|When checked, scene numbers are included in the text file.|
 |Include episode and act breaks|When checked, act and episode breaks are included in the text file.|
-|Include scene synopsis.|When checked, scene synposis if available will be included in the text file.|
+|Include scene synopsis.|When checked, scene synopsis if available will be included in the text file.|
 
 Once you are done with the configuration options, you can either click on the
 `Export` option to export to a file, or click on the `Copy to Clipboard` option
@@ -228,12 +244,13 @@ This is especially useful if you just want to paste the content to another app.
 When exported, typically Scrite will launch a `Finder` or `File Explorer` window
 with the exported file selected, so that you can quickly open it in another app.
 
-<img src="../images/exports/011-plain-text.jpg" width="100%"/>
+<img src="../images/exports/011-plain-text.jpg"
+alt="The exported file in a text editor" width="774"/>
 
 At any point you can [import the changed text
-file](./imports.md#drag-and-drop) file back into Scrite and continue
+file](./imports.md#drag-and-drop) back into Scrite and continue
 working on it. Successive export & imports will not result in loss of screenplay
-content, however you may need to reformat in parts occassionally.
+content, however you may need to reformat in parts occasionally.
 
 > NOTE: While Scrite encodes exported text in UTF-8, not all plain-text viewers
 > and editors render unicode fonts properly. Please refer to the documentation
@@ -252,7 +269,8 @@ When you select Open Document Format from the [export menu](#export-menu), or
 [Command Center](./user-interface.md#command-center), you will see a dialog box
 like this.
 
-<img src="../images/exports/012-odf.jpg" width="85%"/>
+<img src="../images/exports/012-odf.jpg"
+alt="The Export to Open Document Format dialog" width="700"/>
 
 You can change the file name in the field provided for that, and optionally
 configure the following additional options:
@@ -261,7 +279,7 @@ configure the following additional options:
 |------|-----------|
 |List characters for each scene|When checked, [character names](./screenplay.md#characters-and-dialogue) are listed below each scene heading in the ODT file.|
 |Include title & synopsis of each scene, if available|When checked, [synopsis and title](./screenplay-advanced.md#scene-meta-data) for each scene is included directly below scene heading of each scene.|
-|Include featured image for scene, if availale|When checked, the [featured image](./screenplay-advanced.md#featured-image) of each scene will be embedded right after the scene heading of each scene.|
+|Include featured image for scene, if available|When checked, the [featured image](./screenplay-advanced.md#featured-image) of each scene will be embedded right after the scene heading of each scene.|
 |Use scene colors as background for scene headings|When checked, [color assigned to the scene](./screenplay-advanced.md#color-coding-scenes) is used as background to the scene heading in ODT.|
 |Include scene comments, if available|When checked, any [comments captured against the scene](./screenplay-advanced.md#comments) will also be included in the ODT file.|
 |Include scene content|This is checked by default, and it ensures that [scene content](./quickstart.md#typing-scene-content) is included in the ODT|
@@ -272,13 +290,14 @@ configure the following additional options:
 |Include act breaks|When checked, act breaks are stated in the document.|
 
 Once you are done with the configuration options, you can click on the `Export`
-option to export to a ODT file. Typically, Scrite will launch a `Finder` or
+option to export to an ODT file. Typically, Scrite will launch a `Finder` or
 `File Explorer` window with the exported file selected, so that you can quickly
 open it in another app.
 
-<img src="../images/exports/013-odf.jpg" width="100%"/>
+<img src="../images/exports/013-odf.jpg"
+alt="The exported file in a word processor" width="100%"/>
 
-At the moment it is not possible to import a ODT or DOCX file in Scrite.
+At the moment it is not possible to import an ODT or DOCX file in Scrite.
 However, you can copy a plain-text representation of the entire screenplay to
 the clipboard and use the [New from Clipboard](./imports.md#new-from-clipboard)
 option to import the copied text into Scrite.
@@ -298,7 +317,8 @@ When you select HTML from the [export menu](#export-menu), or [Command
 Center](./user-interface.md#command-center), you will see a dialog box like
 this.
 
-<img src="../images/exports/014-html.jpg" width="85%"/>
+<img src="../images/exports/014-html.jpg"
+alt="The Export to HTML dialog" width="700"/>
 
 You can change the file name in the field provided for that, and optionally
 configure the following additional options:
@@ -313,19 +333,23 @@ configure the following additional options:
 |Make the HTML mobile friendly|This is checked by default. Text reflows to fit the width of the screen, instead of being laid out on a fixed size page.|
 
 Once you are done with the configuration options, you can click on the `Export`
-option to export to a HTML file. Typically, Scrite will launch a `Finder` or
+option to export to an HTML file. Typically, Scrite will launch a `Finder` or
 `File Explorer` window with the exported file selected, so that you can quickly
 open it in a browser. 
 
+<!-- by hand: 015-html.jpg still shows another screenplay. Export Shuddhi with
+Embed fonts and images turned off, and show the HTML file and its resources folder. -->
+
 > If you turn off `Embed fonts and images in the HTML file`, a resources folder
 > is generated next to it, with the fonts referenced in the HTML file. When you distribute or upload the HTML to a site,
-> please ensure that the fonts folder is also placed on the server in the same
+> please ensure that the resources folder is also placed on the server in the same
 > folder as the `.html` file. <img src="../images/exports/015-html.jpg"
 > width="40%"/>
 
-<img src="../images/exports/016-html.jpg" width="100%"/>
+<img src="../images/exports/016-html.jpg"
+alt="The exported file in a browser" width="100%"/>
 
-At the moment it is not possible to import a HTML file in Scrite.
+You can also [import an HTML file](./imports.md#import-option) into Scrite.
 
 > NOTE: While Scrite encodes formatting options in the generated HTML file, you
 > may notice formatting errors when the file is opened in certain browsers.
@@ -341,7 +365,11 @@ read the screenplay comfortably on a phone, tablet or e-reader.
 |Export with scene colors|When checked, scene colors are used for scene headings.|
 |Include title page|This is checked by default. The cover photo of your title page, if any, becomes the cover of the e-book.|
 
-<!-- screenshot: EPUB export dialog -->
+<img src="../images/exports/017-epub-export.jpg"
+alt="The Export to EPUB dialog" width="700"/>
+
+<img src="../images/exports/018-epub.jpg"
+alt="The exported file in an e-book reader" width="100%"/>
 
 ## Persistent Export Options
 

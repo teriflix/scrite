@@ -1,7 +1,7 @@
 # Reports
 
 Scrite’s **Reports** lets you generate ready‑made, exportable summaries of your screenplay from a
-variety of perspectives. Most reports can be exported as a PDF or ODT file (and some as CSV) and is
+variety of perspectives. Most reports can be exported as a PDF or ODT file (and some as XLSX) and are
 designed to help you analyze, share, or present your work.
 
  - [Character Report](#character-report) – an extract of dialogues for one or more selected
@@ -25,14 +25,16 @@ designed to help you analyze, share, or present your work.
 
 ## Reports Menu
 
-When you have a screenplay open in Scrite, click on the Report menu to get a list of report options.
+When you have a screenplay open in Scrite, click on the Reports menu to get a list of report options.
 
-<img src="../images/reports/001-reports-menu.jpg" width="60%"/>
+<img src="../images/reports/001-reports-menu.jpg"
+alt="The Reports menu on the toolbar" width="500"/>
 
-Another way to get to export options is by typing `Reports` in the [Command
+Another way to get to report options is by typing `Reports` in the [Command
 Center](./user-interface.md#command-center).
 
-<img src="../images/reports/002-report-options.jpg" width="100%"/>
+<img src="../images/reports/002-report-options.jpg"
+alt="The Command Center, listing the reports" width="800"/>
 
 You can assign a shortcut of your choice to frequently used reports to invoke them quickly.
 Additionally, certain reports can be invoked from a scene or character context. We'll look into all
@@ -40,19 +42,21 @@ those details in one or more sections below.
 
 ## Layout of Report Configuration Dialogs
 
-Reports can be finely configured before generating files. Unlike export, the configuration dialog
-box for reports are a bit more elaborate in that they present options across one or more pages.
+Reports can be finely configured before generating files. Unlike exports, the configuration dialog
+boxes for reports are a bit more elaborate in that they present options across one or more pages.
 
-<img src="../images/reports/003-dialog-box-layout.jpg" width="60%"/>
+<img src="../images/reports/003-dialog-box-layout.jpg"
+alt="The pages of a report dialog" width="800"/>
 
 We will not be going through each option in every report within this chapter, but we will broadly
 present the kind of options available in each report. We encourage you to switch pages in a report
 configuration dialog box to explore all options available.
 
-In general 
+In general:
 
-- The **Basic** page lets you select export file type (PDF vs ODT), and specify watermark and
-  comment texts for use in PDF.
+- The **Basic** page lets you select the file type, and specify watermark and comment texts
+  for use in PDF. Most reports offer PDF and ODT. Scene Character Matrix and Scene Metadata offer PDF
+  and spreadsheet (XLSX) instead.
 - The **Options** page lets you toggle one or more options to control report generation
 - Other pages let you filter or lookup aspects of the screenplay to include in the report.
 
@@ -64,13 +68,15 @@ a character’s voice or for creating a character‑specific script.
 Upon invoking this report in the menu or command center, you can switch to the Characters tab to
 select one or more characters whose dialogues you want included in the report.
 
-<img src="../images/reports/004-character-report.jpg" width="85%"/>
+<img src="../images/reports/004-character-report.jpg"
+alt="The Character Report dialog, with two characters selected" width="800"/>
 
 Hit the `Generate` button once you've selected characters to include to see a preview of the report.
 
-<img src="../images/reports/005-character-report.jpg" width="100%"/>
+<img src="../images/reports/005-character-report.jpg"
+alt="The preview of a Character Report" width="100%"/>
 
-The preview can then be saved to disk using the `Save As` option in the dialog box footer bar.
+The preview can then be saved to disk using the `Save PDF` option in the dialog box footer bar.
 
 You can choose whether the report includes scene headings, dialogues and character notes. If you use
 [dialogue variations](./screenplay-advanced.md#dialogue-variations), the original dialogue is included
@@ -79,7 +85,8 @@ alongside the current one in PDF, unless you turn that off.
 This report, and others that support filtering by character names, can be invoked by clicking on the
 character name bubble as well.
 
-<img src="../images/reports/006-character-report.jpg" width="60%"/>
+<img src="../images/reports/006-character-report.jpg"
+alt="The menu of a character, with Character Report highlighted" width="740"/>
 
 ## Character Screenplay
 
@@ -89,26 +96,30 @@ highlighted in yellow. Great for quick reference or for sending a focused script
 Upon invoking this report in the menu or command center, you can switch to the Characters tab to
 select one or more characters whose dialogues you want included in the report.
 
-<img src="../images/reports/007-character-screenplay.jpg" width="85%"/>
+<img src="../images/reports/007-character-screenplay.jpg"
+alt="The Character Screenplay dialog, with two characters selected" width="800"/>
 
 To further filter for scenes that match a keyword or story beat, you can switch to the `Keywords`
 and `Tags` page.
 
-<img src="../images/reports/008-character-screenplay.jpg" width="85%"/>
+<img src="../images/reports/008-character-screenplay.jpg"
+alt="The Character Screenplay dialog, with its Tags page" width="800"/>
 
 Similarly, if you are working on a multi-episode screenplay switch to the `Episodes` page and select
 the episodes you want to filter.
 
 Hit the `Generate` button once you've configured all options.
 
-<img src="../images/reports/009-character-screenplay.jpg" width="100%"/>
+<img src="../images/reports/009-character-screenplay.jpg"
+alt="The preview of a Character Screenplay, with dialogues in yellow" width="100%"/>
 
-The preview can then be saved to disk using the `Save As` option in the dialog box footer bar.
+The preview can then be saved to disk using the `Save PDF` option in the dialog box footer bar.
 
 This report, and others that support filtering by character names, can be invoked by clicking on the
 character name bubble as well.
 
-<img src="../images/reports/010-character-screenplay.jpg" width="60%"/>
+<img src="../images/reports/010-character-screenplay.jpg"
+alt="The menu of a character, with Character Screenplay highlighted" width="740"/>
 
 ## Location Report
 
@@ -118,18 +129,21 @@ appear. Handy for production planning and location scouting.
 Upon invoking this report in the menu or command center, you will see a dialog box like this. This
 is a very simple report so there aren't many options to configure.
 
-<img src="../images/reports/011-location-report.jpg" width="85%"/>
+<img src="../images/reports/011-location-report.jpg"
+alt="The Location Report dialog" width="800"/>
 
 Hit the `Generate` button to generate the report.
 
-<img src="../images/reports/012-location-report.jpg" width="100%"/>
+<img src="../images/reports/012-location-report.jpg"
+alt="The preview of a Location Report" width="100%"/>
 
-The preview can then be saved to disk using the `Save As` option in the dialog box footer bar.
+The preview can then be saved to disk using the `Save PDF` option in the dialog box footer bar.
 
-If you select Open Document Text in the report dialog box, then Scrite will generate an ODT file for
+If you select Open Document Format in the report dialog box, then Scrite will generate an ODT file for
 you with the same contents.
 
-<img src="../images/reports/013-location-report.jpg" width="100%"/>
+<img src="../images/reports/013-location-report.jpg"
+alt="A Location Report opened in a word processor" width="100%"/>
 
 ## Notebook Report
 
@@ -146,22 +160,28 @@ Tab](./notebook.md#notebook-report).
 
 ## Scene‑Character Matrix
 
-Produces a PDF or CSV table that shows which characters appear in each scene. Useful for tracking
-character presence and balancing scenes, and during production planning.
+Produces a PDF or spreadsheet (XLSX) table that shows which characters appear in each scene. Useful
+for tracking character presence and balancing scenes, and during production planning.
 
 Upon invoking this report in the menu or command center, you will see a dialog box like this. 
 
-<img src="../images/reports/015-scene-character-matrix.jpg" width="85%"/>
+<img src="../images/reports/015-scene-character-matrix.jpg"
+alt="The Scene Character Matrix dialog" width="800"/>
 
 By default all characters are selected, but you can shortlist only a subset of characters if you
-like. The PDF report looks like this.
+like.
 
-<img src="../images/reports/016-scene-character-matrix.jpg" width="100%"/>
+The report is saved as a spreadsheet by default. To see a preview, choose PDF on the Basic page before
+you hit `Generate`. The PDF report looks like this.
 
-When exported in ODT format, the app actually generates a CSV file which can then be opened in any
-spreadsheet app.
+<img src="../images/reports/016-scene-character-matrix.jpg"
+alt="The preview of a Scene Character Matrix" width="100%"/>
 
-<img src="../images/reports/017-scene-character-matrix.jpg" width="100%"/>
+With the spreadsheet format, Scrite saves an XLSX file, which can then be opened in any spreadsheet
+app.
+
+<img src="../images/reports/017-scene-character-matrix.jpg"
+alt="A Scene Character Matrix opened in a spreadsheet app" width="100%"/>
 
 ## Scene Metadata Report
 
@@ -192,7 +212,7 @@ section of the report configuration dialog:
 | **Formal Tags** | The structural groups/tags assigned to the scene |
 | **Keywords** | Free‑form keywords attached to the scene |
 | **Start Page** | The page number on which the scene starts |
-| **Page Length** | The scene length expressed in 1/8‑page units |
+| **Page Count (1/8)** | The scene length expressed in 1/8‑page units |
 | **Scene Time** | The estimated screen time for the scene |
 | **Characters** | Comma‑separated list of characters who appear in the scene |
 
@@ -202,28 +222,32 @@ By default the report is saved as an **XLSX** spreadsheet. Columns are auto‑si
 content; the Synopsis column uses word‑wrap so long synopses remain readable. If you switch the
 format to PDF, the report is rendered on **A3 landscape** pages to accommodate the wide table.
 
-<img src="../images/reports/025-scene-metadata-report.jpg" width="100%"/>
+<img src="../images/reports/018-scene-metadata-report.jpg"
+alt="A Scene Metadata Report opened in a spreadsheet app" width="100%"/>
 
 ## Screenplay Subset
 
 Creates a PDF/ODT of a selected subset of scenes. You can choose scenes manually or automatically
 include scenes that match specific keywords, beats, or episodes.
 
-A typical usecase of this report is to extract scenes for a specific location. In the configuration
+A typical use case of this report is to extract scenes for a specific location. In the configuration
 dialog for this report, switch to the `Scenes` page and enter the location name in the filter above
 to get a filtered set of scenes. Then hit `Select All` to select them.
 
-<img src="../images/reports/018-screenplay-subset-report.jpg" width="85%"/>
+<img src="../images/reports/019-screenplay-subset-report.jpg"
+alt="The Screenplay Subset dialog, with scenes of one location selected" width="800"/>
 
 Then hit the `Generate` button to generate a PDF of just the selected scenes.
 
-<img src="../images/reports/019-screenplay-subset-report.jpg" width="100%"/>
+<img src="../images/reports/020-screenplay-subset-report.jpg"
+alt="The preview of a Screenplay Subset" width="100%"/>
 
-Another way to genrate this report is by select a bunch of scenes on the [scene list
+Another way to generate this report is by selecting a bunch of scenes on the [scene list
 panel](./screenplay.md#scene-list-panel), and invoking this report from the `Reports` option of the
 context menu.
 
-<img src="../images/reports/020-screenplay-subset-report.jpg" width="85%"/>
+<img src="../images/reports/021-screenplay-subset-report.jpg"
+alt="Selected scenes in the scene list, with Screenplay Subset in the menu" width="800"/>
 
 Scenes selected on the scene list panel will already show up checked in the dialog box. You can
 configure more options if you like and generate the report from there.
@@ -237,12 +261,14 @@ This report is much like the [screenplay subset report](#screenplay-subset), exc
 output in two column format. You can pick from one of the layouts listed in the configuration dialog
 box, and even customise the space distribution between the columns.
 
-<img src="../images/reports/021-two-column-report.jpg" width="85%"/>
+<img src="../images/reports/022-two-column-report.jpg"
+alt="The Two Column Report dialog, with its layouts" width="800"/>
 
 Upon generating the report you will notice that the entire screenplay is presented in a two column
-format. All the visuals in the column on the left, with the dialogues on the right column.
+format, with all the visuals in the left column and the dialogues in the right column.
 
-<img src="../images/reports/022-two-column-report.jpg" width="100%"/>
+<img src="../images/reports/023-two-column-report.jpg"
+alt="The preview of a Two Column Report" width="100%"/>
 
 As with the Character Report, the original version of a dialogue with
 [variations](./screenplay-advanced.md#dialogue-variations) is included in PDF by default.
@@ -256,13 +282,15 @@ analytics.
 The configuration dialog box for this report lets you pick characters and locations to include. By
 default the report picks up to 6 most prominent characters and locations.
 
-<img src="../images/reports/023-statistics-report.jpg" width="85%"/>
+<img src="../images/reports/024-statistics-report.jpg"
+alt="The Statistics Report dialog" width="800"/>
 
-Upon hitting `Generate` button you will get a one page PDF that looks like this.
+Upon hitting the `Generate` button you will get a one-page PDF that looks like this.
 
-<img src="../images/reports/024-statistics-report.jpg" width="100%"/>
+<img src="../images/reports/025-statistics-report.jpg"
+alt="A Statistics Report" width="730"/>
 
 By making use of graphs this one single page communicates the ratio of action to dialog, interior to
 exterior scenes, time distribution between various acts and story beats, pacing of scenes, the way
-in which character presense and location occupancy is spread across the entire timelength of the
+in which character presence and location occupancy is spread across the entire timelength of the
 screenplay.

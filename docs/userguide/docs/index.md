@@ -173,7 +173,7 @@ Code" width="60%"/>
 
 Copy the code and paste it into Scrite.
 
-<img src="./images/quickstart/004-activation.png" alt="Activation Code"
+<img src="./images/quickstart/005-activation.png" alt="Activation Code"
 width="100%"/>
 
 Once verified, Scrite issues license tokens and unlocks the app.
@@ -187,7 +187,7 @@ Try all features and ensure Scrite works on your devices. Click "Start" next to
 Free Trial—no credit card required. You can import from other formats and export
 Scrite documents to third‑party formats.
 
-<img src="./images/quickstart/005-trial-activation.png" alt="Free Trial"
+<img src="./images/quickstart/006-trial-activation.png" alt="Free Trial"
 width="100%"/>
 
 The following features are restricted during the free trial:
@@ -211,12 +211,12 @@ At any time, click the [`User Account`](./user-account.md) icon (top‑right) to
 open the User Profile dialog. Switch to the Subscriptions tab to view available
 plans.
 
-<img src="./images/quickstart/006-subscription-plans.png" alt="Subscription
+<img src="./images/quickstart/007-subscription-plans.png" alt="Subscription
 Plans" width="100%"/>
 
 Click `Compare Plans` (bottom‑right) to open a feature comparison table.
 
-<img src="./images/quickstart/007-subscription-plans.png" alt="Subscription
+<img src="./images/quickstart/008-subscription-plans.png" alt="Subscription
 Plans" width="100%"/>
 
 Review features carefully before purchasing. Cancellation or upgrade isn’t
@@ -240,6 +240,6 @@ Referral Code` link. This will open a dialog box into which you can enter the
 referral code to unlock special discounted plans, provided the codes are valid
 and active.
 
-<img src="./images/quickstart/008-referral-code.png" alt="Referral Code"
+<img src="./images/quickstart/009-referral-code.png" alt="Referral Code"
 width="100%"/>
 

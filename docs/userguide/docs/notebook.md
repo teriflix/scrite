@@ -30,7 +30,7 @@ move to a scene in your screenplay, the notebook shows its notes.
 You can also keep the notebook beside your screenplay. Turn on `Stack Structure
 & Notebook` in Settings.
 
-<img src="../images/notebook-tab/003-notebook-within-structure.jpg" width="85%"/>
+<img src="../images/notebook-tab/003-notebook-within-structure.jpg" alt="The Stack Structure &amp; Notebook option in Settings" width="800"/>
 
 ## Notes
 
@@ -45,9 +45,11 @@ Click `Add Note` on the toolbar, or press `Ctrl+T`, and choose a type.
 
 Each note can be given a color.
 
-<!-- screenshot: Add Note menu -->
+<img src="../images/notebook-tab/005-add-note.jpg" alt="The Add Note menu" width="100%"/>
 
-<!-- screenshot: a text note, a form note and a checklist note -->
+<img src="../images/notebook-tab/006-note-checklist.jpg" alt="A checklist note, with text notes beside it in the tree" width="100%"/>
+
+<img src="../images/notebook-tab/007-note-form.jpg" alt="A form note: the Character Sketch of a character" width="100%"/>
 
 ### Rich Text
 
@@ -60,7 +62,7 @@ switch.
 Drag any file onto a note to attach it: a photo, a reference video, an audio
 memo or a document. Double-click an attachment to open it.
 
-<!-- screenshot: a note with attachments -->
+<!-- screenshot: 008-note-attachments.jpg, a note with attachments -->
 
 ## Story
 
@@ -76,7 +78,7 @@ The story page has these tabs:
   screenplay, with a button to refresh it.
 - **Attributes**
 
-<!-- screenshot: story page tabs -->
+<img src="../images/notebook-tab/009-story-tabs.jpg" alt="The tabs of the story page" width="100%"/>
 
 ## Acts And Episodes
 
@@ -109,7 +111,7 @@ The list shows a card per character with their role, age and gender.
 Double-click a card to open the character. Select several with `Ctrl+Click` or
 `Shift+Click` to delete them together.
 
-<!-- screenshot: Characters list -->
+<img src="../images/notebook-tab/010-characters-list.jpg" alt="The Characters list" width="100%"/>
 
 ### A Character's Page
 
@@ -121,7 +123,7 @@ in, and pin one as the key photo), role or designation, tags, priority, aliases,
 type, gender, age, body type, height, weight, a character summary and
 attachments.
 
-<!-- screenshot: character Information tab -->
+<img src="../images/notebook-tab/011-character-information.jpg" alt="The Information tab of a character" width="100%"/>
 
 ### Relationships
 
@@ -136,7 +138,7 @@ The floating toolbar lets you refresh the graph, export it to PDF, and add or
 remove relationships. Removing a relationship cannot be undone. Zoom from the
 status bar.
 
-<!-- screenshot: a relationship graph -->
+<img src="../images/notebook-tab/012-relationship-graph.jpg" alt="A relationship graph" width="100%"/>
 
 > **NOTE**: The relationship map is available only on certain subscription
 > plans.
@@ -151,7 +153,7 @@ Categories are listed on the left and their attributes on the right. Add as many
 categories as you need. The `Root` category cannot be renamed or removed, and
 names must be unique, ignoring case. Attributes are not printed in reports.
 
-<!-- screenshot: Attributes tab -->
+<img src="../images/notebook-tab/013-attributes.jpg" alt="The Attributes tab of a scene" width="100%"/>
 
 ## Bookmarks
 

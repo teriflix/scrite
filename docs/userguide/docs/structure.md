@@ -11,6 +11,11 @@ Press `Alt+2` to open it.
 
 ## The Three Areas
 
+<!-- by hand: 001-parts-of-structure-tab.jpg still shows the old design and another
+screenplay. A clean picture with Shuddhi is in screenshots/to-label/, under the same
+name. Frame and label its three areas (Structure Canvas, Timeline Editor, Scene /
+Screenplay Editor), then copy it over the old one. -->
+
 <img src="../images/structure-tab/001-parts-of-structure-tab.jpg" width="100%"/>
 
 - **Structure canvas**: a wide, open board on which you place index cards.
@@ -36,7 +41,7 @@ There are two ways to add a scene to the canvas.
 Each scene gets its own index card. Moving the card around the canvas does not
 change the screenplay.
 
-<!-- screenshot: New Scene menu on the canvas -->
+<img src="../images/structure-tab/002-new-scene-menu.jpg" alt="The New Scene menu on the canvas" width="800"/>
 
 ### What Is On An Index Card
 
@@ -49,7 +54,7 @@ change the screenplay.
 
 You can type in any [language](./languages.md) configured in Scrite.
 
-<!-- screenshot: a single index card, annotated -->
+<img src="../images/structure-tab/003-index-card.jpg" alt="An index card" width="370"/>
 
 If the canvas is zoomed far out, a card is too small to type into. Zoom in on
 it first.
@@ -62,7 +67,7 @@ To work on several cards at once, turn on `Selection Mode` on the canvas toolbar
 and drag a rectangle around them. `Select All` selects every card. Drag the
 selection to move the cards together, or right-click it for more options.
 
-<!-- screenshot: several cards selected with the selection menu open -->
+<img src="../images/structure-tab/004-selection-menu.jpg" alt="Several cards selected, with the selection menu open" width="758"/>
 
 ## The Index Card Menu
 
@@ -110,7 +115,7 @@ timeline gives you a feel for pacing. Hover over a block to see when the scene
 starts and how long it runs. Select a few blocks with `Ctrl+Click` or
 `Shift+Click` to see their combined duration and page count.
 
-<!-- screenshot: timeline with a tooltip on a scene -->
+<img src="../images/structure-tab/005-timeline-tooltip.jpg" alt="The timeline, with a tooltip on a scene" width="438"/>
 
 ### Timeline Controls
 
@@ -132,7 +137,7 @@ timeline; it does not delete it.
 - The mouse button on the status bar decides whether the mouse wheel zooms or
   scrolls.
 
-<!-- screenshot: status bar controls and preview thumbnail -->
+<img src="../images/structure-tab/006-status-bar.jpg" alt="The canvas status bar and preview" width="783"/>
 
 ## Writing Scenes
 

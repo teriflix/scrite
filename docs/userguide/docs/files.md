@@ -1,8 +1,8 @@
 # File Management
 
-The basics file operations in Scrite have already been described in the [Quick
+The basic file operations in Scrite have already been described in the [Quick
 Start](./quickstart.md) and [User Interface](./user-interface.md) chapters. In
-this chapter will look at a few nuances.
+this chapter we will look at a few nuances.
 
 ## Shortcuts
 
@@ -12,7 +12,7 @@ The following table lists all shortcuts related to file operations in Scrite.
 |--------|-----------|
 |`Ctrl+O`|*Open File*: Launches [Home Screen](./quickstart.md#home-screen). You can open a file from [Scriptalay](./scriptalay.md), [Recent Files](#recent-files) list or from the disk|
 |`Ctrl+N`|*New File*: Launches [Home Screen](./quickstart.md#home-screen). You can start a new file from a [template](./templates.md), or [clipboard](./imports.md#new-from-clipboard).|
-|`Ctrl+Shift+O`|*Scriptalay*: Launches [Home Screen](./quickstart.md#home-screen) and switches to the [Scriptalay](./scriptalay.md) page if its not already visible.|
+|`Ctrl+Shift+O`|*Scriptalay*: Launches [Home Screen](./quickstart.md#home-screen) and switches to the [Scriptalay](./scriptalay.md) page if it's not already visible.|
 |`Ctrl+S`|*Save File*: Saves the currently open file. If the file is being saved for the first time, a file dialog is displayed to ask for folder & file name.|
 |`Ctrl+Shift+S`|*Save As*: Always shows a file dialog box to ask for a new name to save the file|
 |`Ctrl+W`|*Close File*: Closes the current file and loads a blank document with one empty scene|
@@ -34,7 +34,7 @@ following keywords.
 |Recover|Recover an unsaved document from the [vault](#vault).|
 |Reveal Backups Folder|Open the folder holding [backups](#backups) of the current file.|
 |Manage Backups|See which screenplays have [backups](#managing-backups), and delete the ones you no longer need.|
-|Recent...|Just typing Recent in the command center lists up to 10 recently opened files, and you can quickly select from them. Alternatively, you can also type author name or a couple of words from the title or logline in the command center, and it will shortlist relavent options for you from Scriptalay, Templates and Recent Files|
+|Recent...|Just typing Recent in the command center lists up to 10 recently opened files, and you can quickly select from them. Alternatively, you can also type author name or a couple of words from the title or logline in the command center, and it will shortlist relevant options for you from Scriptalay, Templates and Recent Files|
 
 > NOTE: Aside from recent files, you can assign a shortcut of your choice to
 > each of the above commands.
@@ -48,7 +48,10 @@ you want and have Scrite open it. It's that simple.
 
 To configure the contents of the recent files list, click on the edit icon.
 
-<img src="../images/files/001-recent-files.jpg" width="85%"/>
+<!-- by hand: 001-recent-files.jpg is a clean picture. Mark the edit icon next to Recent Files. -->
+
+<img src="../images/files/001-recent-files.jpg"
+alt="Recent files on the Home Screen, with the edit icon next to the title" width="800"/>
 
 In the resulting dialog box, you can remove one or more files from the list.
 
@@ -61,11 +64,12 @@ after you save your work to a `.scrite` file once.
 
 You can toggle auto‑save and change the interval in Settings → Application.
 
-<img src="../images/files/003-auto-save.jpg" width="100%"/>
+<img src="../images/files/003-auto-save.jpg"
+alt="Application options in Settings, with Auto Save and Backup Options" width="800"/>
 
 ## Backups
 
-Everytime a file is saved either manually, or as a result of [auto
+Every time a file is saved either manually, or as a result of [auto
 save](#auto-save), Scrite keeps a backup. A file that has not changed is not
 backed up again.
 
@@ -88,7 +92,8 @@ Scrite keeps more of your recent work and thins out older backups:
 Daily backups are kept for one month by default. You can choose anything from one
 week to three months. The newest backup is never removed.
 
-<!-- screenshot: Backup Options in Settings -->
+<img src="../images/files/004-backup-options.jpg"
+alt="Backup Options, with where to store backups and how long to keep them" width="800"/>
 
 > **NOTE**: If you used an earlier version of Scrite, your old `<name> Backups`
 > folders are copied into the new arrangement. Scrite tells you what it copied
@@ -99,24 +104,27 @@ week to three months. The newest backup is never removed.
 
 ### Managing Backups
 
-The Backup Options page shows how much space the backups of the current
-screenplay take, and lets you reveal or delete them. `Manage Backups` lists every
+The Backup Options dialog shows how much space the backups of the current
+screenplay take, and lets you reveal or delete them. Click `Manage All Backups ...` to list every
 screenplay that has backups, with sizes, so that you can delete the ones you no
 longer need.
 
-<!-- screenshot: Manage Backups dialog -->
+<img src="../images/files/005-manage-backups.jpg"
+alt="The Manage Backups dialog" width="780"/>
 
 ## Loading a Backup
 
-Whenver you open a file the toolbar shows an icon for loading a backup copy of
+Whenever you open a file the toolbar shows an icon for loading a backup copy of
 that file.
 
-<img src="../images/files/005-loading-a-backup.jpg" width="50%"/>
+<img src="../images/files/006-loading-a-backup.jpg"
+alt="The Open Backup Copy icon on the toolbar, with its tooltip" width="550"/>
 
 Click it to open a dialog and select a backup to load in a new or the current
 window. Backups are grouped by how old they are.
 
-<img src="../images/files/006-loading-a-backup.jpg" width="85%"/>
+<img src="../images/files/007-loading-a-backup.jpg"
+alt="The Select a Backup to Load dialog" width="639"/>
 
 > NOTE: Backups load anonymously—you must save them explicitly with a new file
 name, and they won’t overwrite the source file.
@@ -130,7 +138,8 @@ files in the vault from which you can recover.
 The vault can be accessed from the [Home Screen](./quickstart.md#home-screen) or
 by typing Recover in the [Command Center](#command-center).
 
-<img src="../images/files/007-vault.jpg" width="100%"/>
+<img src="../images/files/008-vault.jpg"
+alt="The Recover option on the Home Screen, highlighted" width="798"/>
 
 Files recovered from the vault are opened anonymously and have to be saved to
 disk explicitly.
@@ -146,7 +155,7 @@ This .lock file is automatically deleted when you close the Scrite app or open
 another document in it. In odd cases where the .lock file was not removed you
 will see an error message like this:
 
-<img src="../images/files/012-lockfile.jpg" width="65%"/>
+<img src="../images/files/009-lockfile.jpg" width="65%"/>
 
 As the dialog box suggests,
 
@@ -156,11 +165,11 @@ As the dialog box suggests,
 - Click “Ok” on the dialog box.
 - Scrite would have launched File Explorer (on Windows), Finder (on macOS) or
   File Manager (on Linux) where the lock file in question can be found. If you
-  dont see it, check if they are opened in a background window. Go ahead and
+  don't see it, check if they are opened in a background window. Go ahead and
   delete the .lock file manually.
 - You can then come back and reopen the document and it should work fine.
 
-*If you see this message all the time*, then its possible that Scrite isn’t
+*If you see this message all the time*, then it's possible that Scrite isn’t
 closing properly or that you are saving directly on a cloud-synced folder and
 the syncing of files across devices is not working properly. Try saving your
 Scrite file on a local folder and check again.
@@ -175,18 +184,22 @@ tools written by studios and independent software developers.
 
 If you want to prohibit anybody from opening your Scrite document, and ensure
 that it opens only on those systems where your email-id is used to activate the
-Scrite installation, then you can use the Sheild feature to lock your
+Scrite installation, then you can use the Shield feature to lock your
 screenplays.
 
 Click on the shield icon on the bottom left corner of the screenplay editor.
 
-<img src="../images/files/008-shield.jpg" width="60%"/>
+<img src="../images/files/010-shield.jpg"
+alt="The shield icon on the status bar, with its tooltip" width="550"/>
 
 This launches a dialog box where you can toggle protection, to lock the
 screenplay so it can only be opened on devices where Scrite is activated using
 your email-id.
 
-<img src="../images/files/009-shield.png" width="100%"/>
+<!-- by hand: 011-shield.png is the old picture. Retake the Shield dialog, hide the
+email address in it, and label the switch and the collaborators. -->
+
+<img src="../images/files/011-shield.png" width="100%"/>
 
 Optionally, you can add email ids of one or more collaborators who you want to
 hand-pick and permit opening the file. This means that the file can now be
@@ -202,11 +215,14 @@ your collaborator’s email ids.
 
 If anybody else attempts to open the screenplay, they will see this message.
 
-<img src="../images/files/010-shield.png" width="60%"/>
+<img src="../images/files/012-shield.png" width="60%"/>
 
 Once locked, the shield icon on the status bar shows up as checked.
 
-<img src="../images/files/011-shield.png" width="85%"/>
+<!-- by hand: 013-shield.png is the old picture. A clean one without a label is in
+screenshots/to-label/013-shield.jpg. Label the shield icon at its left end. -->
+
+<img src="../images/files/013-shield.png" width="85%"/>
 
 At any time, you can turn off Shield protection for your files by going back to
 the shield dialog box.

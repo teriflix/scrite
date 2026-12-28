@@ -96,17 +96,17 @@ You can assign or change keyboard shortcut for any language by clicking on the
 shortcut link in the `Keyboard Shortcut` groupbox. If there was no shortcut
 assigned, then the shortcut link will report `None Set`. 
 
-<img src="../images/language-support/006-keyboard-shortcut.jpg" width="85%"/>
+<img src="../images/language-support/007-keyboard-shortcut.jpg" width="85%"/>
 
 In the `Change Shortcut` dialog you can assign a keyboard shortcut of your
 choice.
 
-<img src="../images/language-support/007-keyboard-shortcut.jpg" width="85%"/>
+<img src="../images/language-support/008-keyboard-shortcut.jpg" width="85%"/>
 
 Once a shortcut has been assigned, it will also be displayed in the language
 menu.
 
-<img src="../images/language-support/008-keyboard-shortcut.jpg" width="60%"/>
+<img src="../images/language-support/009-keyboard-shortcut.jpg" width="60%"/>
 
 > NOTE: English and 11 Indian languages have hard coded keyboard shortcuts.
 These are shortcuts that have historically been associated with those languages,
@@ -124,13 +124,13 @@ Every language has a script associated with it.
 You can associate any font to a language and have that font be used by other
 languages that use the same script. 
 
-<img src="../images/language-support/009-font-association.jpg" width="85%"/>
+<img src="../images/language-support/010-font-association.jpg" width="85%"/>
 
 Once assigned all fonts in of a given script type will be rendered as
 configured. This takes away the burden of having to select specific text
 snippets and assign fonts separately.
 
-<img src="../images/language-support/010-font-association.jpg" width="100%"/>
+<img src="../images/language-support/011-font-association.jpg" width="100%"/>
 
 ### Input Method Mapping
 
@@ -149,29 +149,29 @@ Once you have configured input methods on your OS you can return or restart
 Scrite to have it automatically register and map input methods for those
 languages.
 
-<img src="../images/language-support/010-input-methods.jpg" width="100%"/>
+<img src="../images/language-support/012-input-methods.jpg" width="100%"/>
 
 Whenever you switch languages either using either the language menu within
 Scrite, or by using the keyboard shortcuts assigned to them, Scrite toggles the
 corresponding OS input method for you. 
 
-<img src="../images/language-support/011-input-methods.jpg" width="85%"/>
+<img src="../images/language-support/013-input-methods.jpg" width="85%"/>
 
 If you prefer using a different input method for a specific language, then you
 can configure that in the `Language Settings` dialog box by unchecking `Auto
 Select` and picking a specific input method.
 
-<img src="../images/language-support/012-input-methods.jpg" width="85%"/>
+<img src="../images/language-support/014-input-methods.jpg" width="85%"/>
 
 From then on, Scrite will use the assigned input method while typing in that
 language.
 
-<img src="../images/language-support/013-input-methods.jpg" width="60%"/>
+<img src="../images/language-support/015-input-methods.jpg" width="60%"/>
 
 Whenever the active transliteration option provides an alphabet mapping table,
 Scrite displays an icon on the toolbar for reviewing it.
 
-<img src="../images/language-support/014-input-methods.jpg" width="100%"/>
+<img src="../images/language-support/016-input-methods.jpg" width="100%"/>
 
 This alphabet mapping table shows the accurate combination of English alphabets
 to use.
@@ -201,7 +201,7 @@ and no external dependencies. Every keystroke is converted instantly.
 
 In the input method list it appears as `Built-In (PhTranslator)`.
 
-<img src="../images/language-support/020-phtranslator-option.jpg" width="85%"/>
+<img src="../images/language-support/017-phtranslator-option.jpg" width="85%"/>
 
 When PhTranslator is the active transliteration option, Scrite shows the alphabet
 mapping icon on the toolbar. Clicking it opens a reference table that lists the
@@ -230,7 +230,7 @@ phonetics to the target script. In the input method list it appears as
 `Sanscript.js - devanagari (Sanscript)` for Hindi, Marathi, and Sanskrit,
 `Sanscript.js - kannada (Sanscript)` for Kannada, and so on.
 
-<img src="../images/language-support/021-sanscript-option.jpg" width="85%"/>
+<img src="../images/language-support/018-sanscript-option.jpg" width="85%"/>
 
 Sanscript does not currently provide an alphabet mapping table, so the toolbar
 icon will not appear when it is the active engine. Users who need a keystroke
@@ -276,7 +276,7 @@ This is an experimental feature and is turned off by default. To enable it,
 click the `Screenplay Editor Options` button on the toolbar and check `Allow
 Translation of Selected Text`.
 
-<img src="../images/language-support/022-enable-cross-transliteration.jpg" width="85%"/>
+<img src="../images/language-support/019-enable-cross-transliteration.jpg" width="85%"/>
 
 **Using it**
 
@@ -292,7 +292,7 @@ undoable step. For example, selecting a passage in Kannada and running the
 command with English as the active language converts it to its ITRANS phonetic
 equivalent.
 
-<img src="../images/language-support/023-cross-transliterate-to-english.jpg" width="100%"/>
+<img src="../images/language-support/020-cross-transliterate-to-english.jpg" width="100%"/>
 
 Sanscript routes everything through the ITRANS romanization scheme internally,
 which allows it to detect the script of the selected text and convert it to any
@@ -302,7 +302,7 @@ from Kannada (ಸಮುದ್ರದಲ್ಲಿ ನೀರು ಹೊಳೆಯು�
 Telugu with Sanscript as its input method, selecting the Kannada text, and
 running the command.
 
-<img src="../images/language-support/024-cross-transliterate-to-telugu.jpg" width="100%"/>
+<img src="../images/language-support/021-cross-transliterate-to-telugu.jpg" width="100%"/>
 
 > NOTE: What Sanscript can and cannot cross-transliterate is determined
 > entirely by the library itself. Scrite passes the selected text through it
@@ -319,14 +319,14 @@ for any language. The project has published two dictionaries
 [Alar](https://alar.ink) (for Kannada) and [Olam](https://olam.in) (for
 Malayalam). 
 
-<img src="../images/language-support/018-dictpress-transliteration.jpg"
+<img src="../images/language-support/022-dictpress-transliteration.jpg"
 width="100%"/>
 
 From version 2.0.21, Scrite lets you use these dictionaries to offer
 transliteration suggestions as you type, in addition to the static
 transliteration offered by [PhTranslator](https://phtranslator.sourceforge.net). 
 
-<img src="../images/language-support/019-dictpress-transliteration.jpg"
+<img src="../images/language-support/023-dictpress-transliteration.jpg"
 width="60%"/>
 
 > Please note that [Alar](https://alar.ink) and [Olam](https://olam.in)
@@ -354,7 +354,7 @@ are used to that with other apps. We understand that habits formed over a long
 time are difficult to change. In such cases, simply uncheck the `Handle language
 input method switch` option in `Language Settings`.
 
-<img src="../images/language-support/015-delegate-to-os.jpg" width="85%"/>
+<img src="../images/language-support/024-delegate-to-os.jpg" width="85%"/>
 
 Scrite will no longer show you language switch menu, nor does it respond to
 lanugage shortcuts within the app. All language switching will now have to be
@@ -363,12 +363,12 @@ Scrite does however show a language icon in the toolbar to report the language
 input method currently activated in the OS. [Font
 associations](#font-association), however, will continue to work.
 
-<img src="../images/language-support/016-delegate-to-os.jpg" width="85%"/>
+<img src="../images/language-support/025-delegate-to-os.jpg" width="85%"/>
 
 When you click on the language toolbutton in the Scrite UI, a dialog box is
 shown as follows.
 
-<img src="../images/language-support/017-delegate-to-os.jpg" width="60%"/>
+<img src="../images/language-support/026-delegate-to-os.jpg" width="60%"/>
 
 You can click `Yes` in this message box to open the `Language Settings` dialog
 and toggle the `Handle language input method switch` option ON, and have Scrite

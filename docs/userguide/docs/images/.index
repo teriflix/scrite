@@ -1,0 +1,610 @@
+# Pictures in docs/images
+#
+# D  old name, no longer here: git rm it
+# N  old name that existed only while the pictures were being retaken
+# =  name still in use, but for another picture: don't git rm it
+# .  picture in the guide now: file, description, pages
+# U  old picture, still here, but no page uses it: git rm it if you don't need it
+#
+# To remove all the D files, run this inside docs/images:
+#   grep '^D ' .index | awk '{print $2}' | xargs git rm --ignore-unmatch --
+
+## Deleted (26): not in the guide any more
+
+D  files/004-loading-a-backup.jpg                                 Limit Backups in Settings
+D  quickstart/025-pdf-export-dialog.jpg                           The Export to PDF dialog
+D  quickstart/028-dual-dialogue.png                               Old picture, replaced by quickstart/025-dual-dialogue.jpg
+D  quickstart/029-dual-dialogue.png                               Old picture, replaced by quickstart/026-dual-dialogue.jpg
+D  screenplay/001-knives-out.jpg                                  The Screenplay tab with another film, replaced by screenplay/001-title-page.jpg
+D  screenplay/008-multi-select.png                                Old picture, replaced by screenplay/009-multi-select.jpg
+D  screenplay/009-multi-select.png                                Old picture, replaced by screenplay/010-multi-select.jpg
+D  screenplay/012-empty-scene-icon.png                            Old picture, replaced by screenplay/050-empty-scene-icon.jpg
+D  screenplay/019-formatting.png                                  Old picture, replaced by screenplay/084-formatting.jpg
+D  screenplay/020-formatting.png                                  Old picture, replaced by screenplay/085-formatting.jpg
+D  screenplay/021-formatting.png                                  Old picture, replaced by screenplay/086-formatting.jpg
+D  screenplay/022-formatting.png                                  Old picture, replaced by screenplay/087-formatting.jpg
+D  screenplay/025-custom-scene-numbers.png                        Old picture, replaced by screenplay/077-custom-scene-numbers.jpg
+D  screenplay/026-custom-scene-numbers.png                        Old picture, replaced by screenplay/078-custom-scene-numbers.jpg
+D  screenplay/040-merge-characters.png                            Old picture, replaced by screenplay/073-merge-characters.jpg
+D  screenplay/041-merge-characters.png                            Old picture, replaced by screenplay/074-merge-characters.jpg
+D  screenplay/042-merge-characters.png                            Old picture, replaced by screenplay/075-merge-characters.jpg
+D  screenplay/043-merge-characters.png                            Old picture, replaced by screenplay/076-merge-characters.jpg
+D  screenplay/044-no-scene-heading.png                            Old picture, replaced by screenplay/081-no-scene-heading.jpg
+D  screenplay/045-insert-scenes.png                               Old picture, replaced by screenplay/011-insert-scenes.jpg
+D  screenplay/046-insert-scenes.png                               Old picture, replaced by screenplay/012-insert-scenes.jpg
+D  screenplay/047-insert-scenes.png                               Old picture, replaced by screenplay/013-insert-scenes.jpg
+D  structure-tab/002-first-beta.jpg                               The Structure tab in the first beta
+D  structure-tab/003-switching-tabs.jpg                           The Structure button on the toolbar, with its tooltip
+D  structure-tab/004-resizing-areas.png                           Resizing the canvas and the editor
+D  structure-tab/005-resizing-areas.png                           Resizing the canvas and the timeline
+
+## Renamed (141): the old names
+
+D  files/005-loading-a-backup.jpg                                 -> files/006-loading-a-backup.jpg
+D  files/007-vault.jpg                                            -> files/008-vault.jpg
+D  files/008-shield.jpg                                           -> files/010-shield.jpg
+D  files/009-shield.png                                           -> files/011-shield.png
+D  files/010-shield.png                                           -> files/012-shield.png
+D  files/012-lockfile.jpg                                         -> files/009-lockfile.jpg
+D  language-support/006-keyboard-shortcut.jpg                     -> language-support/007-keyboard-shortcut.jpg
+D  language-support/009-font-association.jpg                      -> language-support/010-font-association.jpg
+D  language-support/010-input-methods.jpg                         -> language-support/012-input-methods.jpg
+D  language-support/011-input-methods.jpg                         -> language-support/013-input-methods.jpg
+D  language-support/015-delegate-to-os.jpg                        -> language-support/024-delegate-to-os.jpg
+D  language-support/016-delegate-to-os.jpg                        -> language-support/025-delegate-to-os.jpg
+D  language-support/017-delegate-to-os.jpg                        -> language-support/026-delegate-to-os.jpg
+D  language-support/018-dictpress-transliteration.jpg             -> language-support/022-dictpress-transliteration.jpg
+D  language-support/019-dictpress-transliteration.jpg             -> language-support/023-dictpress-transliteration.jpg
+D  language-support/020-phtranslator-option.jpg                   -> language-support/017-phtranslator-option.jpg
+D  language-support/021-sanscript-option.jpg                      -> language-support/018-sanscript-option.jpg
+D  language-support/022-enable-cross-transliteration.jpg          -> language-support/019-enable-cross-transliteration.jpg
+D  language-support/023-cross-transliterate-to-english.jpg        -> language-support/020-cross-transliterate-to-english.jpg
+D  language-support/024-cross-transliterate-to-telugu.jpg         -> language-support/021-cross-transliterate-to-telugu.jpg
+D  quickstart/004-activation.png                                  -> quickstart/005-activation.png
+D  quickstart/005-trial-activation.png                            -> quickstart/006-trial-activation.png
+D  quickstart/006-subscription-plans.png                          -> quickstart/007-subscription-plans.png
+D  quickstart/007-home-screen.png                                 -> quickstart/010-home-screen.png
+D  quickstart/008-importing-screenplays.png                       -> quickstart/011-importing-screenplays.png
+D  quickstart/008-referral-code.png                               -> quickstart/009-referral-code.png
+D  quickstart/009-page-and-time-estimate.png                      -> quickstart/013-page-and-time-estimate.png
+D  quickstart/009-reorder-scenes.gif                              -> quickstart/014-reorder-scenes.gif
+D  quickstart/009-scene-list-panel.png                            -> quickstart/012-scene-list-panel.png
+D  quickstart/010-blank-document.png                              -> quickstart/015-blank-document.png
+D  quickstart/010-first-scene.png                                 -> quickstart/016-first-scene.png
+D  quickstart/011-second-scene.png                                -> quickstart/017-second-scene.png
+D  quickstart/012-second-scene.png                                -> quickstart/018-second-scene.png
+D  quickstart/013-adding-elements.png                             -> quickstart/019-adding-elements.png
+D  quickstart/014-editing-scene-heading.png                       -> quickstart/020-editing-scene-heading.png
+D  quickstart/015-enabling-scene-heading-fields.png               -> quickstart/021-enabling-scene-heading-fields.png
+D  quickstart/016-synopsis-characters-tags.png                    -> quickstart/022-synopsis-characters-tags.png
+D  quickstart/017-format-toolbar.png                              -> quickstart/023-format-toolbar.png
+D  quickstart/018-formatted-scene.png                             -> quickstart/024-formatted-scene.png
+D  quickstart/019-episode-scene-act-toolbar.png                   -> quickstart/027-episode-scene-act-toolbar.png
+D  quickstart/020-long-scene-warning.png                          -> quickstart/028-long-scene-warning.png
+D  quickstart/021-distraction-free-writing.png                    -> quickstart/029-distraction-free-writing.png
+D  quickstart/022-distraction-free-writing.png                    -> quickstart/030-distraction-free-writing.png
+D  quickstart/023-title-page-fields.png                           -> quickstart/031-title-page-fields.png
+D  quickstart/024-title-page.png                                  -> quickstart/032-title-page.png
+D  quickstart/025-pdf-export-dialog.png                           -> quickstart/033-pdf-export-dialog.png
+D  quickstart/026-pdf-with-watermark.png                          -> quickstart/034-pdf-with-watermark.png
+D  quickstart/027-watermark-settings.png                          -> quickstart/035-watermark-settings.png
+D  reports/018-screenplay-subset-report.jpg                       -> reports/019-screenplay-subset-report.jpg
+D  reports/021-two-column-report.jpg                              -> reports/022-two-column-report.jpg
+D  reports/023-statistics-report.jpg                              -> reports/024-statistics-report.jpg
+D  reports/025-scene-metadata-report.jpg                          -> reports/018-scene-metadata-report.jpg
+D  screenplay/004-scene-colors.jpg                                -> screenplay/044-scene-colors.jpg
+D  screenplay/005-scene-colors.jpg                                -> screenplay/045-scene-colors.jpg
+D  screenplay/006-color-intensity.jpg                             -> screenplay/046-color-intensity.jpg
+D  screenplay/006a-scene-blocks.jpg                               -> screenplay/097-scene-blocks.jpg
+D  screenplay/006b-scene-blocks.jpg                               -> screenplay/098-scene-blocks.jpg
+D  screenplay/007-scene-list-panel.jpg                            -> screenplay/008-scene-list-panel.jpg
+D  screenplay/010-scene-list-panel-summary-text.jpg               -> screenplay/047-scene-list-panel-summary-text.jpg
+D  screenplay/011-scene-list-panel-summary-text.jpg               -> screenplay/048-scene-list-panel-summary-text.jpg
+D  screenplay/013-scene-lengths-in-scene-list-panel.jpg           -> screenplay/051-scene-lengths-in-scene-list-panel.jpg
+D  screenplay/014-scene-list-panel-tooltips.jpg                   -> screenplay/052-scene-list-panel-tooltips.jpg
+D  screenplay/015-scene-list-panel-sequence.jpg                   -> screenplay/053-scene-list-panel-sequence.jpg
+D  screenplay/016-scene-list-panel-tracks.jpg                     -> screenplay/054-scene-list-panel-tracks.jpg
+D  screenplay/017-page-time-number.jpg                            -> screenplay/039-page-time-number.jpg
+D  screenplay/018-2-page-time-number.jpg                          -> screenplay/041-page-time-number.jpg
+D  screenplay/018-time-per-page.jpg                               -> screenplay/040-time-per-page.jpg
+D  screenplay/023-markup-tools.jpg                                -> screenplay/006-markup-tools.jpg
+D  screenplay/024-markup-tools.jpg                                -> screenplay/007-markup-tools.jpg
+D  screenplay/026a-scene-type.jpg                                 -> screenplay/082-scene-type.jpg
+D  screenplay/027-enable-side-panel.jpg                           -> screenplay/058-enable-side-panel.jpg
+D  screenplay/027-scene-comments-panel.jpg                        -> screenplay/059-scene-comments-panel.jpg
+D  screenplay/028-scene-comments-panel.jpg                        -> screenplay/060-scene-comments-panel.jpg
+D  screenplay/029-featured-image.jpg                              -> screenplay/061-featured-image.jpg
+D  screenplay/030-index-card-fields.jpg                           -> screenplay/062-index-card-fields.jpg
+D  screenplay/031-meta-data.jpg                                   -> screenplay/063-meta-data.jpg
+D  screenplay/032-auto-character-tagging.jpg                      -> screenplay/005-auto-character-tagging.jpg
+D  screenplay/033-add-mute-character.jpg                          -> screenplay/066-add-mute-character.jpg
+D  screenplay/034-add-mute-character.jpg                          -> screenplay/067-add-mute-character.jpg
+D  screenplay/035-scan-mute-characters.jpg                        -> screenplay/068-scan-mute-characters.jpg
+D  screenplay/036-capture-invisible-characters.jpg                -> screenplay/069-capture-invisible-characters.jpg
+D  screenplay/037-capture-invisible-characters.jpg                -> screenplay/070-capture-invisible-characters.jpg
+D  screenplay/038-rename-characters.jpg                           -> screenplay/071-rename-characters.jpg
+D  screenplay/039-rename-characters.jpg                           -> screenplay/072-rename-characters.jpg
+D  screenplay/048-remove-scene.jpg                                -> screenplay/014-remove-scene.jpg
+D  screenplay/049-split-scene.jpg                                 -> screenplay/015-split-scene.jpg
+D  screenplay/050-merge-scene.jpg                                 -> screenplay/016-merge-scene.jpg
+D  screenplay/051-omit-scene.jpg                                  -> screenplay/079-omit-scene.jpg
+D  screenplay/052-omit-scene.jpg                                  -> screenplay/080-omit-scene.jpg
+D  screenplay/053-page-setup.jpg                                  -> screenplay/089-page-setup.jpg
+D  screenplay/054-formal-tags.jpg                                 -> screenplay/055-formal-tags.jpg
+D  screenplay/056-keywords.jpg                                    -> screenplay/057-keywords.jpg
+D  screenplay/057-long-scene-warning.jpg                          -> screenplay/095-long-scene-warning.jpg
+D  screenplay/058-long-scene-warning.jpg                          -> screenplay/096-long-scene-warning.jpg
+D  screenplay/059-page-breaks.jpg                                 -> screenplay/083-page-breaks.jpg
+D  screenplay/060-copy-text-snippet.jpg                           -> screenplay/021-copy-text-snippet.jpg
+D  screenplay/061-copy-text-snippet.jpg                           -> screenplay/022-copy-text-snippet.jpg
+D  screenplay/062-copy-full-scene.jpg                             -> screenplay/090-copy-full-scene.jpg
+D  screenplay/063-copy-full-scene.jpg                             -> screenplay/091-copy-full-scene.jpg
+D  screenplay/064-copy-full-scene.jpg                             -> screenplay/092-copy-full-scene.jpg
+D  screenplay/065-copy-many-scenes.jpg                            -> screenplay/023-copy-many-scenes.jpg
+D  screenplay/066-copy-many-scenes.jpg                            -> screenplay/093-copy-many-scenes.jpg
+D  screenplay/067-spell-check.jpg                                 -> screenplay/033-spell-check.jpg
+D  screenplay/068-spell-check.jpg                                 -> screenplay/034-spell-check.jpg
+D  screenplay/069-spell-check.jpg                                 -> screenplay/035-spell-check.jpg
+D  screenplay/070-act-breaks.jpg                                  -> screenplay/017-act-breaks.jpg
+D  screenplay/071-episode-breaks.jpg                              -> screenplay/018-episode-breaks.jpg
+D  screenplay/072-episode-breaks.jpg                              -> screenplay/019-episode-breaks.jpg
+D  screenplay/073-find-replace.jpg                                -> screenplay/025-find-replace.jpg
+D  screenplay/073-find.jpg                                        -> screenplay/024-find.jpg
+D  screenplay/074-rename-location.jpg                             -> screenplay/026-rename-location.jpg
+D  screenplay/075-rename-location.jpg                             -> screenplay/027-rename-location.jpg
+D  screenplay/076-rename-location.jpg                             -> screenplay/028-rename-location.jpg
+D  screenplay/077-rename-location.jpg                             -> screenplay/029-rename-location.jpg
+D  screenplay/078-rename-character.jpg                            -> screenplay/030-rename-character.jpg
+D  screenplay/079-rename-character.jpg                            -> screenplay/031-rename-character.jpg
+D  screenplay/080-rename-character.jpg                            -> screenplay/032-rename-character.jpg
+D  screenplay/081-auto-capitalize-settings.jpg                    -> screenplay/036-auto-capitalize-settings.jpg
+D  screenplay/082-contd-settings.jpg                              -> screenplay/037-contd-settings.jpg
+D  screenplay/083-contd-example.jpg                               -> screenplay/038-contd-example.jpg
+D  ui/001-shortcut-in-tooltip.jpg                                 -> ui/002-shortcut-in-tooltip.jpg
+D  ui/002-shortcuts-dialog.jpg                                    -> ui/003-shortcuts-dialog.jpg
+D  ui/003-settings-dialog.jpg                                     -> ui/004-settings-dialog.jpg
+D  ui/004-customising-shortcuts.jpg                               -> ui/005-customising-shortcuts.jpg
+D  ui/006-command-center.jpg                                      -> ui/007-command-center.jpg
+D  ui/009-jump-to-scene.jpg                                       -> ui/017-jump-to-scene.jpg
+D  ui/010-scene-navigation.jpg                                    -> ui/018-scene-navigation.jpg
+D  ui/011-help-center.jpg                                         -> ui/010-help-center.jpg
+D  ui/012-settings.jpg                                            -> ui/011-settings.jpg
+D  ui/017-dark-mode.jpg                                           -> ui/016-dark-mode.jpg
+D  user-account/001-user-account-shortcuts.jpg                    -> user-account/002-user-account-shortcuts.jpg
+D  user-account/002-logout-button.jpg                             -> user-account/004-logout-button.jpg
+D  user-account/002-profile-page.jpg                              -> user-account/003-profile-page.jpg
+D  user-account/003-plan-details.jpg                              -> user-account/006-plan-details.jpg
+D  user-account/003-subscriptions-page.jpg                        -> user-account/005-subscriptions-page.jpg
+D  user-account/004-compare-plans-page.jpg                        -> user-account/007-compare-plans-page.jpg
+D  user-account/004-upcoming-plans.jpg                            -> user-account/008-upcoming-plans.jpg
+D  user-account/005-referral-code.jpg                             -> user-account/009-referral-code.jpg
+D  user-account/006-referral-code.jpg                             -> user-account/010-referral-code.jpg
+D  user-account/007-messages.jpg                                  -> user-account/012-messages.jpg
+D  user-account/008-installations.jpg                             -> user-account/011-installations.jpg
+
+## Temporary names (49): git rm only if you committed them earlier
+
+N  notebook-tab/add-note.jpg                                      -> notebook-tab/005-add-note.jpg
+N  notebook-tab/attributes.jpg                                    -> notebook-tab/013-attributes.jpg
+N  notebook-tab/character-information.jpg                         -> notebook-tab/011-character-information.jpg
+N  notebook-tab/characters-list.jpg                               -> notebook-tab/010-characters-list.jpg
+N  notebook-tab/note-checklist.jpg                                -> notebook-tab/006-note-checklist.jpg
+N  notebook-tab/note-form.jpg                                     -> notebook-tab/007-note-form.jpg
+N  notebook-tab/relationship-graph.jpg                            -> notebook-tab/012-relationship-graph.jpg
+N  notebook-tab/story-tabs.jpg                                    -> notebook-tab/009-story-tabs.jpg
+N  quickstart/028-dual-dialogue.jpg                               -> quickstart/025-dual-dialogue.jpg
+N  quickstart/029-dual-dialogue.jpg                               -> quickstart/026-dual-dialogue.jpg
+N  screenplay/008-multi-select.jpg                                -> screenplay/009-multi-select.jpg
+N  screenplay/012-empty-scene-icon.jpg                            -> screenplay/050-empty-scene-icon.jpg
+N  screenplay/019-formatting.jpg                                  -> screenplay/084-formatting.jpg
+N  screenplay/020-formatting.jpg                                  -> screenplay/085-formatting.jpg
+N  screenplay/021-formatting.jpg                                  -> screenplay/086-formatting.jpg
+N  screenplay/022-formatting.jpg                                  -> screenplay/087-formatting.jpg
+N  screenplay/025-custom-scene-numbers.jpg                        -> screenplay/077-custom-scene-numbers.jpg
+N  screenplay/026-custom-scene-numbers.jpg                        -> screenplay/078-custom-scene-numbers.jpg
+N  screenplay/040-merge-characters.jpg                            -> screenplay/073-merge-characters.jpg
+N  screenplay/041-merge-characters.jpg                            -> screenplay/074-merge-characters.jpg
+N  screenplay/042-merge-characters.jpg                            -> screenplay/075-merge-characters.jpg
+N  screenplay/043-merge-characters.jpg                            -> screenplay/076-merge-characters.jpg
+N  screenplay/044-no-scene-heading.jpg                            -> screenplay/081-no-scene-heading.jpg
+N  screenplay/045-insert-scenes.jpg                               -> screenplay/011-insert-scenes.jpg
+N  screenplay/046-insert-scenes.jpg                               -> screenplay/012-insert-scenes.jpg
+N  screenplay/047-insert-scenes.jpg                               -> screenplay/013-insert-scenes.jpg
+N  screenplay/act-summary.jpg                                     -> screenplay/064-act-summary.jpg
+N  screenplay/cards-view.jpg                                      -> screenplay/049-cards-view.jpg
+N  screenplay/create-dialogue-variations.jpg                      -> screenplay/043-create-dialogue-variations.jpg
+N  screenplay/dialogue-variations.jpg                             -> screenplay/042-dialogue-variations.jpg
+N  screenplay/interval-break.jpg                                  -> screenplay/020-interval-break.jpg
+N  screenplay/paragraph-types.jpg                                 -> screenplay/004-paragraph-types.jpg
+N  screenplay/paste-options.jpg                                   -> screenplay/094-paste-options.jpg
+N  screenplay/screenplay-notepad.jpg                              -> screenplay/065-screenplay-notepad.jpg
+N  screenplay/text-alignment.jpg                                  -> screenplay/088-text-alignment.jpg
+N  structure-tab/act-boxes.jpg                                    -> structure-tab/009-act-boxes.jpg
+N  structure-tab/annotation-properties.jpg                        -> structure-tab/016-annotation-properties.jpg
+N  structure-tab/beat-board.jpg                                   -> structure-tab/010-beat-board.jpg
+N  structure-tab/beats-editor.jpg                                 -> structure-tab/012-beats-editor.jpg
+N  structure-tab/card-fields.jpg                                  -> structure-tab/014-card-fields.jpg
+N  structure-tab/index-card.jpg                                   -> structure-tab/003-index-card.jpg
+N  structure-tab/new-scene-menu.jpg                               -> structure-tab/002-new-scene-menu.jpg
+N  structure-tab/selection-menu.jpg                               -> structure-tab/004-selection-menu.jpg
+N  structure-tab/stack.jpg                                        -> structure-tab/008-stack.jpg
+N  structure-tab/status-bar.jpg                                   -> structure-tab/006-status-bar.jpg
+N  structure-tab/tag-menu.jpg                                     -> structure-tab/011-tag-menu.jpg
+N  structure-tab/timeline-tooltip.jpg                             -> structure-tab/005-timeline-tooltip.jpg
+N  structure-tab/timeline-tracks.jpg                              -> structure-tab/013-timeline-tracks.jpg
+N  structure-tab/two-tracks.jpg                                   -> structure-tab/007-two-tracks.jpg
+
+## Reused names (19): keep, the file now holds another picture
+
+=  files/006-loading-a-backup.jpg                                 now holds what was files/005-loading-a-backup.jpg
+=  files/011-shield.png                                           now holds what was files/009-shield.png
+=  language-support/007-keyboard-shortcut.jpg                     now holds what was language-support/006-keyboard-shortcut.jpg
+=  language-support/008-keyboard-shortcut.jpg                     now holds what was language-support/007-keyboard-shortcut.jpg
+=  language-support/010-font-association.jpg                      now holds what was language-support/009-font-association.jpg
+=  language-support/012-input-methods.jpg                         now holds what was language-support/010-input-methods.jpg
+=  language-support/013-input-methods.jpg                         now holds what was language-support/011-input-methods.jpg
+=  language-support/014-input-methods.jpg                         now holds what was language-support/012-input-methods.jpg
+=  quickstart/007-subscription-plans.png                          now holds what was quickstart/006-subscription-plans.png
+=  reports/019-screenplay-subset-report.jpg                       now holds what was reports/018-screenplay-subset-report.jpg
+=  reports/020-screenplay-subset-report.jpg                       now holds what was reports/019-screenplay-subset-report.jpg
+=  reports/022-two-column-report.jpg                              now holds what was reports/021-two-column-report.jpg
+=  reports/024-statistics-report.jpg                              now holds what was reports/023-statistics-report.jpg
+=  screenplay/009-multi-select.jpg                                now holds what was screenplay/008-multi-select.jpg
+=  screenplay/055-formal-tags.jpg                                 now holds what was screenplay/054-formal-tags.jpg
+=  ui/005-customising-shortcuts.jpg                               now holds what was ui/004-customising-shortcuts.jpg
+=  ui/007-command-center.jpg                                      now holds what was ui/006-command-center.jpg
+=  ui/008-command-center.jpg                                      now holds what was ui/007-command-center.jpg
+=  ui/016-dark-mode.jpg                                           now holds what was ui/017-dark-mode.jpg
+
+## Pictures in the guide (295)
+
+.  scrite-appicon.png                                             The Scrite logo and site icon (mkdocs.yml)
+
+### exports (17)
+
+.  exports/001-export-options.jpg                                 The Export menu on the toolbar (exports.md)
+.  exports/002-export-options.jpg                                 Export options in the Command Center (exports.md)
+.  exports/003-pdf-export.jpg                                     The Export to PDF dialog (exports.md, quickstart.md)
+.  exports/004-pdf-export.jpg                                     Watermark and comment, at the bottom of the Export to PDF dialog (exports.md)
+.  exports/005-pdf-export.jpg                                     The PDF preview, with the Save PDF menu open (exports.md, quickstart.md)
+.  exports/006-final-draft.jpg                                    The Export to Final Draft dialog (exports.md)
+.  exports/007-final-draft.jpg                                  The exported file in Final Draft (exports.md)
+.  exports/008-fountain.jpg                                       The Export to Fountain dialog (exports.md)
+.  exports/009-fountain.jpg                                     The exported file in a Fountain app (exports.md)
+.  exports/010-plain-text.jpg                                     The Export to Text File dialog (exports.md)
+.  exports/011-plain-text.jpg                                   The exported file in a text editor (exports.md)
+.  exports/012-odf.jpg                                            The Export to Open Document Format dialog (exports.md)
+.  exports/013-odf.jpg                                          The exported file in a word processor (exports.md)
+.  exports/014-html.jpg                                           The Export to HTML dialog (exports.md)
+.  exports/015-html.jpg                                           The exported HTML file with its fonts folder (exports.md)
+.  exports/016-html.jpg                                         The exported file in a browser (exports.md)
+.  exports/017-epub-export.jpg                                    The Export to EPUB dialog (exports.md)
+.  exports/018-epub.jpg                                         The exported file in an e-book reader (exports.md)
+
+### files (12)
+
+.  files/001-recent-files.jpg                                   Recent files on the Home Screen, with the edit icon next to the title (files.md, quickstart.md)
+.  files/002-recent-files.jpg                                     The Modify Recent Files dialog (files.md)
+.  files/003-auto-save.jpg                                        Application options in Settings, with Auto Save and Backup Options (files.md)
+.  files/004-backup-options.jpg                                   Backup Options, with where to store backups and how long to keep them (files.md)
+.  files/005-manage-backups.jpg                                 The Manage Backups dialog (files.md)
+.  files/006-loading-a-backup.jpg                                 The Open Backup Copy icon on the toolbar, with its tooltip (files.md)
+.  files/007-loading-a-backup.jpg                                 The Select a Backup to Load dialog (files.md)
+.  files/008-vault.jpg                                            The Recover option on the Home Screen, highlighted (files.md)
+.  files/009-lockfile.jpg                                         The error message for a locked file (files.md)
+.  files/010-shield.jpg                                           The shield icon on the status bar, with its tooltip (files.md)
+.  files/011-shield.png                                           The Shield dialog, with labels for the switch and the collaborators (files.md)
+.  files/012-shield.png                                           The message that a document is protected (files.md)
+.  files/013-shield.png                                           The shield icon with a checkmark, labelled (files.md)
+
+### imports (8)
+
+.  imports/001-drag-and-drop.jpg                                  A Fountain file being dragged onto the screenplay editor (imports.md, quickstart.md)
+.  imports/002-drag-and-drop.jpg                                  The imported screenplay in the editor (imports.md)
+.  imports/003-home-screen.jpg                                    The Import option on the Home Screen (imports.md)
+.  imports/004-home-screen.jpg                                    The import panel, with the Browse button (imports.md)
+.  imports/005-home-screen.jpg                                    An imported screenplay, with scene colors in the scene list (imports.md)
+.  imports/006-new-from-clipboard.jpg                             Copying a screenplay from a text editor (imports.md)
+.  imports/007-new-from-clipboard.jpg                             New from Clipboard on the Home Screen (imports.md)
+.  imports/008-new-from-clipboard.jpg                             The screenplay made from the clipboard (imports.md)
+
+### language-support (26)
+
+.  language-support/001-language-menu.jpg                         The language menu on the toolbar (languages.md)
+.  language-support/002-language-settings-dialog.jpg              The Language Settings dialog (languages.md)
+.  language-support/003-removing-languages.jpg                    The delete icon beside a language (languages.md)
+.  language-support/004-add-language.jpg                          The Add Language button (languages.md)
+.  language-support/005-add-language.jpg                          The Add New Language dialog (languages.md)
+.  language-support/006-add-language.jpg                          Language Settings, with the spell check note marked (languages.md)
+.  language-support/007-keyboard-shortcut.jpg                     A language without a keyboard shortcut (languages.md)
+.  language-support/008-keyboard-shortcut.jpg                     The Change Shortcut dialog for a language (languages.md)
+.  language-support/009-keyboard-shortcut.jpg                     The language menu, with the new shortcut (languages.md)
+.  language-support/010-font-association.jpg                      Choosing a font for Kannada (languages.md)
+.  language-support/011-font-association.jpg                      A scene with Kannada text in the chosen font (languages.md)
+.  language-support/012-input-methods.jpg                         The input method of the OS, matched to the one in Language Settings (languages.md)
+.  language-support/013-input-methods.jpg                         Typing Kannada with the input method of the OS (languages.md)
+.  language-support/014-input-methods.jpg                         Choosing an input method for Kannada (languages.md)
+.  language-support/015-input-methods.jpg                         Typing Kannada with the built-in input method (languages.md)
+.  language-support/016-input-methods.jpg                         The alphabet mapping table for Kannada (languages.md)
+.  language-support/017-phtranslator-option.jpg                   Built-In (PhTranslator) in the input method list (languages.md)
+.  language-support/018-sanscript-option.jpg                      Sanscript in the input method list (languages.md)
+.  language-support/019-enable-cross-transliteration.jpg          Screenplay Editor Options, with Allow Translation of Selected Text marked (languages.md)
+.  language-support/020-cross-transliterate-to-english.jpg        Kannada text, converted to English letters (languages.md)
+.  language-support/021-cross-transliterate-to-telugu.jpg         Kannada text, converted to Telugu (languages.md)
+.  language-support/022-dictpress-transliteration.jpg             Dictpress in the input method list (languages.md)
+.  language-support/023-dictpress-transliteration.jpg             Suggestions from Dictpress while typing (languages.md)
+.  language-support/024-delegate-to-os.jpg                        Handle language input method switch turned off in Language Settings (languages.md)
+.  language-support/025-delegate-to-os.jpg                        The input method menu of the OS, and the language on Scrite's toolbar (languages.md)
+.  language-support/026-delegate-to-os.jpg                        The Platform Language message (languages.md)
+
+### notebook-tab (12)
+
+.  notebook-tab/001-story-structure.jpg                         The structure canvas, with index cards grouped by story beat (user-interface.md)
+.  notebook-tab/002-notebook.jpg                                  The Notebook tab, with the tree on the left and a scene on the right (user-interface.md, notebook.md)
+.  notebook-tab/003-notebook-within-structure.jpg                 The Stack Structure & Notebook option in Settings (user-interface.md, notebook.md)
+.  notebook-tab/004-notebook-within-structure.jpg               The notebook inside the Structure tab, beside the screenplay (user-interface.md)
+.  notebook-tab/005-add-note.jpg                                  The Add Note menu (notebook.md)
+.  notebook-tab/006-note-checklist.jpg                            A checklist note, with text notes beside it in the tree (notebook.md)
+.  notebook-tab/007-note-form.jpg                                 A form note: the Character Sketch of a character (notebook.md)
+.  notebook-tab/009-story-tabs.jpg                                The tabs of the story page (notebook.md)
+.  notebook-tab/010-characters-list.jpg                           The Characters list (notebook.md)
+.  notebook-tab/011-character-information.jpg                     The Information tab of a character (notebook.md)
+.  notebook-tab/012-relationship-graph.jpg                        A relationship graph (notebook.md)
+.  notebook-tab/013-attributes.jpg                                The Attributes tab of a scene (notebook.md)
+
+### quickstart (26, and 22 deleted)
+
+.  quickstart/001-scene-centric-ui.png                            Photo of a clapperboard (index.md)
+.  quickstart/002-what-scrite-is-not.jpg                          Photo of hands on a typewriter (index.md)
+.  quickstart/003-creating-account.png                            The account setup dialog, asking for an email address (index.md)
+.  quickstart/004-activation-code-email.png                       The email with the activation code (index.md)
+.  quickstart/005-activation.png                                  The Activation dialog, with the code filled in (index.md)
+.  quickstart/006-trial-activation.png                            Starting the free trial on the Subscriptions page (index.md)
+.  quickstart/007-subscription-plans.png                          The Subscriptions page, with the active trial and the available plans (index.md)
+.  quickstart/008-subscription-plans.png                          The plan comparison table (index.md)
+.  quickstart/009-referral-code.png                               The Enter Referral Code dialog (index.md)
+D  quickstart/010-home-screen.png                               Old picture, replaced by files/001-recent-files.jpg
+D  quickstart/011-importing-screenplays.png                     Old picture, replaced by imports/001-drag-and-drop.jpg
+D  quickstart/012-scene-list-panel.png                          Old picture, replaced by screenplay/008-scene-list-panel.jpg
+.  quickstart/013-page-and-time-estimate.jpg                    The tooltip of a scene, with its start and length, above the status bar (quickstart.md)
+D  quickstart/013-page-and-time-estimate.png                    Old picture, replaced by quickstart/013-page-and-time-estimate.jpg
+.  quickstart/014-reorder-scenes.gif                              Animation of dragging a scene to a new position (quickstart.md, screenplay.md)
+.  quickstart/015-blank-document.jpg                            Blank Document on the Home Screen (quickstart.md)
+D  quickstart/015-blank-document.png                            Old picture, replaced by quickstart/015-blank-document.jpg
+.  quickstart/016-first-scene.jpg                               A new document with its first scene (quickstart.md)
+D  quickstart/016-first-scene.png                               Old picture, replaced by quickstart/016-first-scene.jpg
+.  quickstart/017-new-scene-button.jpg                          The New Scene button on the toolbar, with its tooltip (quickstart.md)
+D  quickstart/017-second-scene.png                              Old picture, replaced by quickstart/017-new-scene-button.jpg
+.  quickstart/018-second-scene.jpg                              A document with a second scene (quickstart.md)
+D  quickstart/018-second-scene.png                              Old picture, replaced by quickstart/018-second-scene.jpg
+.  quickstart/019-adding-elements.png                             The New Scene, Act Break and Episode Break icons, labelled by hand (quickstart.md, screenplay.md)
+.  quickstart/020-editing-scene-heading.jpg                     Editing a scene heading, with suggestions for the time of day (quickstart.md)
+D  quickstart/020-editing-scene-heading.png                     Old picture, replaced by quickstart/020-editing-scene-heading.jpg
+.  quickstart/021-enabling-scene-heading-fields.jpg             Screenplay Editor Options, with Show Synopsis in Editor and Show Characters and Tags in Editor ticked (quickstart.md)
+D  quickstart/021-enabling-scene-heading-fields.png             Old picture, replaced by quickstart/021-enabling-scene-heading-fields.jpg
+.  quickstart/022-synopsis-characters-tags.jpg                  A scene with its tags, characters and synopsis below the heading (quickstart.md)
+D  quickstart/022-synopsis-characters-tags.png                  Old picture, replaced by quickstart/022-synopsis-characters-tags.jpg
+.  quickstart/023-format-toolbar.jpg                            The format buttons on the toolbar: action, character, dialogue, parenthetical, shot and transition (quickstart.md)
+D  quickstart/023-format-toolbar.png                            Old picture, replaced by quickstart/023-format-toolbar.jpg
+D  quickstart/024-formatted-scene.png                           Old picture, replaced by screenplay/004-paragraph-types.jpg
+.  quickstart/025-dual-dialogue.jpg                               Dual dialogue printed side by side in the PDF preview (quickstart.md, screenplay.md)
+.  quickstart/026-dual-dialogue.jpg                               Two dialogues marked as dual dialogue in the editor (quickstart.md, screenplay.md)
+.  quickstart/027-episode-scene-act-toolbar.jpg                 The scene, act and episode buttons on the toolbar (quickstart.md)
+D  quickstart/027-episode-scene-act-toolbar.png                 Old picture, replaced by quickstart/027-episode-scene-act-toolbar.jpg
+D  quickstart/028-long-scene-warning.png                        Old picture, replaced by screenplay/095-long-scene-warning.jpg
+.  quickstart/029-distraction-free-writing.jpg                  Screenplay Editor Options, with the lowest color intensity (quickstart.md)
+D  quickstart/029-distraction-free-writing.png                  Old picture, replaced by quickstart/029-distraction-free-writing.jpg
+.  quickstart/030-distraction-free-writing.jpg                  The editor without the toolbar and the scene list (quickstart.md)
+D  quickstart/030-distraction-free-writing.png                  Old picture, replaced by quickstart/030-distraction-free-writing.jpg
+.  quickstart/031-title-page-fields.jpg                         The Title Page dialog, with the cover photo and the title page fields (quickstart.md)
+D  quickstart/031-title-page-fields.png                         Old picture, replaced by quickstart/031-title-page-fields.jpg
+D  quickstart/032-title-page.png                                Old picture, replaced by screenplay/001-title-page.jpg
+D  quickstart/033-pdf-export-dialog.png                         Old picture, replaced by exports/003-pdf-export.jpg
+D  quickstart/034-pdf-with-watermark.png                        Old picture, replaced by exports/005-pdf-export.jpg
+D  quickstart/035-watermark-settings.png                        Old picture, replaced by screenplay/089-page-setup.jpg
+
+### reports (25)
+
+.  reports/001-reports-menu.jpg                                   The Reports menu on the toolbar (reports.md)
+.  reports/002-report-options.jpg                                 The Command Center, listing the reports (reports.md)
+.  reports/003-dialog-box-layout.jpg                              The pages of a report dialog (reports.md)
+.  reports/004-character-report.jpg                               The Character Report dialog, with two characters selected (reports.md)
+.  reports/005-character-report.jpg                               The preview of a Character Report (reports.md)
+.  reports/006-character-report.jpg                               The menu of a character, with Character Report highlighted (reports.md)
+.  reports/007-character-screenplay.jpg                           The Character Screenplay dialog, with two characters selected (reports.md)
+.  reports/008-character-screenplay.jpg                           The Character Screenplay dialog, with its Tags page (reports.md)
+.  reports/009-character-screenplay.jpg                           The preview of a Character Screenplay, with dialogues in yellow (reports.md)
+.  reports/010-character-screenplay.jpg                           The menu of a character, with Character Screenplay highlighted (reports.md)
+.  reports/011-location-report.jpg                                The Location Report dialog (reports.md)
+.  reports/012-location-report.jpg                                The preview of a Location Report (reports.md)
+.  reports/013-location-report.jpg                                A Location Report opened in a word processor (reports.md)
+.  reports/014-notebook-report.jpg                                The Notebook Report (reports.md, notebook.md)
+.  reports/015-scene-character-matrix.jpg                         The Scene Character Matrix dialog (reports.md)
+.  reports/016-scene-character-matrix.jpg                         The preview of a Scene Character Matrix (reports.md)
+.  reports/017-scene-character-matrix.jpg                         A Scene Character Matrix opened in a spreadsheet app (reports.md)
+.  reports/018-scene-metadata-report.jpg                          A Scene Metadata Report opened in a spreadsheet app (reports.md)
+.  reports/019-screenplay-subset-report.jpg                       The Screenplay Subset dialog, with scenes of one location selected (reports.md)
+.  reports/020-screenplay-subset-report.jpg                       The preview of a Screenplay Subset (reports.md)
+.  reports/021-screenplay-subset-report.jpg                       Selected scenes in the scene list, with Screenplay Subset in the menu (reports.md)
+.  reports/022-two-column-report.jpg                              The Two Column Report dialog, with its layouts (reports.md)
+.  reports/023-two-column-report.jpg                              The preview of a Two Column Report (reports.md)
+.  reports/024-statistics-report.jpg                              The Statistics Report dialog (reports.md)
+.  reports/025-statistics-report.jpg                              A Statistics Report (reports.md)
+
+### screenplay-tab (3)
+
+.  screenplay-tab/001-scene-blocks.jpg                          Screenplay Editor Options, with Show Scene Blocks ticked (user-interface.md)
+.  screenplay-tab/002-scene-blocks.jpg                          Two scenes shown as separate blocks (user-interface.md)
+.  screenplay-tab/003-parts-of-a-scene.jpg                      The parts of a scene: scene number, scene heading, page number and scene content (user-interface.md)
+
+### screenplay (101)
+
+.  screenplay/001-title-page.jpg                                  The Screenplay tab, showing the title page of Shuddhi (quickstart.md, screenplay.md)
+.  screenplay/002-logline.jpg                                     Screenplay Editor Options, with Show Logline Editor turned on (screenplay.md)
+.  screenplay/003-logline.jpg                                     The logline field below the title page, with its last letters in red (screenplay.md)
+.  screenplay/004-paragraph-types.jpg                             A scene with action, character, parenthetical, dialogue and transition, below the format toolbar (quickstart.md, screenplay.md)
+.  screenplay/005-auto-character-tagging.jpg                      A scene where only the speaking character is tagged (screenplay.md, screenplay-advanced.md)
+.  screenplay/006-markup-tools.jpg                                Screenplay Editor Options, with Show Markup Tools turned on (screenplay.md)
+.  screenplay/007-markup-tools.jpg                                Markup Tools with its color palette, below text in bold, italics and yellow (screenplay.md)
+.  screenplay/008-scene-list-panel.jpg                            The scene list panel, to the left of the screenplay editor (quickstart.md, screenplay.md, user-interface.md)
+.  screenplay/009-multi-select.jpg                                Four separate scenes selected in the scene list (screenplay.md)
+.  screenplay/010-multi-select.jpg                                A range of scenes selected in the scene list (screenplay.md)
+.  screenplay/011-insert-scenes.jpg                               The scene before the new one, selected in the scene list and the editor (screenplay.md)
+.  screenplay/012-insert-scenes.jpg                               The new scene, with a heading made from the scene before it (screenplay.md)
+.  screenplay/013-insert-scenes.jpg                               Screenplay Editor Options, with Set Cursor on Heading in New Scenes turned on (screenplay.md)
+.  screenplay/014-remove-scene.jpg                                The scene menu, with Remove highlighted (screenplay.md)
+.  screenplay/015-split-scene.jpg                                 The text menu, with Split Scene highlighted (screenplay.md)
+.  screenplay/016-merge-scene.jpg                                 The text menu, with Join Previous Scene highlighted (screenplay.md)
+.  screenplay/017-act-breaks.jpg                                  An act break in the scene list and the editor (screenplay.md)
+.  screenplay/018-episode-breaks.jpg                              An episode break in the scene list and the editor (screenplay.md)
+.  screenplay/019-episode-breaks.jpg                              Restart Episode Scene Numbers turned on, with new numbers in the scene list (screenplay.md)
+.  screenplay/020-interval-break.jpg                              An interval break in the scene list and the editor (screenplay.md)
+.  screenplay/021-copy-text-snippet.jpg                           Selected text in a scene, with Copy highlighted in the menu (screenplay.md)
+.  screenplay/022-copy-text-snippet.jpg                           The copied sentence, pasted in TextEdit (screenplay.md)
+.  screenplay/023-copy-many-scenes.jpg                            Four selected scenes, with Copy highlighted in the menu (screenplay.md)
+.  screenplay/024-find.jpg                                        The find field above the screenplay editor, with one result highlighted (screenplay.md)
+.  screenplay/025-find-replace.jpg                                The replace field, below the find field (screenplay.md)
+.  screenplay/026-rename-location.jpg                             Rename Location in the Command Center (screenplay.md)
+.  screenplay/027-rename-location.jpg                             Selecting a location to rename (screenplay.md)
+.  screenplay/028-rename-location.jpg                             The Rename Location dialog, with the new name (screenplay.md)
+.  screenplay/029-rename-location.jpg                             The message after renaming a location (screenplay.md)
+.  screenplay/030-rename-character.jpg                            Rename Character in the Command Center (screenplay.md)
+.  screenplay/031-rename-character.jpg                            Selecting a character to rename (screenplay.md)
+.  screenplay/032-rename-character.jpg                            The Rename/Merge Character dialog, with the new name and its box ticked (screenplay.md)
+.  screenplay/033-spell-check.jpg                                 The Language page in Settings (screenplay.md)
+.  screenplay/034-spell-check.jpg                                 The menu of a misspelled word, with a suggestion (screenplay.md)
+.  screenplay/035-spell-check.jpg                                 Screenplay options in Settings, with Spell Check turned on (screenplay.md)
+.  screenplay/036-auto-capitalize-settings.jpg                    Screenplay options in Settings, with Capitalize Sentences and its exceptions (screenplay.md)
+.  screenplay/037-contd-settings.jpg                              Screenplay options in Settings, with Add/Remove CONT'D and its tooltip (screenplay.md)
+.  screenplay/038-contd-example.jpg                               A character who goes on speaking after an action, marked CONT'D (screenplay.md)
+.  screenplay/039-page-time-number.jpg                            A page break bubble in the editor, with page and time on the status bar (screenplay.md)
+.  screenplay/040-time-per-page.jpg                               Page Setup in Settings, with Time Per Page (screenplay.md)
+.  screenplay/041-page-time-number.jpg                            The reload icon on the status bar, with its tooltip (screenplay.md)
+.  screenplay/042-dialogue-variations.jpg                         A dialogue with its variation chip and menu open (screenplay-advanced.md)
+.  screenplay/043-create-dialogue-variations.jpg                  The Create Dialogue Variations dialog (screenplay-advanced.md)
+.  screenplay/044-scene-colors.jpg                                Four selected scenes in the scene list, with the Color menu open (screenplay-advanced.md)
+.  screenplay/045-scene-colors.jpg                                The scene menu in the editor, with its Color menu open (screenplay-advanced.md)
+.  screenplay/046-color-intensity.jpg                             Screenplay Editor Options, with the Color Intensity slider (screenplay-advanced.md)
+.  screenplay/047-scene-list-panel-summary-text.jpg               The scene list showing summaries, with the Text menu open (screenplay-advanced.md)
+.  screenplay/048-scene-list-panel-summary-text.jpg               Screenplay options in Settings, with Max Synopsis Lines (screenplay-advanced.md)
+.  screenplay/049-cards-view.jpg                                  The scene list in Cards view (screenplay-advanced.md)
+.  screenplay/050-empty-scene-icon.jpg                            A scene without content in the scene list, with the empty scene icon (screenplay-advanced.md)
+.  screenplay/051-scene-lengths-in-scene-list-panel.jpg           Scene lengths in the scene list, with the Length menu open (screenplay-advanced.md)
+.  screenplay/052-scene-list-panel-tooltips.jpg                   Tooltips for a scene, and for the selected scenes, in the scene list (screenplay-advanced.md)
+.  screenplay/053-scene-list-panel-sequence.jpg                   Four selected scenes, with Make Sequence in the menu (screenplay-advanced.md)
+.  screenplay/054-scene-list-panel-tracks.jpg                     Story tracks beside the scene list, with the Tracks menu open (screenplay-advanced.md)
+.  screenplay/055-formal-tags.jpg                                 The story beats popup of a scene (screenplay-advanced.md)
+.  screenplay/056-formal-tags.jpg                                 The Customise Story Beats dialog (screenplay-advanced.md)
+.  screenplay/057-keywords.jpg                                    An empty keyword field under a scene heading (screenplay-advanced.md)
+.  screenplay/058-enable-side-panel.jpg                           Screenplay Editor Options, with Show Comments Panel turned on (screenplay-advanced.md)
+.  screenplay/059-scene-comments-panel.jpg                        Scenes with their comments panel closed (screenplay-advanced.md)
+.  screenplay/060-scene-comments-panel.jpg                        A scene with its comments panel open (screenplay-advanced.md)
+.  screenplay/061-featured-image.jpg                              The Featured Image tab of the comments panel, with a photo (screenplay-advanced.md)
+.  screenplay/062-index-card-fields.jpg                           Index card fields in the comments panel (screenplay-advanced.md)
+.  screenplay/063-meta-data.jpg                                   Tags, characters and synopsis in the comments panel (screenplay-advanced.md)
+.  screenplay/064-act-summary.jpg                                 An act break with its summary (screenplay-advanced.md)
+.  screenplay/065-screenplay-notepad.jpg                          The notepad below the scene list (screenplay-advanced.md)
+.  screenplay/066-add-mute-character.jpg                          Adding a mute character to a scene (screenplay-advanced.md)
+.  screenplay/067-add-mute-character.jpg                          A scene with a mute character, which has a cancel icon (screenplay-advanced.md)
+.  screenplay/068-scan-mute-characters.jpg                        Scan Mute Characters in the Command Center (screenplay-advanced.md)
+.  screenplay/069-capture-invisible-characters.jpg                A scene with an invisible character, whose name is in italics (screenplay-advanced.md)
+.  screenplay/070-capture-invisible-characters.jpg                Capture Invisible Characters turned on in Settings (screenplay-advanced.md)
+.  screenplay/071-rename-characters.jpg                           The menu of a character, with Rename/Merge Character (screenplay-advanced.md)
+.  screenplay/072-rename-characters.jpg                           The Rename/Merge Character dialog (screenplay-advanced.md)
+.  screenplay/073-merge-characters.jpg                            A scene with two names for one character (screenplay-advanced.md)
+.  screenplay/074-merge-characters.jpg                            The menu of the character to merge, with Rename/Merge Character (screenplay-advanced.md)
+.  screenplay/075-merge-characters.jpg                            The Rename/Merge Character dialog, with the name to merge with (screenplay-advanced.md)
+.  screenplay/076-merge-characters.jpg                            The Merge Confirmation dialog (screenplay-advanced.md)
+.  screenplay/077-custom-scene-numbers.jpg                        Automatic scene numbers in the scene list and the editor (screenplay-advanced.md)
+.  screenplay/078-custom-scene-numbers.jpg                        A scene with the custom number 9A (screenplay-advanced.md)
+.  screenplay/079-omit-scene.jpg                                  The scene menu, with Omit highlighted (screenplay-advanced.md)
+.  screenplay/080-omit-scene.jpg                                  An omitted scene, with its Include button (screenplay-advanced.md)
+.  screenplay/081-no-scene-heading.jpg                            A scene without a heading (screenplay-advanced.md)
+.  screenplay/082-scene-type.jpg                                  The Mark Scene As menu, with Standard, Song, Action and Montage (screenplay-advanced.md)
+.  screenplay/083-page-breaks.jpg                                 A page break before a scene, with the Page Breaks menu open (screenplay-advanced.md)
+.  screenplay/084-formatting.jpg                                  Formatting Rules in Settings (screenplay-advanced.md)
+.  screenplay/085-formatting.jpg                                  Scene headings in italics in the editor (screenplay-advanced.md)
+.  screenplay/086-formatting.jpg                                  The PDF preview, with scene headings in italics (screenplay-advanced.md)
+.  screenplay/087-formatting.jpg                                  Formatting Rules, with headings changed to italics (screenplay-advanced.md)
+.  screenplay/088-text-alignment.jpg                              The alignment buttons in Markup Tools, with a centered action line (screenplay-advanced.md)
+.  screenplay/089-page-setup.jpg                                  Page Setup in Settings, with header, footer and watermark (quickstart.md, screenplay-advanced.md)
+.  screenplay/090-copy-full-scene.jpg                             A scene with all its text selected (screenplay-advanced.md)
+.  screenplay/091-copy-full-scene.jpg                             A copied scene in TextEdit, in Fountain format (screenplay-advanced.md)
+.  screenplay/092-copy-full-scene.jpg                             Copy Options in Settings (screenplay-advanced.md)
+.  screenplay/093-copy-many-scenes.jpg                            Several copied scenes in TextEdit, in Fountain format (screenplay-advanced.md)
+.  screenplay/094-paste-options.jpg                               Paste Options in Settings (screenplay-advanced.md)
+.  screenplay/095-long-scene-warning.jpg                          The long scene warning icon, with its tooltip (quickstart.md, screenplay-tips.md)
+.  screenplay/096-long-scene-warning.jpg                          Screenplay options in Settings, with Long Scene Warning (screenplay-tips.md)
+.  screenplay/097-scene-blocks.jpg                                Show Scene Blocks in the Command Center (screenplay-tips.md)
+.  screenplay/098-scene-blocks.jpg                                Scenes shown as separate blocks in the editor (screenplay-tips.md)
+.  screenplay/099-ruler-and-current-line.jpg                      The ruler above a scene, with the current line highlighted (screenplay-tips.md)
+.  screenplay/100-word-count.jpg                                  The word count of the scene and the screenplay, on the status bar (screenplay-tips.md)
+.  screenplay/101-symbols-and-smileys.jpg                         The Symbols & Smileys panel, open at the cursor (screenplay-tips.md)
+
+### scriptalay (2)
+
+.  scriptalay/001-scriptalay.jpg                                  The Scriptalay library, with a script selected (scriptalay.md)
+.  scriptalay/002-scriptalay.jpg                                  A script from Scriptalay, opened in the editor (scriptalay.md)
+
+### structure-tab (15)
+
+.  structure-tab/001-parts-of-structure-tab.jpg                   The three areas of the Structure tab (user-interface.md, structure.md)
+.  structure-tab/002-new-scene-menu.jpg                           The New Scene menu on the canvas (structure.md)
+.  structure-tab/003-index-card.jpg                               An index card (structure.md)
+.  structure-tab/004-selection-menu.jpg                           Several cards selected, with the selection menu open (structure.md)
+.  structure-tab/005-timeline-tooltip.jpg                         The timeline, with a tooltip on a scene (structure.md)
+.  structure-tab/006-status-bar.jpg                               The canvas status bar and preview (structure.md)
+.  structure-tab/007-two-tracks.jpg                               Two color coded tracks of scenes, with arrows weaving between them (structure-advanced.md)
+.  structure-tab/008-stack.jpg                                    Two stacks of index cards with their tabs (structure-advanced.md)
+.  structure-tab/009-act-boxes.jpg                                Boxes around the scenes of each act on the canvas (structure-advanced.md)
+.  structure-tab/010-beat-board.jpg                               The canvas in Beat Board Layout, with one row of cards for each act (structure-advanced.md)
+.  structure-tab/011-tag-menu.jpg                                 The Tag menu, with a story beat ticked (structure-advanced.md)
+.  structure-tab/012-beats-editor.jpg                             The Customise Story Beats dialog (structure-advanced.md)
+.  structure-tab/013-timeline-tracks.jpg                          The timeline, with story beat and sequence tracks above the scenes (structure-advanced.md)
+.  structure-tab/014-card-fields.jpg                              The Customise Index Card Fields dialog (structure-advanced.md)
+.  structure-tab/016-annotation-properties.jpg                    A rectangle on the canvas, with its Annotation Properties panel (structure-advanced.md)
+
+### templates (6)
+
+.  templates/001-home-screen.jpg                                  The templates on the Home Screen (templates.md)
+.  templates/002-command-center.jpg                               The Command Center, listing the templates (templates.md)
+.  templates/003-template.jpg                                     The 4 Acts, 40 Scenes template on the canvas (templates.md)
+.  templates/004-template.jpg                                     The Save the Cat template on the canvas (templates.md)
+.  templates/005-template.jpg                                     The Hero's Journey template on the canvas (templates.md)
+.  templates/006-template.jpg                                     The Beat Sheet template on the canvas (templates.md)
+
+### ui (17)
+
+.  ui/001-menu-bar-and-toolbar.jpg                              The menu bar at the top of the screen on macOS, and the toolbar in the Scrite window (user-interface.md)
+.  ui/002-shortcut-in-tooltip.jpg                               A toolbar button, with its shortcut in the tooltip (user-interface.md)
+.  ui/003-shortcuts-dialog.jpg                                  The Shortcuts dialog (user-interface.md)
+.  ui/004-settings-dialog.jpg                                   The Shortcuts dialog, with the shortcut for Settings (user-interface.md)
+.  ui/005-customising-shortcuts.jpg                             The Change Shortcut dialog for the Statistics Report (user-interface.md)
+.  ui/006-customising-shortcuts.jpg                             The new shortcut in the list (user-interface.md)
+.  ui/007-command-center.jpg                                    The Command Center over the editor (user-interface.md)
+.  ui/008-command-center.jpg                                    The Command Center, with report actions (user-interface.md)
+.  ui/009-command-center.jpg                                    The Command Center, with Scriptalay files (user-interface.md)
+.  ui/010-help-center.jpg                                       The Help Center, with search results (user-interface.md)
+.  ui/011-settings.jpg                                          The Options menu, with Settings highlighted (user-interface.md)
+.  ui/012-dark-mode.jpg                                         The Structure tab in dark mode (user-interface.md)
+.  ui/013-dark-mode.jpg                                         The Theme page in Settings (user-interface.md)
+.  ui/014-dark-mode.jpg                                         Toggle Color Theme in the Command Center (user-interface.md)
+.  ui/015-dark-mode.jpg                                         The Change Shortcut dialog for the color theme (user-interface.md)
+.  ui/016-dark-mode.jpg                                         PDF page colors on the Theme page (user-interface.md)
+.  ui/017-jump-to-scene.jpg                                     The Quick Jump dialog, with a list of scenes (user-interface.md)
+.  ui/018-scene-navigation.jpg                                  The Shortcuts dialog, with shortcuts for scenes (user-interface.md)
+
+### user-account (12)
+
+.  user-account/001-user-account-icon.jpg                         The account icon, with its tooltip (user-account.md)
+.  user-account/002-user-account-shortcuts.jpg                    The Shortcuts dialog, with the account pages (user-account.md)
+.  user-account/003-profile-page.jpg                              The Profile page, with the Save button (user-account.md)
+.  user-account/004-logout-button.jpg                             The Profile page, with the Logout button (user-account.md)
+.  user-account/005-subscriptions-page.jpg                        The Subscriptions page (user-account.md)
+.  user-account/006-plan-details.jpg                              The Subscription Details dialog (user-account.md)
+.  user-account/007-compare-plans-page.jpg                        The plan comparison table (user-account.md)
+.  user-account/008-upcoming-plans.jpg                            The Subscriptions page, with an upcoming plan (user-account.md)
+.  user-account/009-referral-code.jpg                             The Enter Referral Code dialog (user-account.md)
+.  user-account/010-referral-code.jpg                             The Subscriptions page, with a referral plan marked (user-account.md)
+.  user-account/011-installations.jpg                             The Installations page (user-account.md)
+.  user-account/012-messages.jpg                                  The Notifications page, with one message (user-account.md)

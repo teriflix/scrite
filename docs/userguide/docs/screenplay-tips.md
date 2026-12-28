@@ -23,18 +23,25 @@ Best practices:
 By default, Scrite displays a warning icon next to scenes that have more than
 150 words.
 
-<img src="../images/screenplay/057-long-scene-warning.jpg" width="85%"/>
+<img src="../images/screenplay/095-long-scene-warning.jpg"
+alt="The long scene warning icon, with its tooltip" width="800"/>
 
-You can edit this treshold, or turn off long scene warning all together in
-Settings > Screenplay > Options page.
+You can edit this threshold, or turn off long scene warning all together in
+Settings > Screenplay > Options page. Click the warning icon to open that page
+directly.
 
-<img src="../images/screenplay/058-long-scene-warning.jpg" width="100%"/>
+<!-- by hand: 096-long-scene-warning.jpg is a clean picture. Add an overlay that
+points out Long Scene Warning and its limit, 150, in the lower right of the
+Screenplay Editor box. -->
+
+<img src="../images/screenplay/096-long-scene-warning.jpg"
+alt="Screenplay options in Settings, with Long Scene Warning" width="800"/>
 
 ## Why Page Counts Differ
 
 Page counts vary across apps. Final Draft, Scrite, and Fade In Pro may report
 different counts for the same screenplay; making them identical is rarely
-possible. Infact, page count estimates done by Scrite on Windows, macOS and
+possible. In fact, page count estimates done by Scrite on Windows, macOS and
 Linux vary as well. Treat page count as a guide to length, and use the exported
 PDF when an exact count matters.
 
@@ -43,36 +50,40 @@ PDF when an exact count matters.
 ### Scene Blocks
 
 Scrite offers a scene centric approach to writing screenplays. Each scene is a
-distint block of text, even if they show up line a single long document. If you
-prefer to see each scene as a distinct block, then toggle the `Scene Blocks`
-option either in Screenplay Editor Options, or by using the [`Command
+distinct block of text, even if they show up like a single long document. If you
+prefer to see each scene as a distinct block, then toggle the `Show Scene
+Blocks` option either in Screenplay Editor Options, or by using the [`Command
 Center`](./user-interface.md#command-center).
 
-<img src="../images/screenplay/006a-scene-blocks.jpg" width="65%"/>
+<img src="../images/screenplay/097-scene-blocks.jpg"
+alt="Show Scene Blocks in the Command Center" width="800"/>
 
-When `Scene Blocks` is toggled ON, each scene is shown as a separate block on
+When `Show Scene Blocks` is toggled ON, each scene is shown as a separate block on
 the screenplay editor.
 
-<img src="../images/screenplay/006b-scene-blocks.jpg" width="100%"/>
+<img src="../images/screenplay/098-scene-blocks.jpg"
+alt="Scenes shown as separate blocks in the editor" width="800"/>
 
 ### Zoom, Ruler And Current Line
 
-- Zoom the editor with `Ctrl+=` and `Ctrl+-`, or with the slider on the status
-  bar.
+- Zoom the editor with `Ctrl+=` and `Ctrl+-`, or with the zoom buttons on the
+  status bar.
 - `Show Ruler` in Screenplay Editor Options displays the page margins above the
   text.
 - `Show Current Line Highlight` (`Ctrl+Shift+H`) helps you keep your place.
 - `Auto Adjust Editor Width` in Settings > Screenplay > Options fits the editor
   to the space available.
 
-<!-- screenshot: editor with ruler and current line highlight -->
+<img src="../images/screenplay/099-ruler-and-current-line.jpg"
+alt="The ruler above a scene, with the current line highlighted" width="800"/>
 
 ## Keep An Eye On Word Count
 
 The status bar shows the word count of the current scene alongside the word
 count of the whole screenplay.
 
-<!-- screenshot: status bar word count -->
+<img src="../images/screenplay/100-word-count.jpg"
+alt="The word count of the scene and the screenplay, on the status bar" width="400"/>
 
 ## Learn A Few Shortcuts
 
@@ -98,4 +109,5 @@ its name. These are worth committing to memory:
 Need a music note, an arrow or a currency sign? Press `F3` while typing to open
 `Symbols & Smileys` and pick what you need.
 
-<!-- screenshot: Symbols & Smileys panel -->
+<img src="../images/screenplay/101-symbols-and-smileys.jpg"
+alt="The Symbols &amp; Smileys panel, open at the cursor" width="800"/>

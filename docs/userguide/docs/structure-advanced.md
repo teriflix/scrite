@@ -14,7 +14,7 @@ the shape of your story. A few ideas to try:
 - **Loops**: place a recurring moment in the middle, with the other scenes
   around it.
 
-<!-- screenshot: two color coded tracks with connecting arrows -->
+<img src="../images/structure-tab/007-two-tracks.jpg" alt="Two color coded tracks of scenes, with arrows weaving between them" width="800"/>
 
 ### Repeating A Scene
 
@@ -39,7 +39,7 @@ Scenes must be on the timeline and belong to the same act before they can be
 stacked. Moving the top card moves the whole stack. To take a card out, drag its
 handle onto an empty part of the canvas, or use `Break Sequence`.
 
-<!-- screenshot: a stack of cards with its tabs -->
+<img src="../images/structure-tab/008-stack.jpg" alt="Two stacks of index cards with their tabs" width="800"/>
 
 ## Acts And Episodes
 
@@ -58,7 +58,7 @@ episode.
 - Double-click a box to select all its cards.
 - Drag an act break on the timeline to change where the act begins.
 
-<!-- screenshot: act boxes and episode boxes on the canvas -->
+<img src="../images/structure-tab/009-act-boxes.jpg" alt="Boxes around the scenes of each act on the canvas" width="473"/>
 
 ## Laying Out Cards
 
@@ -77,7 +77,7 @@ Turn on `Beat Board Layout` on the canvas toolbar to have Scrite arrange cards
 act by act, and keep them arranged as you insert scenes or move act breaks. While
 it is on, cards cannot be dragged around. Turn it off to move them yourself.
 
-<!-- screenshot: canvas in Beat Board Layout -->
+<img src="../images/structure-tab/010-beat-board.jpg" alt="The canvas in Beat Board Layout, with one row of cards for each act" width="100%"/>
 
 ## Tagging Story Beats
 
@@ -88,7 +88,7 @@ Select one or more cards and click `Tag` on the toolbar, or right-click and use
 `Tag Groups`. A scene can carry several tags, and the tags appear at the foot of
 its card.
 
-<!-- screenshot: Tag Groups menu -->
+<img src="../images/structure-tab/011-tag-menu.jpg" alt="The Tag menu, with a story beat ticked" width="450"/>
 
 ### Grouping By Category
 
@@ -102,7 +102,7 @@ Choose `Customise` under Grouping Options, or run `Customize Beats` from the
 beats. You can change them for the current document, or set the default for new
 ones. [Templates](./templates.md) come with their own beat sheets.
 
-<!-- screenshot: story beats editor -->
+<img src="../images/structure-tab/012-beats-editor.jpg" alt="The Customise Story Beats dialog" width="800"/>
 
 ### Following A Story Thread
 
@@ -122,7 +122,7 @@ timeline, and beside the scene list in the screenplay editor. Configure them in
 Settings, or with `Configure Screenplay Tracks` in the command center. You can
 limit keyword tracks to the keywords you care about.
 
-<!-- screenshot: timeline with tracks -->
+<img src="../images/structure-tab/013-timeline-tracks.jpg" alt="The timeline, with story beat and sequence tracks above the scenes" width="800"/>
 
 ## Index Card Fields
 
@@ -134,7 +134,7 @@ Right-click a card and choose `Index Card Fields`, or run `Customize Index Card
 Fields` from the command center. As with story beats, you can set them for this
 document or as the default for new ones.
 
-<!-- screenshot: index cards with fields, and the field editor -->
+<img src="../images/structure-tab/014-card-fields.jpg" alt="The Customise Index Card Fields dialog" width="800"/>
 
 ## Card View Options
 
@@ -147,7 +147,7 @@ The view options button on the status bar offers:
 - **Synopsis Cards**: simple synopsis boxes. You can switch to these only while
   the canvas is empty.
 
-<!-- screenshot: Photo Cards view -->
+<!-- screenshot: 015-photo-cards.jpg, Photo Cards view -->
 
 ## Annotations
 
@@ -162,9 +162,7 @@ them in the `Annotation Properties` panel.
 You can also drop an image file straight onto the canvas, or select some cards,
 right-click and choose `Annotate With Rectangle`.
 
-<img src="../images/notebook-tab/001-story-structure.jpg" width="100%"/>
-
-<!-- screenshot: the Annotation Properties panel -->
+<img src="../images/structure-tab/016-annotation-properties.jpg" alt="A rectangle on the canvas, with its Annotation Properties panel" width="540"/>
 
 ## Exporting The Canvas
 
