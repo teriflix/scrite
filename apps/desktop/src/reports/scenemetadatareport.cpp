@@ -488,15 +488,7 @@ bool SceneMetadataReport::doGenerate(QTextDocument *document)
         const QTime timeLength =
                 ScreenplayPaginator::pixelToTimeLength(pixelLength, format, paginatedDoc.data());
 
-        // Calculate cumulative pixel for start page (used by multiple columns)
-        qreal cumulativePixel = 0;
-        for (int i = 0; i < row; i++) {
-            cumulativePixel +=
-                    ScreenplayPaginator::pixelLength(screenplayElements.at(i), paginatedDoc.data());
-        }
-        const int startPage = static_cast<int>(ScreenplayPaginator::pixelToPageLength(
-                                      cumulativePixel, paginatedDoc.data()))
-                + 1;
+        const int startPage = ScreenplayPaginator::pageNumber(element, paginatedDoc.data());
 
         // Populate visible columns
         for (int col = 0; col < visibleColumns.size(); col++) {
@@ -707,7 +699,6 @@ bool SceneMetadataReport::directExportToOdf(QIODevice *device)
         QFontMetricsF fontMetrics(qApp->font());
 
         // Write data rows
-        int sceneRow = 0;
         int currentEpisodeNr = 0, currentActNr = 0;
         ScreenplayElement *currentEpisode = nullptr, *currentAct = nullptr;
         for (ScreenplayElement *element : std::as_const(screenplayElements)) {
@@ -740,15 +731,7 @@ bool SceneMetadataReport::directExportToOdf(QIODevice *device)
             const QTime timeLength = ScreenplayPaginator::pixelToTimeLength(pixelLength, format,
                                                                             paginatedDoc.data());
 
-            // Calculate cumulative pixel for start page (used by column)
-            qreal cumulativePixel = 0;
-            for (int i = 0; i < sceneRow; i++) {
-                cumulativePixel += ScreenplayPaginator::pixelLength(screenplayElements.at(i),
-                                                                    paginatedDoc.data());
-            }
-            const int startPage = static_cast<int>(ScreenplayPaginator::pixelToPageLength(
-                                          cumulativePixel, paginatedDoc.data()))
-                    + 1;
+            const int startPage = ScreenplayPaginator::pageNumber(element, paginatedDoc.data());
 
             // Populate visible columns
             const qreal synopsisColumnWidth = 300;
@@ -820,7 +803,6 @@ bool SceneMetadataReport::directExportToOdf(QIODevice *device)
             }
 
             rowIndex++;
-            sceneRow++;
         }
 
         // Configure column widths based on content

@@ -236,6 +236,8 @@ public:
     static QTextDocument *paginatedDocument(const Screenplay *screenplay,
                                             const ScreenplayFormat *format,
                                             QObject *documentParent = nullptr);
+
+    static int pageNumber(const ScreenplayElement *element, const QTextDocument *document);
     static qreal pixelLength(const ScreenplayElement *element, const QTextDocument *document);
     static qreal pixelLength(const Scene *scene, const QTextDocument *document);
     static qreal pixelLength(const SceneHeading *sceneHeading, const QTextDocument *document);

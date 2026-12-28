@@ -256,6 +256,27 @@ QTextDocument *ScreenplayPaginator::paginatedDocument(const Screenplay *screenpl
     return nullptr;
 }
 
+int ScreenplayPaginator::pageNumber(const ScreenplayElement *element, const QTextDocument *document)
+{
+    if (document == nullptr || element == nullptr)
+        return 1;
+
+    if (document->thread() != QThread::currentThread()
+        || element->thread() != QThread::currentThread())
+        return 1;
+
+    const PaginatorDocumentInsights insights =
+            document->property(PaginatorDocumentInsights::property)
+                    .value<PaginatorDocumentInsights>();
+    const PaginatorDocumentInsights::BlockRange range =
+            insights.findBlockRangeBySerialNumber(element->serialNumber());
+    if (!range.isValid())
+        return 1;
+
+    const qreal pixelOffset = pixelLength(document->firstBlock(), range.from, document);
+    return qMax(qCeil(pixelToPageLength(pixelOffset, document)), 1);
+}
+
 qreal ScreenplayPaginator::pixelLength(const ScreenplayElement *element,
                                        const QTextDocument *document)
 {
