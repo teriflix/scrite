@@ -72,7 +72,9 @@ ColumnLayout {
 
                 anchors.centerIn: parent
 
-                width: Runtime.idealFontMetrics.averageCharacterWidth * 4
+                width: Runtime.idealFontMetrics.averageCharacterWidth * 5
+                rightPadding: 0
+                horizontalAlignment: Text.AlignHCenter
 
                 text: Math.round(_splitView.leftColumnWidth*100) + "%"
                 validator: IntValidator {
