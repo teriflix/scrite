@@ -35,7 +35,10 @@ button to explicitly select a file to import.
 
 By default Scrite assigns a distinct color to each scene it imports. You can select them all or in
 part on the [Scene List Panel](./screenplay.md#scene-list-panel) and [change their
-color](./screenplay.md#color-coding-scenes) at once.
+color](./screenplay-advanced.md#color-coding-scenes) at once.
+
+When importing Final Draft files, scene colors, titles and summaries are brought in too. Importers do
+not write a synopsis for your scenes on their own.
 
 <img src="../images/imports/005-home-screen.jpg" width="100%"/>
 
@@ -53,7 +56,7 @@ You can copy a screenplay in plain text or Fountain format to the clipboard ...
 
 <img src="../images/imports/008-new-from-clipboard.jpg" width="100%"/>
 
-This combined with [Paste After](./screenplay.md#copypasting-scenes-to-3rd-party-apps) context menu
+This combined with [Paste After](./screenplay-advanced.md#copypasting-scenes-to-3rd-party-apps) context menu
 option is especially useful if you are working with AI chatbots to help you craft your scenes.
 
 > NOTE: Screenplays imported this way may have formatting errors. Please manually review and

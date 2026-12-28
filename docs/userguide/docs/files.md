@@ -32,6 +32,8 @@ following keywords.
 |Import|Import a screenplay from Fountain, Final Draft or Plain Text files.|
 |Open Backup Copy|[Load a backup](#loading-a-backup) of the currently open file.|
 |Recover|Recover an unsaved document from the [vault](#vault).|
+|Reveal Backups Folder|Open the folder holding [backups](#backups) of the current file.|
+|Manage Backups|See which screenplays have [backups](#managing-backups), and delete the ones you no longer need.|
 |Recent...|Just typing Recent in the command center lists up to 10 recently opened files, and you can quickly select from them. Alternatively, you can also type author name or a couple of words from the title or logline in the command center, and it will shortlist relavent options for you from Scriptalay, Templates and Recent Files|
 
 > NOTE: Aside from recent files, you can assign a shortcut of your choice to
@@ -55,21 +57,56 @@ In the resulting dialog box, you can remove one or more files from the list.
 ## Auto Save
 
 Scrite auto‑saves documents every 60 seconds by default. Auto‑save kicks in only
-after you save your work to a `.scrite` file once. Scrite creates a folder
-alongside your `.scrite` file and stores backups periodically.
+after you save your work to a `.scrite` file once.
 
-You can toggle auto‑save, change the interval, and limit the number of backups
-in Settings → Application → Options.
+You can toggle auto‑save and change the interval in Settings → Application.
 
 <img src="../images/files/003-auto-save.jpg" width="100%"/>
 
-## Loading a Backup
+## Backups
 
 Everytime a file is saved either manually, or as a result of [auto
-save](#auto-save), Scrite stores a backup. Up to 15 backups are saved by default
-for each file, however you can configure that to any other value you like.
+save](#auto-save), Scrite keeps a backup. A file that has not changed is not
+backed up again.
 
-<img src="../images/files/004-loading-a-backup.jpg" width="100%"/>
+### Where Backups Are Kept
+
+Choose one of the following under `Backup Options` in Settings → Application:
+
+- a visible `Scrite Backups` folder next to your screenplay (the default),
+- Scrite's own data folder, or
+- a folder of your choice.
+
+### How Long They Are Kept
+
+Scrite keeps more of your recent work and thins out older backups:
+
+- from the last 3 hours, backups at least 5 minutes apart,
+- between 3 and 24 hours old, one per hour,
+- older than that, one per day.
+
+Daily backups are kept for one month by default. You can choose anything from one
+week to three months. The newest backup is never removed.
+
+<!-- screenshot: Backup Options in Settings -->
+
+> **NOTE**: If you used an earlier version of Scrite, your old `<name> Backups`
+> folders are copied into the new arrangement. Scrite tells you what it copied
+> and asks whether to keep or delete the old folders.
+
+> **NOTE**: `Save As` gives the new file its own identity, so a copy does not
+> share backups with the original.
+
+### Managing Backups
+
+The Backup Options page shows how much space the backups of the current
+screenplay take, and lets you reveal or delete them. `Manage Backups` lists every
+screenplay that has backups, with sizes, so that you can delete the ones you no
+longer need.
+
+<!-- screenshot: Manage Backups dialog -->
+
+## Loading a Backup
 
 Whenver you open a file the toolbar shows an icon for loading a backup copy of
 that file.
@@ -77,7 +114,7 @@ that file.
 <img src="../images/files/005-loading-a-backup.jpg" width="50%"/>
 
 Click it to open a dialog and select a backup to load in a new or the current
-window. 
+window. Backups are grouped by how old they are.
 
 <img src="../images/files/006-loading-a-backup.jpg" width="85%"/>
 

@@ -14,6 +14,7 @@ for different purposes:
   software like Microsoft Word, Apple Pages, Google Docs, Zoho Docs, or
   Open/Libre Office
 - [HTML](#html) — Publish on your website as a continuous scroll
+- [EPUB](#epub) — Read on phones, tablets and e-readers
 
 ## Export Menu
 
@@ -49,23 +50,25 @@ generate the PDF export. Listed below are the options
 
 |Option|Description|
 |------|-----------|
-|List characters for each scene|When checked, [character names](./screenplay.md#character-presense) are listed below each scene heading in the PDF file.|
-|Include title & synopsis of each scene, if available|When checked, [synopsis and title](./screenplay.md#scene-meta-data) for each scene is included in a box directly below scene heading of each scene.|
-|Include featured image for scene, if availale|When checked, the [featured image](./screenplay.md#featured-image) of each scene will be embedded right after the scene heading of each scene.|
-|Use scene colors as background for scene headings|When checked, [color assigned to the scene](./screenplay.md#color-coding-scenes) is used as background to the scene heading in PDF.|
-|Include scene comments, if available|When checked, any [comments captured against the scene](./screenplay.md#comments) will also be included in the PDF file.|
+|List characters for each scene|When checked, [character names](./screenplay.md#characters-and-dialogue) are listed below each scene heading in the PDF file.|
+|Include title & synopsis of each scene, if available|When checked, [synopsis and title](./screenplay-advanced.md#scene-meta-data) for each scene is included in a box directly below scene heading of each scene.|
+|Include featured image for scene, if availale|When checked, the [featured image](./screenplay-advanced.md#featured-image) of each scene will be embedded right after the scene heading of each scene.|
+|Use scene colors as background for scene headings|When checked, [color assigned to the scene](./screenplay-advanced.md#color-coding-scenes) is used as background to the scene heading in PDF.|
+|Include scene comments, if available|When checked, any [comments captured against the scene](./screenplay-advanced.md#comments) will also be included in the PDF file.|
 |Include scene content|This is checked by default, and it ensures that [scene content](./quickstart.md#typing-scene-content) is included in the PDF|
 |Generate title page|This is checked by default, and it ensures that a properly formatted [title page](./screenplay.md#title-page) is generated as the first page of the PDF|
 |Include logline in title page|When checked, it ensures that [logline](./screenplay.md#capturing-the-logline) is included in the title page if the previous option is also checked.|
 |Use MORE and CONT'D breaks where appropriate|This is checked by default, and it ensures that dialog paragraphs at page boundaries are broken into two distinct blocks using MORE and CONT'D markers.|
-|Include scene numbers|This is checked by default, and it ensures that [scene numbers](./screenplay.md#custom-scene-numbers) are mentioned against each scene in the generated PDF.|
-|Include scene icons|This is checked by default, and it ensures that [scene icons](./screenplay.md#scene-type) are included next to the scene headings.|
+|Include scene numbers|This is checked by default, and it ensures that [scene numbers](./screenplay-advanced.md#custom-scene-numbers) are mentioned against each scene in the generated PDF.|
+|Include scene icons|This is checked by default, and it ensures that [scene icons](./screenplay-advanced.md#scene-type) are included next to the scene headings.|
+|Use a single font, instead of separate ones for each language|This is checked by default.|
+|Always include original dialogue variation|This is checked by default. When a dialogue is showing another [variation](./screenplay-advanced.md#dialogue-variations), the original is printed too.|
 |Print each scene on a new page|When checked, each scene is generated on a new page. This option is especially useful when you want to print the PDF file and distribute preproduction work for scenes among various AD teams.|
 |Print each act on a new scene|When checked, it ensures that each act is generated on a new page in the PDF.|
 |Include act breaks|When checked, it ensures that act breaks are clearly stated in the PDF.|
 
 In addition to the checkable options stated above, you can customize the
-[watermark text and comment](./screenplay.md#page-setup-and-watermark) to
+[watermark text and comment](./screenplay-advanced.md#page-setup-and-watermark) to
 optionally include in header or footer for this specific PDF file.
 
 <img src="../images/exports/004-pdf-export.jpg" width="85%"/>
@@ -175,6 +178,9 @@ configure the following additional options:
 |------|-----------|
 |Use ., @, !, > to explicitly mark scene heading, character, action and transisitions.|When checked, Scrite ensures the use of property [Fountain syntax](https://fountain.io/syntax/) for marking each paragraph type. This is especially useful if your screenplay uses non-English languages.|
 |Use *, ** and _ to highlight italics, bold and underlined text.|When checked, Scrite marks texts formatted as bold, italics and underline.|
+|Include title page fields|This is checked by default, and it writes your title page details at the top of the Fountain file.|
+|Include act breaks|This is checked by default.|
+|Include episode breaks|This is checked by default.|
 
 Once you are done with the configuration options, you can either click on the
 `Export` option to export to a file, or click on the `Copy to Clipboard` option
@@ -253,13 +259,17 @@ configure the following additional options:
 
 |Option|Description|
 |------|-----------|
-|List characters for each scene|When checked, [character names](./screenplay.md#character-presense) are listed below each scene heading in the ODT file.|
-|Include title & synopsis of each scene, if available|When checked, [synopsis and title](./screenplay.md#scene-meta-data) for each scene is included directly below scene heading of each scene.|
-|Include featured image for scene, if availale|When checked, the [featured image](./screenplay.md#featured-image) of each scene will be embedded right after the scene heading of each scene.|
-|Use scene colors as background for scene headings|When checked, [color assigned to the scene](./screenplay.md#color-coding-scenes) is used as background to the scene heading in ODT.|
-|Include scene comments, if available|When checked, any [comments captured against the scene](./screenplay.md#comments) will also be included in the ODT file.|
+|List characters for each scene|When checked, [character names](./screenplay.md#characters-and-dialogue) are listed below each scene heading in the ODT file.|
+|Include title & synopsis of each scene, if available|When checked, [synopsis and title](./screenplay-advanced.md#scene-meta-data) for each scene is included directly below scene heading of each scene.|
+|Include featured image for scene, if availale|When checked, the [featured image](./screenplay-advanced.md#featured-image) of each scene will be embedded right after the scene heading of each scene.|
+|Use scene colors as background for scene headings|When checked, [color assigned to the scene](./screenplay-advanced.md#color-coding-scenes) is used as background to the scene heading in ODT.|
+|Include scene comments, if available|When checked, any [comments captured against the scene](./screenplay-advanced.md#comments) will also be included in the ODT file.|
 |Include scene content|This is checked by default, and it ensures that [scene content](./quickstart.md#typing-scene-content) is included in the ODT|
-|Include scene numbers|This is checked by default, and it ensures that [scene numbers](./screenplay.md#custom-scene-numbers) are mentioned against each scene in the generated ODT.|
+|Use a single font, instead of separate ones for each language|This is checked by default.|
+|Include scene numbers|When checked, [scene numbers](./screenplay-advanced.md#custom-scene-numbers) are mentioned against each scene in the generated ODT.|
+|Print each scene on a new page|When checked, each scene starts on a new page. This is turned off if act breaks are included or printed on a new page.|
+|Print each act on a new page|When checked, each act starts on a new page, and act breaks are included.|
+|Include act breaks|When checked, act breaks are stated in the document.|
 
 Once you are done with the configuration options, you can click on the `Export`
 option to export to a ODT file. Typically, Scrite will launch a `Finder` or
@@ -295,16 +305,20 @@ configure the following additional options:
 
 |Option|Description|
 |------|-----------|
-|Include scene numbers|When checked, it ensures that [scene numbers](./screenplay.md#custom-scene-numbers) are mentioned against each scene in the generated HTML.|
-|Export with scene colors|When checked, [color assigned to the scene](./screenplay.md#color-coding-scenes) is used as background to the scene heading in HTML.|
+|Include scene numbers|When checked, it ensures that [scene numbers](./screenplay-advanced.md#custom-scene-numbers) are mentioned against each scene in the generated HTML.|
+|Export with scene colors|When checked, [color assigned to the scene](./screenplay-advanced.md#color-coding-scenes) is used as background to the scene heading in HTML.|
+|Include title page|This is checked by default.|
+|Export font files and reference them|This is checked by default. Only fonts built into Scrite are exported.|
+|Embed fonts and images in the HTML file|This is checked by default, and produces a single self-contained HTML file.|
+|Make the HTML mobile friendly|This is checked by default. Text reflows to fit the width of the screen, instead of being laid out on a fixed size page.|
 
 Once you are done with the configuration options, you can click on the `Export`
 option to export to a HTML file. Typically, Scrite will launch a `Finder` or
 `File Explorer` window with the exported file selected, so that you can quickly
 open it in a browser. 
 
-> Please note that a fonts folder is also generated with all the fonts
-> referenced in the HTML file. When you distribute or upload the HTML to a site,
+> If you turn off `Embed fonts and images in the HTML file`, a resources folder
+> is generated next to it, with the fonts referenced in the HTML file. When you distribute or upload the HTML to a site,
 > please ensure that the fonts folder is also placed on the server in the same
 > folder as the `.html` file. <img src="../images/exports/015-html.jpg"
 > width="40%"/>
@@ -315,6 +329,19 @@ At the moment it is not possible to import a HTML file in Scrite.
 
 > NOTE: While Scrite encodes formatting options in the generated HTML file, you
 > may notice formatting errors when the file is opened in certain browsers.
+
+## EPUB
+
+EPUB is the format of e-books. Export to it when you, or your readers, want to
+read the screenplay comfortably on a phone, tablet or e-reader.
+
+|Option|Description|
+|------|-----------|
+|Include scene numbers|When checked, scene numbers are included.|
+|Export with scene colors|When checked, scene colors are used for scene headings.|
+|Include title page|This is checked by default. The cover photo of your title page, if any, becomes the cover of the e-book.|
+
+<!-- screenshot: EPUB export dialog -->
 
 ## Persistent Export Options
 

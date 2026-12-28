@@ -3,18 +3,39 @@ site_url: https://www.scrite.io/docs/userguide
 theme:
   name: material
   logo: images/scrite-appicon.png
+  favicon: images/scrite-appicon.png
   font:
     text: Rubik
-    code: Roboto Mono
-  palette: 
+    code: Courier Prime
+  palette:
     - scheme: default
-      primary: purple
-      accent: purple
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
   features:
-    - navigation.expand
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.path
+    - navigation.top
+    - navigation.footer
+    - toc.follow
     - search.suggest
     - search.highlight
+extra_css:
+  - stylesheets/extra.css
+extra_javascript:
+  - javascripts/screenshots.js
 markdown_extensions:
+  - pymdownx.superfences
   - toc:
       permalink: true
       separator: '-'
@@ -27,19 +48,26 @@ plugins:
 # hooks:
 #   - hooks.py
 nav:
-  - index.md
-  - quickstart.md
-  - user-interface.md
-  - screenplay.md
-  - files.md
-  - languages.md
-  - scriptalay.md
-  - imports.md
-  - exports.md
-  - structure.md
-  - structure-advanced.md
-  - templates.md
-  - notebook.md
-  - reports.md
-  - user-account.md
-  - support.md
+  - Start Here:
+    - index.md
+    - quickstart.md
+    - user-interface.md
+    - scriptalay.md
+  - Write:
+    - screenplay.md
+    - screenplay-advanced.md
+    - screenplay-tips.md
+    - files.md
+    - languages.md
+  - Import and Export:
+    - imports.md
+    - exports.md
+    - reports.md
+  - Plan Your Story:
+    - structure.md
+    - structure-advanced.md
+    - templates.md
+    - notebook.md
+  - Account and Support:
+    - user-account.md
+    - support.md

@@ -252,6 +252,9 @@ the first scene.
 
 <img src="../images/quickstart/024-title-page.png" width="100%"/>
 
+That is all it takes to write. The [Screenplay Tab](./screenplay.md) chapter goes further into
+working with scenes, acts, episodes and editing.
+
 ## Exporting to PDF
 Select `Export → PDF`, or press `Ctrl+P` (Windows/Linux) or `⌘+P` (macOS) to
 preview your PDF.

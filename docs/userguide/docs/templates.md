@@ -3,7 +3,7 @@
 Scrite’s **Templates** feature offers a set of ready‑made [story
 structures](./structure.md) that you can use to jump‑start a new screenplay or
 to copy into an existing project. Some template come with their own
-[*beatsheet*](./screenplay.md#formal-story-beats) to tag index cards and maps
+[*beatsheet*](./screenplay-advanced.md#formal-story-beats) to tag index cards and maps
 the story flow on the Structure Canvas.
 
 Available templates are listed in the [Home

@@ -51,7 +51,8 @@ Treat the editor’s page markers as a guide to scene length, not as exact pagin
 > **NOTE**: Scrite does not position itself as a page centric editor, and as such does not offer
 > page layouting on par with other screenwriting apps.
 
-Further reading: [Screenplay Tab](screenplay.md)
+Further reading: [Screenplay Tab basics](screenplay.md), [advanced](screenplay-advanced.md) and
+[tips](screenplay-tips.md)
 
 ## Structure Tab
 When Scrite began, this was the only tab. It remains central to how we think about screenplays. At
@@ -69,7 +70,8 @@ way you can simultaneously view the big picture on the canvas, the details in th
 sequence and pacing on the timeline. Together, they give you a comprehensive view of your
 screenplay.
 
-Further reading: [Structure Tab](structure.md)
+Further reading: [Structure Tab](structure.md) and [Advanced Structuring
+Tools](structure-advanced.md)
 
 ## Notebook Tab
 Some writers like to start writing scenes right away. Others prefer to plot the story on a canvas or
@@ -99,6 +101,20 @@ automatically pull up scene or character notes as you type.
 <img src="../images/notebook-tab/004-notebook-within-structure.jpg" width="100%"/>
 
 Further reading: [Notebook Tab](notebook.md)
+
+## Menu Bar And Toolbar
+On Windows and Linux the menu bar sits inside the Scrite window; on macOS it is at the top of the
+screen. Below it, the toolbar offers quick access to common actions, including a button to switch
+between light and dark themes.
+
+To make more room for writing, press `Ctrl+.` to hide or show the toolbar, and `Ctrl+Shift+.` to hide
+or show the menu bar.
+
+<!-- screenshot: menu bar and toolbar -->
+
+Scrite remembers the layout of your tabs and of the Structure tab, and restores it when you open the
+document again. If scrolling feels too fast or too slow, you can change the mouse wheel scroll speed
+in Settings.
 
 ## Keyboard Shortcuts
 Most menu items, toolbars, and buttons in Scrite have keyboard shortcuts. Hover over any control to
@@ -141,6 +157,7 @@ press `Ctrl+/` or `Cmd+/` to open it.
 <img src="../images/ui/006-command-center.jpg" width="100%"/>
 
 Type a few letters of the command you need; the Command Center filters and shows matching actions.
+When you type more than one word, only actions matching every word are listed.
 
 <img src="../images/ui/007-command-center.jpg" width="85%"/>
 
@@ -190,9 +207,8 @@ dark modes.
 
 <img src="../images/ui/014-dark-mode.jpg" width="85%"/>
 
-You can even assign a shortcut to the command to quickly trigger the switch between light and dark
-modes. Our preferred shortcut is `Meta+Shift+D` for Windows & Linux and `Cmd+Shift+D` on macOS, but
-you can choose any other combination you like.
+The quickest way is the shortcut: `Meta+Shift+D` on Windows & Linux and `Cmd+Shift+D` on macOS. You
+can change it to any other combination you like.
 
 > Meta = Windows key
 
@@ -212,8 +228,8 @@ Working in a large screenplay? Press `Ctrl+G`, type a scene/act/episode, and pre
 
 ## Scene Navigation
 With keyboard focus on the scene content area in any scene within the screenplay editor, use
-`Alt+Up`/`Alt+Down` to jump to the previous/next scene. Use `Ctrl+Alt+Up`/`Ctrl+Alt+Down` to jump to
-the first/last scene.
+`Ctrl+Up`/`Ctrl+Down` (`⌥+Up`/`⌥+Down` on macOS) to jump to the previous/next scene. Use
+`Ctrl+Alt+Up`/`Ctrl+Alt+Down` to jump to the first/last scene.
 
 Additionally, while typing scene content, you can also:
 

@@ -72,6 +72,10 @@ Hit the `Generate` button once you've selected characters to include to see a pr
 
 The preview can then be saved to disk using the `Save As` option in the dialog box footer bar.
 
+You can choose whether the report includes scene headings, dialogues and character notes. If you use
+[dialogue variations](./screenplay-advanced.md#dialogue-variations), the original dialogue is included
+alongside the current one in PDF, unless you turn that off.
+
 This report, and others that support filtering by character names, can be invoked by clicking on the
 character name bubble as well.
 
@@ -134,8 +138,11 @@ annotations. Ideal for keeping a single source of truth for all research and ide
 
 <img src="../images/reports/014-notebook-report.jpg" width="100%"/>
 
-More information about all the variations of this report are explained in the chapter on [Notebook
-Tab](./notebook.md).
+By default the whole notebook is printed. To print only parts of it, tick them in the report dialog.
+You can also start each act, episode or note on a new page.
+
+More information about this report is in the chapter on [Notebook
+Tab](./notebook.md#notebook-report).
 
 ## Scene‑Character Matrix
 
@@ -213,7 +220,8 @@ Then hit the `Generate` button to generate a PDF of just the selected scenes.
 <img src="../images/reports/019-screenplay-subset-report.jpg" width="100%"/>
 
 Another way to genrate this report is by select a bunch of scenes on the [scene list
-panel](./screenplay.md#scene-list-panel), and invoking this report from the context menu.
+panel](./screenplay.md#scene-list-panel), and invoking this report from the `Reports` option of the
+context menu.
 
 <img src="../images/reports/020-screenplay-subset-report.jpg" width="85%"/>
 
@@ -235,6 +243,9 @@ Upon generating the report you will notice that the entire screenplay is present
 format. All the visuals in the column on the left, with the dialogues on the right column.
 
 <img src="../images/reports/022-two-column-report.jpg" width="100%"/>
+
+As with the Character Report, the original version of a dialogue with
+[variations](./screenplay-advanced.md#dialogue-variations) is included in PDF by default.
 
 ## Statistics Report
 

@@ -49,8 +49,14 @@ Scrite still supports industry standards but helps writers think in scenes first
 | Formatting = aligned with industry standard | Formatting = aligned with industry standard | 
 | Navigation = scroll through pages | Navigation = jump between scenes | 
 
+## Classic And AI Variations
+Scrite comes in two variations, Classic and AI, and you are free to choose
+either. This guide describes the features common to both, and the Classic
+variation has no AI features. What the AI variation offers is described in the
+[Scrite AI guide](https://www.scrite.io/docs/ai).
+
 ## What Scrite Is Not
-To set expectations clearly, here’s what Scrite does not aim to be.
+Some things Scrite leaves out by design.
 
 ### Page‑Centric <span class="red-x">✗</span>
 Scrite is not a direct replacement for traditional screenwriting apps like Final
@@ -65,7 +71,10 @@ from Pexels" width="40%"/>
 > approxmate page boundaries. However, it is not designed to be a page-centric
 > editor.
 
-### Cloud Storage <span class="red-x">✗</span>
+## What's Not Here Yet
+These are things we want Scrite to do, but it doesn't do them today.
+
+### Cloud Storage
 Scrite saves files locally on your computer. We don’t store your work on our
 server, and therefore cannot offer file sync across different devices, nor can
 we offer to recover your lost files. 
@@ -79,7 +88,7 @@ local computer storage.
 > services like Google Drive and OneDrive. Until then, you can use the
 > folder-sync features provided by these platforms for file sync and backup.
 
-### Real‑Time Collaboration <span class="red-x">✗</span>
+### Real‑Time Collaboration
 Scrite doesn’t support multiple writers editing the same document
 simultaneously. The app [warns](./files.md#lock-file) when a file is opened on
 more than one device, but safeguards aren’t foolproof. Concurrent editing may
@@ -88,14 +97,7 @@ to limit write access to one or more users identified by their email.
 
 > Real-time collaboration is planned for a future update.
 
-### AI Copilot <span class="red-x">✗</span>
-Scrite doesn’t include built‑in AI features today. If you prefer an AI copilot,
-you can use tools like ChatGPT, Claude, Grok, or Gemini alongside Scrite.
-
-We’re exploring AI‑enabled workflows that respect your creative voice. When
-they’re ready, we’ll announce them on our website and in this guide. 
-
-### Production Planning <span class="red-x">✗</span>
+### Production Planning
 Right now, Scrite focuses on offering a smooth writing experience. In the near
 future we plan to build product planning tools like,
 
@@ -108,8 +110,10 @@ future we plan to build product planning tools like,
 - Production tracking
 - Companion apps for mobile and tablets
 
-We also intend to offer AI assists that support these workflows—without getting
-in the way of your creative process. 
+Some groundwork is already here, such as [scene
+types](./screenplay-advanced.md#scene-type), [omitted
+scenes](./screenplay-advanced.md#omit-scenes) and the [Scene Metadata
+Report](./reports.md#scene-metadata-report) for production breakdowns.
 
 ## Supported Platforms
 Scrite is a desktop app for Windows, macOS, and Linux.
