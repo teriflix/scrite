@@ -80,26 +80,30 @@ way you can simultaneously view the big picture on the canvas, the details in th
 sequence and pacing on the timeline. Together, they give you a comprehensive view of your
 screenplay.
 
-Further reading: [Structure Tab](structure.md) and [Advanced Structuring
-Tools](structure-advanced.md)
-
-## Notebook Tab
-Some writers like to start writing scenes right away. Others prefer to plot the story on a canvas or
-whiteboard—in which case the Structure tab, described earlier, is ideal.
+Some writers prefer to plot the whole story on the canvas before writing any scenes, much like on a
+whiteboard.
 
 <img src="../images/notebook-tab/001-story-structure.jpg"
 alt="The structure canvas, with index cards grouped by story beat" width="100%"/>
 
+Further reading: [Structure Tab](structure.md) and [Advanced Structuring
+Tools](structure-advanced.md)
+
+## Notebook Tab
+The Notebook provides a comprehensive set of tools for capturing notes about scenes, characters, and
+the story.
+
+<img src="../images/notebook-tab/011-character-information.jpg"
+alt="The Notebook tab, with a character's photo, details and profile" width="100%"/>
+
 Many writers begin by capturing notes and research: story ideas, character details, relationships,
-and a breakdown of acts, key scenes, or story beats.
-
-Others write the screenplay first—at least a first draft—and add notes to scenes and characters
-later.
-
-In both cases, the Notebook provides a comprehensive set of tools for capturing notes about scenes,
-characters, and the story.
+and a breakdown of acts, key scenes, or story beats. Others write the screenplay first—at least a
+first draft—and add notes to scenes and characters later. The Notebook works for both.
 
 <img src="../images/notebook-tab/002-notebook.jpg" width="100%"/>
+
+If you prefer to plot your story on a canvas or whiteboard before writing, the [Structure
+tab](#structure-tab) is ideal. You can use the two together.
 
 By default, the Notebook has its own tab. You can also stack it inside the Structure tab to
 reference notes while writing.
@@ -115,12 +119,16 @@ alt="The notebook inside the Structure tab, beside the screenplay" width="100%"/
 Further reading: [Notebook Tab](notebook.md)
 
 ## Menu Bar And Toolbar
-On Windows and Linux the menu bar sits inside the Scrite window; on macOS it is at the top of the
-screen. Below it, the toolbar offers quick access to common actions, including a button to switch
-between light and dark themes.
+On macOS, Scrite's menu is shown in the Apple menu bar itself, at the top of the screen. On Windows
+and Linux, it is shown as a menu bar within the Scrite window.
 
-To make more room for writing, press `Ctrl+.` (`Cmd+.` on macOS) to hide or show the toolbar, and
-`Ctrl+Shift+.` (`Cmd+Shift+.` on macOS) to hide or show the menu bar.
+The toolbar, at the top of the Scrite window, offers quick access to common actions, including a
+button to switch between light and dark themes. It is contextual, so the buttons it shows can change
+depending on the tab you are in. On Windows and Linux, it sits below the menu bar.
+
+To make more room for writing, press `Ctrl+.` (`Cmd+.` on macOS) to hide or show the toolbar. On
+Windows and Linux, you can also press `Ctrl+Shift+.` to hide or show the menu bar. The menu bar
+cannot be hidden on macOS.
 
 <img src="../images/ui/001-menu-bar-and-toolbar.jpg"
 alt="The menu bar at the top of the screen on macOS, and the toolbar in the Scrite window" width="100%"/>

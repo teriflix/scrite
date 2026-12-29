@@ -28,7 +28,7 @@ From here you can:
 - Start a new document (blank or from a template)
 - Open a screenplay from Scriptalay (our online mini‑library)
 - Open a document from your local disk
-- Import from Final Draft (FDX) or Fountain
+- Import from Final Draft FDX or Fountain
 - Recover unsaved screenplays from the vault
 - Quickly access recent files
 
@@ -50,6 +50,9 @@ formatted as scene heading, action, character, parenthetical, shot, and
 transition are imported and tagged accordingly. 
 - Plain text and Fountain files. There may be minor import errors, which you can
   manually fix.
+- PDF files, in the AI variation of Scrite. It reads the pages, finds the scenes
+  and title page, and tags each paragraph for you to review. See [AI PDF
+  Import](https://www.scrite.io/docs/ai/ai-import/#ai-pdf-import).
 
 ## Scene List Panel
 After import, open the Scene List panel (left‑side icon) or press `Alt+0` to
@@ -97,41 +100,10 @@ To create a new scene, click `New Scene` on the toolbar or use `Ctrl+Shift+N`
 alt="The New Scene button on the toolbar, with its tooltip" width="440"/>
 
 This creates a new empty scene after the selected scene (or at the end if none
-is selected).
+is selected). Scrite adds the scene with a default heading and places the cursor in the content area.
 
 <img src="../images/quickstart/018-second-scene.jpg"
 alt="A document with a second scene" width="800"/>
-
-You can also append a new scene, act, or episode break using the buttons at the
-end. More on this in a [later section](#adding-more-scenes).
-
-<!-- by hand: 019-adding-elements.png, three toolbar icons with arrows and the labels
-New Scene, Act Break and Episode Break. The icons still match Scrite 3.9.1, so redraw
-it only if you want a sharper picture. -->
-
-<img src="../images/quickstart/019-adding-elements.png" width="40%"/>
-
-Scrite adds the scene with a default heading and places the cursor in the
-content area.
-
-## Saving Files
-New files are created without a name and remain unsaved, allowing you to work
-freely until you choose to save them. Autosave becomes available after you save
-the file at least once to a writable location. Until then, your changes are
-temporarily stored in a vault folder on your hard drive, which you can use to
-recover your work if you forget to save before exiting Scrite.
-
-To save, click the Save icon, choose a folder, and enter a name. Scrite files
-use the `.scrite` extension.
-
-## Opening Files
-You can open files by:
-
-- Double‑clicking the `.scrite` file in File Explorer (Windows), Finder (macOS),
-  or Nautilus/Konqueror (Linux)
-- Using the Home Screen’s Open option or `Ctrl+O` (Windows/Linux), `⌘+O`
-  (macOS). Scrite lists up to ten recent files in this screen.
-- Drag‑and‑dropping the document onto the app window
 
 ## Editing the Scene Heading
 Click the scene heading or press `Ctrl+0` (`⌘+0`) to move the cursor to the
@@ -284,6 +256,25 @@ alt="The Screenplay tab, showing the title page of Shuddhi" width="100%"/>
 
 That is all it takes to write. The [Screenplay Tab](./screenplay.md) chapter goes further into
 working with scenes, acts, episodes and editing.
+
+## Saving Files
+New files are created without a name and remain unsaved, allowing you to work
+freely until you choose to save them. Autosave becomes available after you save
+the file at least once to a writable location. Until then, your changes are
+temporarily stored in a vault folder on your hard drive, which you can use to
+recover your work if you forget to save before exiting Scrite.
+
+To save, click the Save icon, choose a folder, and enter a name. Scrite files
+use the `.scrite` extension.
+
+## Opening Files
+You can open files by:
+
+- Double‑clicking the `.scrite` file in File Explorer (Windows), Finder (macOS),
+  or Nautilus/Konqueror (Linux)
+- Using the Home Screen’s Open option or `Ctrl+O` (Windows/Linux), `⌘+O`
+  (macOS). Scrite lists up to ten recent files in this screen.
+- Drag‑and‑dropping the document onto the app window
 
 ## Exporting to PDF
 Select `Export → PDF`, or press `Ctrl+P` (Windows/Linux) or `⌘+P` (macOS) to

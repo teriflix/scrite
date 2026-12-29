@@ -43,6 +43,20 @@ scenes and characters, and Scrite reports what it changed. A new variation can
 start as a copy of the existing text, or as a transliteration into another
 Indian language using Sanscript.
 
+The status bar button is the one with two arrows, at the bottom right of the
+window, just before the zoom controls.
+
+<img src="../images/screenplay/102-variations-button.jpg"
+alt="The variations button on the status bar, with its tooltip" width="408"/>
+
+Click it to open a menu with both options.
+
+<img src="../images/screenplay/103-variations-menu.jpg"
+alt="The menu of the variations button, with Create Dialogue Variations highlighted" width="334"/>
+
+> **NOTE**: `Remove Dialogue Variations` is enabled only if there is at least one
+> variation other than `Original`.
+
 <img src="../images/screenplay/043-create-dialogue-variations.jpg"
 alt="The Create Dialogue Variations dialog" width="700"/>
 
@@ -50,6 +64,9 @@ Variations are saved with your document, can be undone, and travel with scenes
 when you copy and paste them. When exporting to PDF, or generating the Character
 and Two-Column reports, you can choose to always include the original dialogue
 alongside the current version.
+
+<img src="../images/screenplay/104-variations-in-pdf.jpg"
+alt="The PDF preview, with each original dialogue in gray above its current version" width="100%"/>
 
 ## Planning Views
 

@@ -30,7 +30,7 @@ alt="The logline field below the title page, with its last letters in red" width
 As you can see, Scrite highlights the last few words in the logline in red
 color. This is because they spill over the recommend character limit for
 loglines. While it is recommended that you don't exceed this limit, Scrite does
-not prohibit you from capturing longer logline.
+not prohibit you from capturing a longer logline.
 
 ## Writing A Scene
 
@@ -265,10 +265,9 @@ note there. -->
 
 <img src="../images/quickstart/019-adding-elements.png" width="40%"/>
 
-By default, Scrite uses `Save The Cat` story structure. So acts are named ACT 1,
-ACT 2A, ACT 2B and ACT 3. But you can offer your own act naming convention by
-editing the [formal story beats](./screenplay-advanced.md#formal-story-beats)
-used in your screenplay.
+By default, Scrite does not insist on using any beat sheet. It offers a few, such
+as `Classic Story Beats` and `Hero's Journey`, and you can create your own if you
+like. See [formal story beats](./screenplay-advanced.md#formal-story-beats).
 
 <img src="../images/screenplay/017-act-breaks.jpg"
 alt="An act break in the scene list and the editor" width="800"/>
@@ -351,6 +350,18 @@ Use the `Ctrl+Shift+F` shortcut to show the replace field and options.
 
 <img src="../images/screenplay/025-find-replace.jpg"
 alt="The replace field, below the find field" width="800"/>
+
+> **NOTE**: Find and replace works best with text in the Latin charset. In other
+> scripts, such as Kannada, letters often join or change shape within a word, so
+> searching for a part of a word may not find every match. Search for complete
+> words or phrases instead.
+>
+> Take extra care when replacing. If the text you searched for is part of a
+> longer word, only that part is replaced, which can garble the word. Check each
+> match before you replace it.
+
+If you want to search by meaning rather than by exact words, use [semantic
+search](https://www.scrite.io/docs/ai/search-scenes/) in Scrite-AI.
 
 ### Rename Locations
 

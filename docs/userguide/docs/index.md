@@ -145,6 +145,9 @@ The best way to check if Scrite works for you is to install it and use the free
 trial for a couple of weeks.
 
 ## Installing Scrite
+There are two variations of Scrite: Classic and AI. Both share the features
+described in this guide. Classic has no AI features, while the AI variant adds features described in the [Scrite AI guide](https://www.scrite.io/docs/ai).
+
 Download the installer for your OS from the
 [Downloads](https://www.scrite.io/downloads) page.
 

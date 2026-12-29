@@ -82,7 +82,8 @@ it is on, cards cannot be dragged around. Turn it off to move them yourself.
 ## Tagging Story Beats
 
 Tags connect your cards to a story structure, so that you can see which beat
-each scene serves. Scrite offers the `Save The Cat` beats out of the box.
+each scene serves. Scrite offers beat sheets such as `Classic Story Beats` and
+`Hero's Journey`, and you can also [create your own](#your-own-beat-sheet).
 
 Select one or more cards and click `Tag` on the toolbar, or right-click and use
 `Tag Groups`. A scene can carry several tags, and the tags appear at the foot of
