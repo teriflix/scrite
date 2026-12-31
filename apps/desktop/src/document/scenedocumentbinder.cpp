@@ -994,7 +994,8 @@ void SceneDocumentBinder::setCursorPosition(int val)
     m_lastCursorPosition = m_cursorPosition;
     QTimer::singleShot(0, this, [=]() { m_lastCursorPosition = -1; });
 
-    this->setCompletionAllowed(m_editedSinceLastCursorMove);
+    if (!m_sceneElementTaskIsRunning)
+        this->setCompletionAllowed(m_editedSinceLastCursorMove);
     m_editedSinceLastCursorMove = false;
 
     QScopedValueRollback<bool> rollbackAcceptTextFormatChanges(m_acceptTextFormatChanges, false);
@@ -3592,7 +3593,7 @@ void SceneDocumentBinder::evaluateAutoCompleteHintsAndCompletionPrefix()
                 completionMode = CharacterBracketNotationCompletionMode;
             } else {
                 cursor.setPosition(block.position());
-                cursor.setPosition(m_cursorPosition, QTextCursor::KeepAnchor);
+                cursor.setPosition(bracketCursor.selectionStart(), QTextCursor::KeepAnchor);
                 hints = m_characterNames;
                 priorityHints = m_scene->characterNames();
                 completionPrefix = cursor.selectedText().trimmed();
